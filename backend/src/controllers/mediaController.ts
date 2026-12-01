@@ -1,0 +1,4 @@
+import {Request,Response} from 'express';import path from 'path';import fs from 'fs';import crypto from 'crypto';import multer from 'multer';
+const dir=path.resolve(__dirname,'../../uploads');fs.mkdirSync(dir,{recursive:true});
+export const uploadImage=multer({storage:multer.diskStorage({destination:dir,filename:(_req,file,cb)=>{const ext=file.mimetype==='image/png'?'.png':file.mimetype==='image/webp'?'.webp':'.jpg';cb(null,`${crypto.randomUUID()}${ext}`)}}),limits:{fileSize:3*1024*1024},fileFilter:(_req,file,cb)=>cb(null,['image/jpeg','image/png','image/webp'].includes(file.mimetype))});
+export async function imageHandler(req:Request,res:Response){if(!req.user)return res.status(401).json({message:'Not authenticated'});if(!req.file)return res.status(400).json({message:'Image required'});res.status(201).json({url:`/uploads/${req.file.filename}`,filename:req.file.filename,size:req.file.size,mime:req.file.mimetype});}

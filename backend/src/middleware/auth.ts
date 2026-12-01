@@ -1,0 +1,34 @@
+import { Request, Response, NextFunction } from 'express';
+import { verifyAccessToken } from '../lib/jwt';
+import { query } from '../db/index';
+
+export async function authMiddleware(req: Request, res: Response, next: NextFunction) {
+  try {
+    const authHeader = req.headers.authorization as string | undefined;
+    const token = authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : req.cookies?.accessToken;
+    if (!token) return res.status(401).json({ success: false, message: 'No token' });
+
+    const payload: any = verifyAccessToken(token);
+    if (!payload?.sub) return res.status(401).json({ success: false, message: 'Invalid token' });
+
+    const userRes = await query(
+      `SELECT u.id, u.rol_id, r.nombre as rol_nombre, u.nombre, u.apellido, u.email,
+              u.telefono, u.foto_perfil, u.activo, pp.id AS perfil_id
+       FROM usuarios u
+       LEFT JOIN roles r ON u.rol_id = r.id
+       LEFT JOIN perfiles_profesionales pp ON pp.usuario_id = u.id
+       WHERE u.id = $1 AND u.deleted_at IS NULL LIMIT 1`,
+      [payload.sub]
+    );
+    const user = userRes.rows[0];
+    if (!user) return res.status(401).json({ success: false, message: 'User not found' });
+
+    if (user.activo === false) return res.status(403).json({ success: false, message: 'Account inactive' });
+    req.user = user;
+    next();
+  } catch (err) {
+    return res.status(401).json({ success: false, message: 'Authentication failed' });
+  }
+}
+
+export const auth = authMiddleware;

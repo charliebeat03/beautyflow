@@ -1,0 +1,123 @@
+const BASE = (import.meta.env.VITE_API_BASE || 'http://localhost:3000').replace(/\/$/, '');
+
+async function apiCall(method: string, endpoint: string, body?: unknown, retry = true): Promise<any> {
+  const options: RequestInit = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'include' };
+  if (body !== undefined) options.body = JSON.stringify(body);
+  let res: Response;
+  try { res = await fetch(`${BASE}${endpoint}`, options); }
+  catch { throw new Error('No se pudo conectar con BeautyFlow'); }
+  if (res.status === 401 && retry && !endpoint.includes('/auth/refresh') && !endpoint.includes('/auth/login')) {
+    try { await apiCall('POST','/api/v1/auth/refresh',undefined,false); return apiCall(method,endpoint,body,false); } catch { /* fall through */ }
+  }
+  const contentType = res.headers.get('content-type') || '';
+  const data = contentType.includes('application/json') ? await res.json().catch(()=>({})) : await res.text().catch(()=>'');
+  if (!res.ok) {
+    const message = typeof data === 'object' && data ? data.message || data.error || `HTTP ${res.status}` : `HTTP ${res.status}`;
+    throw new Error(String(message));
+  }
+  return data;
+}
+
+export const get = (endpoint: string) => apiCall('GET', endpoint);
+export const post = (endpoint: string, body?: unknown) => apiCall('POST', endpoint, body);
+export const patch = (endpoint: string, body?: unknown) => apiCall('PATCH', endpoint, body);
+export const del = (endpoint: string) => apiCall('DELETE', endpoint);
+
+export async function register(nombre: string, email: string, password: string) { return post('/api/v1/auth/register', { nombre, email, password }); }
+export async function login(email: string, password: string) { return post('/api/v1/auth/login', { email, password }); }
+export async function logout() { return post('/api/v1/auth/logout'); }
+export async function refreshToken() { return post('/api/v1/auth/refresh'); }
+export async function getMe() { return get('/api/v1/auth/me'); }
+export async function updateMyAvatar(url:string){return apiCall('PUT','/api/v1/auth/me/avatar',{url});}
+export async function deleteAccount(){return del('/api/v1/auth/account');}
+
+export async function createProfessionalProfile(payload: unknown) { return post('/api/v1/professional-profile', payload); }
+export async function getMyProfile(){return get('/api/v1/professional-profile/me');}
+export async function getProfileById(id: string) { return get(`/api/v1/professional-profile/${id}`); }
+export async function getProfileBySlug(slug: string) { return get(`/api/v1/professional-profile/slug/${encodeURIComponent(slug)}`); }
+export async function saveProfile(id: string, payload: unknown) { return apiCall('PUT', `/api/v1/professional-profile/${id}`, payload); }
+
+export async function getServiceById(id: string) { return get(`/api/v1/services/${id}`); }
+export async function getServicesByProfile(perfilId: string) { return get(`/api/v1/services/perfil/${perfilId}`); }
+export async function createService(payload: unknown) { return post('/api/v1/services', payload); }
+export async function getAvailability(perfilId: string, fecha?: string) { return get(`/api/v1/availability/perfil/${perfilId}${fecha ? `?fecha=${encodeURIComponent(fecha)}` : ''}`); }
+export async function createAvailability(payload: unknown) { return post('/api/v1/availability', payload); }
+export async function updateAvailability(id:string,payload:unknown){return apiCall('PUT',`/api/v1/availability/${id}`,payload);}
+export async function deleteAvailability(id:string){return del(`/api/v1/availability/${id}`);}
+
+export async function getCatalogByProfile(perfilId: string) { return get(`/api/v1/catalog/perfil/${perfilId}`); }
+export async function createCatalogItem(payload: unknown) { return post('/api/v1/catalog', payload); }
+export async function addImageToCatalog(catalogoId: string, url: string) { return post(`/api/v1/catalog/${catalogoId}/images`, { url }); }
+
+export async function createReservation(payload: unknown) { return post('/api/v1/reservations', payload); }
+export async function getReservations() { return get('/api/v1/reservations'); }
+export async function getReservationById(id: string) { return get(`/api/v1/reservations/${id}`); }
+export async function cancelReservation(id: string) { return post(`/api/v1/reservations/${id}/cancel`); }
+
+export async function addFavorite(perfilId: string) { return post('/api/v1/favorites', { perfil_id: perfilId }); }
+export async function removeFavorite(perfilId: string) { return del(`/api/v1/favorites/${perfilId}`); }
+export async function getMyFavorites() { return get('/api/v1/favorites'); }
+export async function isFavorite(perfilId: string) { return get(`/api/v1/favorites/check/${perfilId}`); }
+export async function getFavoritesCount(perfilId: string) { return get(`/api/v1/favorites/count/${perfilId}`); }
+
+export async function createRating(data: { reserva_id: string; profesional_id: string; puntuacion: number; comentario?: string }) { return post('/api/v1/ratings', data); }
+export async function getRatings(profesionalId: string) { return get(`/api/v1/ratings/professional/${profesionalId}`); }
+export async function getProfessionalStats(profesionalId: string) { return get(`/api/v1/ratings/professional/${profesionalId}/stats`); }
+export async function getProfessionalStatsByProfile(perfilId: string) { return get(`/api/v1/ratings/profile/${perfilId}/stats`); }
+export async function getRatingById(id: string) { return get(`/api/v1/ratings/${id}`); }
+export async function updateRating(id: string, data: { puntuacion?: number; comentario?: string }) { return patch(`/api/v1/ratings/${id}`, data); }
+
+export async function getNotifications(limit = 50, offset = 0) { return get(`/api/v1/notifications?limit=${limit}&offset=${offset}`); }
+export async function getUnreadNotifications() { return get('/api/v1/notifications/unread/list'); }
+export async function getUnreadCount() { return get('/api/v1/notifications/unread/count'); }
+export async function markNotificationAsRead(id: string) { return patch(`/api/v1/notifications/${id}/read`); }
+export async function markAllNotificationsAsRead() { return patch('/api/v1/notifications/read/all'); }
+export async function deleteNotification(id: string) { return del(`/api/v1/notifications/${id}`); }
+export async function createNotification(tipo: string, payload: unknown) { return post('/api/v1/notifications', { tipo, payload }); }
+
+export async function getProvincias() { return get('/api/v1/directory/provincias'); }
+export async function getMunicipios(provinciaId: string) { return get(`/api/v1/directory/municipios/${provinciaId}`); }
+export async function getCategorias() { return get('/api/v1/directory/categorias'); }
+export async function searchProfessionals(filters: { provincia_id?: string; municipio_id?: string; categoria_id?: string; limit?: number; offset?: number }) {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => { if (value) params.append(key, String(value)); });
+  return get(`/api/v1/directory/search?${params.toString()}`);
+}
+
+export async function getPlans() { return get('/api/v1/subscriptions/plans'); }
+export async function getPlanById(id: string) { return get(`/api/v1/subscriptions/plans/${id}`); }
+export async function subscribe(planId: string) { return post('/api/v1/subscriptions/subscribe', { plan_id: planId }); }
+export async function getMySubscription() { return get('/api/v1/subscriptions/my'); }
+export async function renewSubscription() { return post('/api/v1/subscriptions/renew'); }
+export async function cancelSubscription(id:string){return apiCall('PUT',`/api/v1/subscriptions/cancel/${id}`);}
+export async function getSubscriptionHistory(){return get('/api/v1/subscriptions/history');}
+
+export async function createPayment(data: { suscripcion_id: string; monto: number; proveedor: string; proveedor_id: string; metodo_pago?: string; referencia?: string }) { return post('/api/v1/payments', data); }
+export async function getMyPayments() { return get('/api/v1/payments'); }
+export async function getPaymentById(id: string) { return get(`/api/v1/payments/${id}`); }
+export async function getAuditLogs(limit = 100, offset = 0) { return get(`/api/v1/audit?limit=${limit}&offset=${offset}`); }
+export async function getPendingPayments() { return get('/api/v1/payments/admin/pending'); }
+export async function getAdminPayments(){return get('/api/v1/payments/admin/all');}
+export async function approvePayment(id: string) { return post(`/api/v1/payments/admin/${id}/approve`); }
+export async function rejectPayment(id: string, razon?: string) { return post(`/api/v1/payments/admin/${id}/reject`, { razon }); }
+
+export async function getVAPIDPublicKey() { return get('/api/v1/push/vapid-key'); }
+export async function subscribeToPush(subscription: unknown) { return post('/api/v1/push/subscribe', { subscription }); }
+export async function unsubscribeFromPush(endpoint: string) { return post('/api/v1/push/unsubscribe', { endpoint }); }
+export async function getPushSubscriptions() { return get('/api/v1/push/subscriptions'); }
+
+export async function createProfessionalRequest(payload: unknown) { return post('/api/v1/professional-requests', payload); }
+export async function getMyProfessionalRequest() { return get('/api/v1/professional-requests/my'); }
+
+export async function getAdminDashboard(){return get('/api/v1/admin/dashboard');}
+export async function getAdminUsers(params=''){return get(`/api/v1/admin/users${params?`?${params}`:''}`);}
+export async function getAdminProfessionals(){return get('/api/v1/admin/professionals');}
+export async function getAdminSubscriptions(){return get('/api/v1/admin/subscriptions');}
+export async function suspendUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/suspend`);}
+export async function activateUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/activate`);}
+export async function createSpecialBenefit(data:unknown){return post('/api/v1/admin/benefits',data);}
+export async function createFeatureFlag(data:unknown){return post('/api/v1/admin/feature-flags',data);}
+export async function deleteFeatureFlag(id:string){return del(`/api/v1/admin/feature-flags/${id}`);}
+export async function sendTesterFeedback(data:unknown){return post('/api/v1/features/tester/feedback',data);}
+
+export async function uploadImage(file:File){const form=new FormData();form.append('image',file);const res=await fetch(`${BASE}/api/v1/media/image`,{method:'POST',credentials:'include',body:form});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.message||'No se pudo subir la imagen');return data;}

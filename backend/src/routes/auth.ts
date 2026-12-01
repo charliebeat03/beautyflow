@@ -1,0 +1,16 @@
+import express from 'express';
+import * as controller from '../controllers/authController';
+import { loginLimiter, authLimiter } from '../middleware/rateLimit';
+import { authMiddleware } from '../middleware/auth';
+
+const router = express.Router();
+
+router.post('/auth/register', authLimiter, controller.register);
+router.post('/auth/login', loginLimiter, controller.login);
+router.post('/auth/refresh', authLimiter, controller.refresh);
+router.post('/auth/logout', controller.logout);
+router.get('/auth/me', authMiddleware, controller.me);
+router.put('/auth/me/avatar', authMiddleware, controller.updateMyAvatar);
+router.delete('/auth/account', authMiddleware, controller.deleteAccount);
+
+export default router;
