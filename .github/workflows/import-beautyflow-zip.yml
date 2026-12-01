@@ -1,6 +1,11 @@
 name: Importar proyecto BeautyFlow desde ZIP
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-beautyflow-zip.yml'
+      - '*.zip'
   workflow_dispatch:
 
 permissions:
