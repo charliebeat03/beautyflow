@@ -1,0 +1,125 @@
+name: Importar proyecto BeautyFlow desde ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: beautyflow-zip-import-main
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Extraer archivos y preparar CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Detectar y extraer ZIP de forma segura
+        shell: bash
+        run: |
+          python <<'PY'
+          import os, pathlib, shutil, zipfile, tempfile
+          from collections import Counter
+
+          root = pathlib.Path.cwd()
+          candidates = sorted(p for p in root.glob("*.zip") if p.is_file())
+          if not candidates:
+              raise SystemExit("ERROR: No se encontró ningún ZIP en la raíz del repositorio.")
+          if len(candidates) != 1:
+              raise SystemExit("ERROR: Se encontró más de un ZIP: " + ", ".join(p.name for p in candidates) + ". Deja solo el ZIP del proyecto.")
+          archive = candidates[0]
+          print(f"Archivo detectado: {archive.name} ({archive.stat().st_size:,} bytes)")
+
+          with zipfile.ZipFile(archive) as z:
+              infos = [i for i in z.infolist() if not i.is_dir()]
+              if not infos:
+                  raise SystemExit("ERROR: El ZIP no contiene archivos.")
+              for info in infos:
+                  name = info.filename.replace("\\", "/")
+                  parts = pathlib.PurePosixPath(name).parts
+                  if name.startswith("/") or any(p in ("..", "") for p in parts):
+                      raise SystemExit(f"ERROR: Ruta insegura dentro del ZIP: {info.filename}")
+              print(f"Entradas de archivo encontradas: {len(infos)}")
+              print("Primeras 40 rutas:")
+              for info in infos[:40]:
+                  print(" -", info.filename)
+
+              temp = pathlib.Path(tempfile.mkdtemp(prefix="beautyflow-import-"))
+              extracted = 0
+              skipped = Counter()
+              for info in infos:
+                  rel = pathlib.PurePosixPath(info.filename.replace("\\", "/"))
+                  parts = rel.parts
+                  low = [p.lower() for p in parts]
+                  name = rel.name.lower()
+                  if any(p in {"node_modules", ".venv", "venv", "dist", "build", "coverage", ".next", ".vite", ".turbo", "__pycache__", ".pytest_cache", ".mypy_cache"} for p in low):
+                      skipped["dependencias_y_build"] += 1
+                      continue
+                  if name == ".ds_store" or name.endswith(".pyc") or name == ".env" or (name.startswith(".env.") and name != ".env.example"):
+                      skipped["temporales_o_secretos"] += 1
+                      continue
+                  if parts[0] == ".github":
+                      skipped["workflows_existentes_protegidos"] += 1
+                      continue
+                  target = temp.joinpath(*parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(info) as src, open(target, "wb") as dst:
+                      shutil.copyfileobj(src, dst)
+                  extracted += 1
+
+          children = list(temp.iterdir())
+          if len(children) == 1 and children[0].is_dir():
+              children = list(children[0].iterdir())
+              source_root = temp / list(temp.iterdir())[0].name
+          else:
+              source_root = temp
+          for item in children:
+              dest = root / item.name
+              if item.is_dir():
+                  shutil.copytree(item, dest, dirs_exist_ok=True)
+              else:
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(item, dest)
+
+          if extracted < 100:
+              raise SystemExit(f"ERROR: Solo se extrajeron {extracted} archivos. Se cancela para evitar una importación incompleta.")
+          archive.unlink()
+          print(f"Archivos extraídos: {extracted}")
+          print("Exclusiones:", dict(skipped))
+          print("ZIP eliminado después de validar la extracción.")
+          PY
+
+      - name: Comprobar estructura principal
+        run: |
+          test -f package.json
+          test -d backend
+          test -d frontend
+          test -d migrations
+          echo "Estructura principal encontrada."
+          find . -type f -not -path './.git/*' | wc -l
+
+      - name: Commit de los archivos extraídos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No hay cambios que guardar."
+          else
+            git commit -m "Import BeautyFlow audited source from ZIP"
+            git push origin HEAD:main
+          fi
+
+      - name: Lanzar CI completo en main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run ci.yml --ref main
