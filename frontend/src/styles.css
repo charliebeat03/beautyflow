@@ -574,3 +574,41 @@ body{overflow-x:hidden}
  .bf-beta-submit-row{align-items:stretch;flex-direction:column}
  .bf-beta-submit-row .bf-button{width:100%}
 }
+
+/* Professional profile editor */
+.bf-profile-edit-page{max-width:1000px;margin:0 auto}
+.bf-profile-request-status{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.bf-profile-status-dot{width:9px;height:9px;margin-top:4px;border-radius:50%;background:var(--warning);flex:none}
+.bf-profile-request-status strong{font-size:12px}
+.bf-profile-request-status p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
+.bf-profile-edit-form{display:flex;flex-direction:column;gap:15px}
+.bf-profile-edit-card{padding:22px;border:1px solid var(--line);border-radius:19px;background:var(--surface);box-shadow:var(--shadow)}
+.bf-profile-edit-section-head{margin-bottom:18px}
+.bf-profile-edit-section-head h2{margin:5px 0 4px;font-size:19px}
+.bf-profile-edit-section-head p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.bf-profile-image-preview{position:relative;padding-bottom:30px}
+.bf-profile-cover-preview{position:relative;height:190px;overflow:hidden;border-radius:15px;background:var(--surface-2)}
+.bf-profile-cover-preview>img{width:100%;height:100%;display:block;object-fit:cover}
+.bf-image-change-button{position:absolute;right:12px;bottom:12px;padding:9px 12px;border:1px solid rgba(255,255,255,.55);border-radius:10px;background:rgba(32,24,32,.72);color:#fff;font-size:10px;font-weight:750;cursor:pointer;backdrop-filter:blur(10px)}
+.bf-image-change-button input,.bf-avatar-change-button input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.bf-profile-avatar-preview{position:absolute;left:20px;bottom:0;width:88px;height:88px}
+.bf-profile-avatar-preview>img{width:100%;height:100%;border:5px solid var(--surface);border-radius:50%;object-fit:cover;background:var(--surface)}
+.bf-avatar-change-button{position:absolute;right:0;bottom:0;width:30px;height:30px;display:grid;place-items:center;border:3px solid var(--surface);border-radius:50%;background:var(--pink);color:#fff;cursor:pointer}
+.bf-profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.bf-profile-field{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700;min-width:0}
+.bf-profile-field-wide{grid-column:1/-1}
+.bf-profile-field input,.bf-profile-field select,.bf-profile-field textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);outline:none}
+.bf-profile-field textarea{min-height:120px;resize:vertical;line-height:1.55}
+.bf-profile-field input:focus,.bf-profile-field select:focus,.bf-profile-field textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink-soft)}
+.bf-profile-field>span{align-self:flex-end;color:var(--muted);font-size:9px;font-weight:500}
+.bf-profile-edit-actions{display:flex;justify-content:flex-end;gap:9px;padding:2px 0 16px}
+.bf-profile-edit-actions .bf-button{min-height:42px}
+@media(max-width:600px){
+ .bf-profile-edit-card{padding:15px;border-radius:15px}
+ .bf-profile-cover-preview{height:155px}
+ .bf-profile-avatar-preview{left:13px;width:76px;height:76px}
+ .bf-profile-form-grid{grid-template-columns:1fr;gap:12px}
+ .bf-profile-field-wide{grid-column:auto}
+ .bf-profile-edit-actions{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;padding:10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-radius:12px}
+ .bf-profile-edit-actions .bf-button{flex:1}
+}
