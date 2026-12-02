@@ -2,12 +2,17 @@ import fs from 'fs';
 import path from 'path';
 import pool from './index';
 
-const MIGRATIONS_DIR = path.join(__dirname, '..', '..', 'migrations');
+// Works both from backend/src/db (ts-node) and backend/dist/db (compiled).
+export const MIGRATIONS_DIR = path.resolve(__dirname, '../../../migrations');
 
 export async function runMigrations() {
   if (!process.env.DATABASE_URL) {
     console.warn('DATABASE_URL not set — skipping migrations');
     return;
+  }
+
+  if (!fs.existsSync(MIGRATIONS_DIR)) {
+    throw new Error(`Migrations directory not found: ${MIGRATIONS_DIR}`);
   }
 
   await pool.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
