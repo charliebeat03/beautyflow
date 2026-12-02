@@ -14,7 +14,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CLIENT_ORIGIN
-        value: https://beautyflow-web.onrender.com
+        value: https://beautyflow-web-7a9q.onrender.com
       - key: DATABASE_URL
         sync: false
       - key: JWT_SECRET
@@ -30,4 +30,4 @@ services:
     autoDeploy: true
     envVars:
       - key: VITE_API_BASE
-        value: https://beautyflow-api.onrender.com
+        value: https://beautyflow-api-7a9q.onrender.com
