@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
 import { getMe,logout } from '../api';
-import logo from '../assets/logos/beautyflow-logo.png';
+const logo='/brand/beautyflow-wordmark.svg';
 
 const items=[['','Panel','grid'],['calendar','Calendario','calendar'],['reservations','Reservas','clipboard'],['service','Servicios','briefcase'],['directory','Clientes','users'],['subscription','Ingresos','wallet'],['profile/edit','Ajustes','settings']];
 export default function Nav({desktop=false,mobile=false}:{desktop?:boolean;mobile?:boolean}){
