@@ -612,3 +612,57 @@ body{overflow-x:hidden}
  .bf-profile-edit-actions{position:sticky;bottom:calc(70px + env(safe-area-inset-bottom));z-index:20;padding:10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);border-radius:12px}
  .bf-profile-edit-actions .bf-button{flex:1}
 }
+
+/* Superadmin dashboard */
+.bf-admin-dashboard{max-width:1240px;margin:0 auto}
+.bf-admin-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:18px 0}
+.bf-admin-stats article{display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.bf-admin-stats article>span{font-size:10px;color:var(--muted);font-weight:650}
+.bf-admin-stats article>strong{font-size:clamp(16px,1.7vw,22px);letter-spacing:-.035em;overflow-wrap:anywhere}
+.bf-admin-stats article>small{font-size:9px;color:var(--muted)}
+.bf-admin-stats article.attention{border-color:color-mix(in srgb,var(--warning) 45%,var(--line))}
+.bf-admin-dashboard-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:15px;align-items:start}
+.bf-admin-dashboard-main,.bf-admin-quick-links,.bf-admin-audit-preview{padding:19px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.bf-admin-dashboard-main .bf-section-heading a,.bf-admin-audit-preview .bf-section-heading a{font-size:10px;color:var(--pink);font-weight:750;text-decoration:none}
+.bf-admin-pending-list{display:flex;flex-direction:column;gap:10px}
+.bf-admin-pending-card{padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2)}
+.bf-admin-pending-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.bf-admin-pending-top>div strong,.bf-admin-pending-top>div span{display:block}
+.bf-admin-pending-top>div strong{font-size:12px}
+.bf-admin-pending-top>div span{margin-top:4px;color:var(--muted);font-size:9px}
+.bf-admin-payment-amount{font-size:14px;white-space:nowrap}
+.bf-admin-payment-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.bf-admin-payment-meta span{padding:5px 8px;border-radius:99px;background:var(--surface);color:var(--muted);font-size:9px}
+.bf-admin-payment-actions{display:flex;gap:7px;margin-top:13px}
+.bf-admin-payment-actions .bf-button{font-size:10px;padding:8px 11px}
+.bf-admin-reject-form{display:flex;flex-direction:column;gap:10px;margin-top:13px}
+.bf-admin-reject-form label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:700}
+.bf-admin-reject-form input{min-height:39px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text)}
+.bf-admin-reject-form>div{display:flex;justify-content:flex-end;gap:7px}
+.bf-admin-reject-form .bf-button{font-size:10px;padding:8px 10px}
+.bf-admin-quick-links{display:flex;flex-direction:column;gap:4px}
+.bf-admin-quick-links>a{display:flex;align-items:center;gap:10px;padding:11px 9px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;text-decoration:none}
+.bf-admin-quick-links>a>span{flex:1;color:var(--text);font-weight:600}
+.bf-admin-quick-links>a>svg:first-child{color:var(--pink)}
+.bf-admin-quick-links>a:hover{background:var(--surface-2);border-radius:9px}
+.bf-admin-inline-empty{padding:25px 10px;text-align:center;color:var(--muted)}
+.bf-admin-inline-empty>span{display:block;color:var(--success);font-size:22px;margin-bottom:7px}
+.bf-admin-inline-empty strong{font-size:12px}
+.bf-admin-inline-empty p{font-size:10px;margin:5px 0 0}
+.bf-admin-audit-preview{margin-top:15px}
+.bf-admin-audit-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line)}
+.bf-admin-audit-dot{width:8px;height:8px;border-radius:50%;background:var(--pink)}
+.bf-admin-audit-row strong{font-size:11px;text-transform:capitalize}
+.bf-admin-audit-row p{margin:4px 0 0;color:var(--muted);font-size:9px}
+.bf-admin-audit-row time{font-size:9px;color:var(--muted);text-align:right}
+@media(max-width:1050px){.bf-admin-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.bf-admin-dashboard-grid{grid-template-columns:1fr}}
+@media(max-width:600px){
+ .bf-admin-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .bf-admin-stats article{padding:12px;border-radius:13px}
+ .bf-admin-stats article>strong{font-size:18px}
+ .bf-admin-dashboard-main,.bf-admin-quick-links,.bf-admin-audit-preview{padding:14px;border-radius:15px}
+ .bf-admin-pending-top{flex-direction:column;gap:6px}
+ .bf-admin-payment-actions .bf-button{flex:1;justify-content:center}
+ .bf-admin-audit-row{grid-template-columns:8px minmax(0,1fr)}
+ .bf-admin-audit-row time{grid-column:2;text-align:left}
+}
