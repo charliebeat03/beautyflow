@@ -285,3 +285,9 @@ body{overflow-x:hidden}
 @media(max-width:760px){.bf-service-controls{width:100%;justify-content:flex-start;padding-left:23px}.bf-service-controls .bf-button{min-height:36px}.bf-catalog-actions .bf-button{flex:1}}
 
 @media(max-width:760px){.mobile-pro-dashboard .mobile-bottom{display:grid!important}}
+
+.bf-login-link{padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--pink);font-size:11px;font-weight:800;text-decoration:none}
+.bf-visitor-actions{display:flex;flex-direction:column;gap:7px;margin-bottom:16px}
+.bf-visitor-actions a{padding:10px 12px;border-radius:10px;text-align:center;text-decoration:none;font-size:11px;font-weight:700}
+.bf-visitor-actions a:first-child{background:var(--pink);color:#fff}
+.bf-visitor-actions a:last-child{background:var(--pink-soft);color:var(--pink)}
