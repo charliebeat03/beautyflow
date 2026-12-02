@@ -9,7 +9,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 ### Diagnóstico y arquitectura
 - Causa de la pantalla negra móvil documentada: `.desktop-layout` contenía la página completa y se ocultaba por CSS en viewports <=760 px.
 - AppShell reconstruido para mantener el contenido visible en móvil y escritorio.
-- Navegación de escritorio por rol y navegación inferior móvil para cliente, profesional y superadmin.
+- Navegación de escritorio por rol y navegación inferior móvil para cliente, profesional, tester y superadmin.
 - Separación de rutas de gestión de servicios y detalle de servicio.
 - Nuevas rutas de catálogo y operaciones administrativas.
 
@@ -28,9 +28,15 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Landing pública desktop.
 - Directorio responsive con filtros de provincia, municipio y categoría, skeletons, errores, vacíos y favoritos.
 - Perfil profesional público con tabs funcionales: servicios, trabajos, valoraciones e información.
+- Editor de perfil profesional reconstruido con vista previa de portada/avatar, carga de imágenes validada (tipo y máximo 5 MB), datos de negocio, especialidad, provincia, municipio, WhatsApp y descripción.
 - Reservas con tabs próximas, historial y canceladas; cancelación mediante API.
 - Gestión de servicios profesional.
 - Gestión de catálogo con publicación y subida de imagen mediante API.
+- Centro de notificaciones reconstruido con filtros, marcado individual/masivo, eliminación, estados de carga/error y gestión de push.
+- Suscripciones reconstruidas con planes, estado actual, historial y registro de pagos manuales en CUP con referencia y método; la activación queda condicionada a aprobación administrativa.
+- Panel superadmin reconstruido con métricas reales, cola de aprobación/rechazo de pagos, accesos rápidos y actividad auditada.
+- Administración ampliada con asignación de beneficios especiales y gestión de feature flags.
+- Área tester ampliada con formulario de feedback (GENERAL, BUG, IDEA, UX).
 - Listas superadmin para usuarios, profesionales, suscripciones y pagos.
 - Login y registro con presentación responsive actualizada.
 - Componentes comunes PageHeader, StatePanel y Surface.
@@ -39,24 +45,26 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - La inspección directa de App.tsx y styles.css detectó que la corrección móvil anterior estaba incompleta: aunque existían pantallas móviles específicas, el contenedor padre `.desktop-layout` seguía ocultándose bajo 760 px. Por tanto, las rutas internas continuaban desapareciendo en móvil.
 - Corregido el shell móvil para mantener visible el contenido de todas las rutas, ocultar únicamente la barra lateral de escritorio y mostrar navegación inferior en rutas internas.
 - Eliminado el encabezado móvil duplicado en Inicio, que ya cuenta con cabecera propia.
-- Pendiente: validar esta corrección en ejecución real y en CI; no se considera certificada solo por el cambio de CSS.
+- La estructura móvil ya mantiene visible el contenido de todas las rutas; la navegación inferior se muestra en rutas internas y se eliminó el header duplicado de Inicio. La validación visual real en dispositivos sigue pendiente.
 
 ### Calidad
 - Workflow GitHub Actions añadido para `npm install`, `npm run typecheck` y `npm run build`.
 - Corregida la discrepancia de pnpm en el workflow general: ahora toma la versión declarada por `packageManager` en el `package.json` raíz (10.15.1), evitando el conflicto anterior con 10.34.1.
-- La llamada de estado de commit no devuelve checks todavía.
-- No fue posible clonar el repo en el entorno local porque el contenedor no puede resolver GitHub; por tanto, no se declara build/typecheck aprobados.
+- GitHub Actions aprobó typecheck y build del frontend en el commit `58667b8`.
+- El workflow integral aprobó backend build/typecheck, pruebas unitarias/estáticas, build frontend y las 16 migraciones PostgreSQL (incluida idempotencia) en un commit anterior a los últimos cambios de UI.
+- Los cambios posteriores en el área beta, editor de perfil y dashboard superadmin requieren una nueva ejecución de CI antes de certificar el estado actual.
+- No se realizó QA visual E2E con navegador; los resultados de CI no sustituyen esa comprobación.
 - PR #1 está en borrador y no se ha integrado.
 
 ## Pendiente
 
-1. Verificar el CI de la PR y corregir cualquier error TypeScript/build.
-2. Ampliar disponibilidad semanal y bloqueos cuando se verifique el soporte real de los endpoints correspondientes.
-3. Revisar y rediseñar suscripciones y pagos de profesional.
-4. Completar notificaciones, favoritos y ajustes.
-5. Completar perfil profesional editable.
-6. Ampliar administración: beneficios especiales, feature flags y feedback tester, usando solo endpoints existentes o documentando endpoints faltantes.
-7. Revisar dashboard superadmin, pagos y auditoría.
+1. Ejecutar y aprobar nuevamente CI después de los últimos cambios (tester, perfil y dashboard).
+2. Ampliar disponibilidad semanal y bloqueos cuando se verifique el soporte real de los endpoints correspondientes. El calendario actual opera con los endpoints de disponibilidad individual existentes.
+3. QA funcional de suscripciones y pagos manuales con cuentas reales y revisión de administrador.
+4. Revisar favoritos, preferencias y consistencia del centro de notificaciones en móvil/escritorio.
+5. QA del editor de perfil y carga real de imágenes.
+6. QA de beneficios especiales, feature flags y feedback tester.
+7. Revisar auditoría, tablas administrativas y filtros/paginación.
 8. Revisión de accesibilidad WCAG AA, contraste, foco, teclado, reduced motion y targets táctiles.
 9. QA visual real en 360, 390, 430, 768, 1024, 1280 y 1440 px.
 10. Integrar el Hero fotográfico nuevo y exportaciones PNG/PWA si se dispone de una vía segura para subir binarios.
