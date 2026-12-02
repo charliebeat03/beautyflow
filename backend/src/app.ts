@@ -27,6 +27,9 @@ dotenv.config();
 
 const app = express();
 
+// Render runs the app behind a trusted reverse proxy. This lets express-rate-limit
+// identify clients correctly from the forwarded address header.
+app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
