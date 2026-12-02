@@ -51,11 +51,12 @@ function parseHash(): Route {
 function MobileRouteNav({route}:{route:Route}) {
   const [role,setRole]=useState<string|null>(null);
   useEffect(()=>{getMe().then((r:any)=>setRole(r?.data?.user?.rol_nombre||null)).catch(()=>setRole(null));},[]);
-  const professional=role==='PROFESIONAL'||role==='SUPERADMIN';
-  const links=professional
-    ? [['home','Inicio','#/'],['calendar','Agenda','#/calendar'],['reservations','Reservas','#/reservations'],['services','Servicios','#/services'],['catalog','Catálogo','#/catalog']]
-    : [['home','Inicio','#/'],['directory','Explorar','#/directory'],['favorites','Favoritos','#/favorites'],['reservations','Reservas','#/reservations'],['profile','Perfil','#/profile']];
-  return <nav className="route-bottom-nav" aria-label="Navegación principal">{links.map(([key,label,url])=><a key={key} href={url} className={route.name===key?'active':''}><span className="route-nav-dot"/><span>{label}</span></a>)}</nav>;
+  const links=role==='SUPERADMIN'
+    ? [['admin.dashboard','Panel','#/admin/dashboard'],['admin.users','Usuarios','#/admin/users'],['admin.professionals','Profesionales','#/admin/professionals'],['admin.payments','Pagos','#/admin/payments'],['audit','Auditoría','#/audit']]
+    : role==='PROFESIONAL'
+      ? [['home','Inicio','#/'],['calendar','Agenda','#/calendar'],['reservations','Reservas','#/reservations'],['services','Servicios','#/services'],['catalog','Catálogo','#/catalog']]
+      : [['home','Inicio','#/'],['directory','Explorar','#/directory'],['favorites','Favoritos','#/favorites'],['reservations','Reservas','#/reservations'],['profile','Perfil','#/profile']];
+  return <nav className="route-bottom-nav" aria-label="Navegación principal">{links.map(([key,label,url])=>{const active=key==='admin.dashboard'?route.name==='admin'&&route.id==='dashboard':key.startsWith('admin.')?route.name==='admin'&&route.id===key.split('.')[1]:route.name===key;return <a key={key} href={url} className={active?'active':''}><span className="route-nav-dot"/><span>{label}</span></a>})}</nav>;
 }
 
 function AppContent(){
