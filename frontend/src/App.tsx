@@ -96,7 +96,7 @@ function AppContent(){
 
   const simple=['login','register'].includes(route.name);
   return <div className="app-shell">
-    {!simple && <header className="responsive-topbar"><Nav mobile/></header>}
+    {!simple && route.name !== 'home' && <header className="responsive-topbar"><Nav mobile/></header>}
     <div className={simple?'auth-layout':'desktop-layout'}>
       {!simple && <aside className="sidebar"><Nav desktop/></aside>}
       <main className="main-panel" id="main-content">{page}</main>
