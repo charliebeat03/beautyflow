@@ -59,7 +59,7 @@ export async function markAllAsRead(usuarioId: string) {
 
 export async function deleteNotification(id: string, usuarioId: string) {
   const res = await query('DELETE FROM notificaciones WHERE id = $1 AND usuario_id = $2 RETURNING id', [id, usuarioId]);
-  return res.rowCount > 0;
+  return (res.rowCount ?? 0) > 0;
 }
 
 export async function getUnreadCount(usuarioId: string) {

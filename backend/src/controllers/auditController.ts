@@ -49,7 +49,7 @@ export async function listUserAuditLogsHandler(req: Request, res: Response) {
   const { limit = 50, offset = 0 } = req.query;
 
   try {
-    const logs = await auditService.listAuditLogsByUser(usuario_id, limit, offset);
+    const logs = await auditService.listAuditLogsByUser(usuario_id, parseInt(limit as string, 10), parseInt(offset as string, 10));
     res.json(logs);
   } catch (err: any) {
     res.status(400).json({ error: err.message });

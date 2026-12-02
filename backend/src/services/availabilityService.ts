@@ -40,7 +40,7 @@ export async function updateAvailability(id: string, updates: any) {
 
 export async function deleteAvailability(id: string) {
   const res = await query('DELETE FROM disponibilidad WHERE id = $1 AND estado <> \'RESERVADO\'', [id]);
-  return res.rowCount > 0;
+  return (res.rowCount ?? 0) > 0;
 }
 
 export async function getAvailabilityByProfile(perfil_id: string, fecha?: string) {
