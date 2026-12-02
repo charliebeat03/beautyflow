@@ -510,3 +510,32 @@ body{overflow-x:hidden}
  .bf-payment-badge{font-size:8px;padding:4px 6px}
  .bf-section-heading{align-items:flex-start}
 }
+
+/* Superadmin tools: benefits and feature flags */
+.bf-admin-page{max-width:1180px;margin:0 auto}
+.bf-admin-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;margin:12px 0 16px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.bf-admin-tabs a{flex:none;padding:9px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:10px;font-weight:700;white-space:nowrap}
+.bf-admin-tabs a.active{background:var(--pink-soft);color:var(--pink)}
+.bf-admin-form-card,.bf-admin-flags{padding:21px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:16px}
+.bf-admin-form-heading h2{margin:5px 0 4px;font-size:20px}
+.bf-admin-form-heading p{margin:0 0 18px;color:var(--muted);font-size:11px;line-height:1.5}
+.bf-admin-form{display:flex;flex-direction:column;gap:13px}
+.bf-admin-form>label,.bf-admin-date-fields>label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700}
+.bf-admin-form input:not([type=checkbox]),.bf-admin-form select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.bf-admin-date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bf-admin-checks{display:flex;flex-wrap:wrap;gap:18px}
+.bf-admin-checks label{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.bf-admin-checks input{accent-color:var(--pink);width:16px;height:16px}
+.bf-admin-form>.bf-button{align-self:flex-start;min-height:42px}
+.bf-admin-flag-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+.bf-admin-flag-row>div strong,.bf-admin-flag-row>div span{display:block}
+.bf-admin-flag-row>div strong{font-size:12px}
+.bf-admin-flag-row>div span{margin-top:4px;color:var(--muted);font-size:10px}
+.bf-admin-flag-row .bf-button{font-size:10px;padding:8px 11px}
+@media(max-width:600px){
+ .bf-admin-form-card,.bf-admin-flags{padding:15px;border-radius:15px}
+ .bf-admin-date-fields{grid-template-columns:1fr}
+ .bf-admin-form>.bf-button{width:100%}
+ .bf-admin-flag-row{align-items:flex-start}
+ .bf-admin-tabs a{padding:9px 10px;font-size:9px}
+}
