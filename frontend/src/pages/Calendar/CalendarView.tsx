@@ -99,7 +99,7 @@ export default function CalendarView(){
     <label>Hasta<input type="time" value={end} onChange={e=>setEnd(e.target.value)} required/></label>
     <button className="bf-button bf-button-primary" disabled={!profileId||isPast||saving}>{saving?'Guardando…':editingId?'Guardar cambios':'Añadir horario'}</button>
    </form>
-   <p className="bf-calendar-note"><Icon name="info" size={14}/> Para evitar solapamientos, el servidor comprueba la disponibilidad antes de guardar. Los días sin bloques disponibles permanecen cerrados a nuevas reservas.</p>
+   <p className="bf-calendar-note"><span aria-hidden="true">ⓘ</span> Para evitar solapamientos, el servidor comprueba la disponibilidad antes de guardar. Los días sin bloques disponibles permanecen cerrados a nuevas reservas.</p>
   </section>
  </div>
 }
