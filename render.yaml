@@ -25,7 +25,6 @@ services:
   - type: web
     name: beautyflow-web
     runtime: static
-    plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --dir frontend build
     staticPublishPath: frontend/dist
     autoDeploy: true
