@@ -422,3 +422,91 @@ body{overflow-x:hidden}
  .bf-notification-actions .bf-button{font-size:9px;padding:6px 7px}
  .bf-notification-delete{width:28px;height:28px}
 }
+
+/* Subscription and manual CUP payment experience */
+.bf-subscription-page{max-width:1120px;margin:0 auto}
+.bf-current-plan{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:19px;margin:18px 0;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow)}
+.bf-current-plan-icon,.bf-payment-row-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--pink-soft);color:var(--pink)}
+.bf-current-plan-info h2{margin:5px 0 3px;font-size:18px}
+.bf-current-plan-info p{margin:0;color:var(--muted);font-size:11px}
+.bf-current-plan-price{text-align:right}
+.bf-current-plan-price strong,.bf-current-plan-price span{display:block}
+.bf-current-plan-price strong{font-size:17px}
+.bf-current-plan-price span{font-size:9px;color:var(--muted);margin-top:3px}
+.bf-current-plan-actions{display:flex;gap:6px}
+.bf-current-plan-actions .bf-button{font-size:10px;padding:9px 11px}
+.bf-payment-panel{padding:21px;margin:16px 0;border:1px solid color-mix(in srgb,var(--pink) 32%,var(--line));border-radius:18px;background:var(--surface)}
+.bf-payment-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.bf-payment-panel-heading h2{font-size:20px;margin:5px 0}
+.bf-payment-panel-heading p,.bf-plans-heading p,.bf-section-heading p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.bf-payment-panel-heading>strong{font-size:22px;white-space:nowrap}
+.bf-payment-form{display:grid;grid-template-columns:1fr 1.4fr auto;align-items:end;gap:12px}
+.bf-payment-form label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700}
+.bf-payment-form input,.bf-payment-form select{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text)}
+.bf-payment-form button{min-height:42px;white-space:nowrap}
+.bf-payment-pending{display:flex;align-items:center;gap:10px;padding:13px;border-radius:12px;background:var(--surface-2)}
+.bf-payment-status-dot{width:9px;height:9px;border-radius:50%;background:var(--warning);flex:none}
+.bf-payment-pending>div{min-width:0;flex:1}
+.bf-payment-pending strong{font-size:12px}
+.bf-payment-pending p{margin:4px 0 0;font-size:10px;color:var(--muted)}
+.bf-payment-pending>span:last-child{font-size:10px;color:var(--warning);font-weight:750}
+.bf-plans-heading{margin:26px 0 14px}
+.bf-plans-heading h2{font-size:21px;margin:5px 0 0}
+.bf-plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:14px}
+.bf-plan-card{position:relative;display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface);min-width:0}
+.bf-plan-card.current{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink-soft)}
+.bf-plan-current-label{position:absolute;top:12px;right:12px;padding:5px 8px;border-radius:99px;background:var(--pink-soft);color:var(--pink);font-size:8px;font-weight:800;letter-spacing:.06em}
+.bf-plan-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bf-plan-card-top h3{margin:0;font-size:18px}
+.bf-plan-card-top>span{padding:5px 7px;border-radius:99px;background:var(--success);color:#fff;font-size:9px;font-weight:750;white-space:nowrap}
+.bf-plan-card>p{min-height:38px;margin:9px 0 16px;color:var(--muted);font-size:11px;line-height:1.5}
+.bf-plan-price{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bf-plan-price strong,.bf-plan-price span{display:block}
+.bf-plan-price strong{font-size:24px;letter-spacing:-.04em}
+.bf-plan-price span{margin-top:3px;color:var(--muted);font-size:10px}
+.bf-plan-card ul{display:flex;flex-direction:column;gap:9px;margin:16px 0;padding:0;list-style:none;flex:1}
+.bf-plan-card li{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.4}
+.bf-plan-card li svg{flex:none;color:var(--success)}
+.bf-plan-card>.bf-button{width:100%;margin-top:16px}
+.bf-payment-history,.bf-subscription-history{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.bf-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.bf-section-heading h2{margin:0;font-size:16px}
+.bf-section-heading>span{font-size:10px;color:var(--muted)}
+.bf-payment-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.bf-payment-row-icon{width:38px;height:38px;border-radius:12px}
+.bf-payment-row-main strong,.bf-payment-row-main span,.bf-payment-row-meta time{display:block}
+.bf-payment-row-main strong{font-size:12px}
+.bf-payment-row-main span{margin-top:4px;font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.bf-payment-row-meta{text-align:right}
+.bf-payment-row-meta time{margin-top:5px;font-size:9px;color:var(--muted)}
+.bf-payment-badge{display:inline-flex;padding:5px 8px;border-radius:99px;background:var(--surface-2);color:var(--muted);font-size:9px;font-weight:750;white-space:nowrap}
+.bf-payment-badge.aprobado{background:rgba(78,154,121,.13);color:var(--success)}
+.bf-payment-badge.pendiente{background:rgba(185,133,53,.14);color:var(--warning)}
+.bf-payment-badge.rechazado{background:rgba(199,93,108,.13);color:var(--danger)}
+.bf-subscription-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.bf-subscription-row strong,.bf-subscription-row span{display:block}
+.bf-subscription-row strong{font-size:11px}
+.bf-subscription-row>div>span{margin-top:4px;font-size:10px;color:var(--muted)}
+.bf-inline-empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:800px){.bf-current-plan{grid-template-columns:44px minmax(0,1fr) auto}.bf-current-plan-actions{grid-column:2/-1;justify-content:flex-start}.bf-payment-form{grid-template-columns:1fr 1fr}.bf-payment-form button{grid-column:1/-1}}
+@media(max-width:560px){
+ .bf-current-plan{grid-template-columns:40px minmax(0,1fr);gap:10px;padding:14px}
+ .bf-current-plan-icon{width:38px;height:38px}
+ .bf-current-plan-price{grid-column:2;text-align:left}
+ .bf-current-plan-actions{grid-column:1/-1}
+ .bf-current-plan-actions .bf-button{flex:1}
+ .bf-payment-panel,.bf-payment-history,.bf-subscription-history{padding:15px;border-radius:15px}
+ .bf-payment-panel-heading{flex-direction:column;gap:6px}
+ .bf-payment-panel-heading>strong{font-size:20px}
+ .bf-payment-form{grid-template-columns:1fr}
+ .bf-payment-form button{grid-column:auto;width:100%}
+ .bf-plan-grid{grid-template-columns:1fr}
+ .bf-plan-card{padding:17px}
+ .bf-plan-card>p{min-height:0}
+ .bf-payment-row{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}
+ .bf-payment-row-icon{width:32px;height:32px}
+ .bf-payment-row-main span{font-size:9px}
+ .bf-payment-row-meta time{font-size:8px}
+ .bf-payment-badge{font-size:8px;padding:4px 6px}
+ .bf-section-heading{align-items:flex-start}
+}
