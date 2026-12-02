@@ -273,3 +273,7 @@ body{overflow-x:hidden}
 .bf-admin-row-meta{display:flex;align-items:flex-end;flex-direction:column;gap:5px;color:var(--muted);font-size:10px}
 .bf-admin-row-meta small{font-size:9px}
 @media(max-width:760px){.bf-admin-row{flex-wrap:wrap;padding:12px}.bf-admin-row-main{flex:1 1 calc(100% - 60px)}.bf-admin-row-meta{margin-left:53px;align-items:flex-start;flex-direction:row;flex-wrap:wrap}.bf-admin-row>.bf-button{margin-left:53px}.bf-admin-toolbar input{width:100%}}
+
+.category{display:block;text-decoration:none;cursor:pointer}
+.mobile-search input{cursor:pointer}
+@media(max-width:760px){#main-content>div:not(.bf-page){padding-left:18px;padding-right:18px}#main-content>.mobile-public,#main-content>.mobile-pro-dashboard{padding-left:0;padding-right:0}}
