@@ -21,6 +21,26 @@ import AdminDashboard from './pages/Admin/Dashboard';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
 
+
+class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error:string|null}> {
+  state={error:null as string|null};
+  static getDerivedStateFromError(error:unknown){return {error:error instanceof Error?error.message:String(error)};}
+  componentDidCatch(error:Error,info:React.ErrorInfo){console.error('[BeautyFlow] Error al renderizar la aplicación:',error,info);}
+  render(){
+    if(this.state.error){
+      return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#fff8fc',color:'#29232a',fontFamily:'system-ui,sans-serif'}}>
+        <section style={{width:'min(100%,520px)',padding:24,border:'1px solid #f0c8d8',borderRadius:16,background:'#fff',boxShadow:'0 12px 36px rgba(50,20,35,.08)'}}>
+          <h1 style={{margin:'0 0 8px',fontSize:22}}>BeautyFlow no pudo iniciar</h1>
+          <p style={{margin:'0 0 12px',color:'#6b5963'}}>Se produjo un error al mostrar la aplicación. Este detalle ayudará a corregirlo:</p>
+          <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',padding:12,borderRadius:8,background:'#fff1f6',fontSize:13}}>{this.state.error}</pre>
+          <button onClick={()=>window.location.reload()} style={{padding:'11px 16px',border:0,borderRadius:9,background:'#df5d91',color:'#fff',fontWeight:700}}>Volver a cargar</button>
+        </section>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
+
 type Route = {name:string; id?:string; slug?:string};
 function parseHash(): Route {
   const h=(window.location.hash||'#/').replace(/^#\/?/,'');
@@ -75,4 +95,4 @@ function AppContent(){
   </div>;
 }
 
-export default function App(){return <ThemeProvider defaultMode="SYSTEM"><ToastProvider><AppContent/></ToastProvider></ThemeProvider>}
+export default function App(){return <AppErrorBoundary><ThemeProvider defaultMode="SYSTEM"><ToastProvider><AppContent/></ToastProvider></ThemeProvider></AppErrorBoundary>}
