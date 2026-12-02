@@ -283,3 +283,5 @@ body{overflow-x:hidden}
 .bf-catalog-actions{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap}
 .bf-catalog-actions .bf-button{min-height:34px;padding:7px 10px;font-size:10px}
 @media(max-width:760px){.bf-service-controls{width:100%;justify-content:flex-start;padding-left:23px}.bf-service-controls .bf-button{min-height:36px}.bf-catalog-actions .bf-button{flex:1}}
+
+@media(max-width:760px){.mobile-pro-dashboard .mobile-bottom{display:grid!important}}
