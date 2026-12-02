@@ -313,3 +313,67 @@ body{overflow-x:hidden}
 @media (min-width:761px){
   .responsive-topbar,.route-bottom-nav{display:none}
 }
+
+/* Professional calendar screen */
+.bf-calendar-page{max-width:1180px;margin:0 auto}
+.bf-calendar-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.bf-calendar-overview>div{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.bf-calendar-overview span,.bf-calendar-overview strong{display:block}
+.bf-calendar-overview span{font-size:11px;color:var(--muted);margin-bottom:7px}
+.bf-calendar-overview strong{font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.bf-calendar-panel,.bf-calendar-form-card{padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:var(--shadow);margin-bottom:16px}
+.bf-calendar-heading,.bf-calendar-form-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bf-calendar-eyebrow{font-size:10px;letter-spacing:.13em;font-weight:800;color:var(--pink)}
+.bf-calendar-heading h2,.bf-calendar-form-heading h2{margin:5px 0 0;font-size:22px;letter-spacing:-.035em;text-transform:capitalize}
+.bf-calendar-controls{display:flex;align-items:center;gap:8px}
+.bf-icon-control{width:38px;height:38px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font-size:23px;line-height:1;cursor:pointer}
+.bf-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 16px}
+.bf-week-strip button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 4px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--muted);cursor:pointer;min-width:0}
+.bf-week-strip button span{font-size:10px;text-transform:capitalize}
+.bf-week-strip button strong{font-size:17px;color:var(--text)}
+.bf-week-strip button.selected{border-color:var(--pink);background:var(--pink-soft);color:var(--pink)}
+.bf-week-strip button.selected strong{color:var(--pink)}
+.bf-calendar-date-picker{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.bf-calendar-date-picker label{font-size:11px;color:var(--muted)}
+.bf-calendar-date-picker input,.bf-availability-form input{min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text);min-width:0}
+.bf-agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 12px}
+.bf-agenda-heading h3{font-size:16px;margin:0;text-transform:capitalize}
+.bf-agenda-heading p{font-size:11px;color:var(--muted);margin:4px 0 0;text-transform:capitalize}
+.bf-agenda-heading>span{font-size:11px;color:var(--muted)}
+.bf-agenda-list{display:flex;flex-direction:column}
+.bf-agenda-slot{display:grid;grid-template-columns:72px 8px minmax(0,1fr) auto;align-items:center;gap:14px;padding:15px 0;border-top:1px solid var(--line)}
+.bf-agenda-time strong,.bf-agenda-time span{display:block}
+.bf-agenda-time strong{font-size:15px;font-weight:800}
+.bf-agenda-time span{font-size:11px;color:var(--muted);margin-top:3px}
+.bf-agenda-track{height:42px;border-radius:99px;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
+.bf-agenda-track i{width:6px;height:25px;border-radius:99px;background:var(--success)}
+.bf-agenda-track i.reserved{background:var(--warning)}
+.bf-agenda-slot-info strong,.bf-agenda-slot-info span{display:block}
+.bf-agenda-slot-info strong{font-size:12px}
+.bf-agenda-slot-info span{font-size:10px;color:var(--muted);margin-top:4px}
+.bf-agenda-slot-actions{display:flex;gap:6px}
+.bf-button-quiet{background:transparent;color:var(--muted);padding:8px 10px}
+.bf-agenda-empty{padding:34px 18px;text-align:center}
+.bf-agenda-empty-icon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 12px;border-radius:15px;background:var(--pink-soft);color:var(--pink)}
+.bf-agenda-empty>strong{font-size:14px}
+.bf-agenda-empty p{max-width:440px;margin:7px auto 0;color:var(--muted);font-size:11px;line-height:1.6}
+.bf-calendar-form-heading{align-items:flex-start;margin-bottom:18px}
+.bf-calendar-form-heading h2{font-size:19px}
+.bf-calendar-form-heading p{max-width:540px;margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
+.bf-availability-form{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:end;gap:12px}
+.bf-availability-form label{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:700}
+.bf-availability-form .bf-button{min-height:42px;white-space:nowrap}
+.bf-calendar-note{display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;color:var(--muted);font-size:10px;line-height:1.55}
+.bf-calendar-note svg{flex:none;color:var(--pink);margin-top:1px}
+@media(max-width:900px){.bf-availability-form{grid-template-columns:repeat(2,minmax(0,1fr))}.bf-availability-form .bf-button{grid-column:1/-1}}
+@media(max-width:600px){
+ .bf-calendar-overview{gap:7px;margin:14px 0}.bf-calendar-overview>div{padding:12px 10px;border-radius:13px}.bf-calendar-overview span{font-size:9px;line-height:1.35}.bf-calendar-overview strong{font-size:15px}
+ .bf-calendar-panel,.bf-calendar-form-card{padding:15px;border-radius:16px}
+ .bf-calendar-heading h2{font-size:18px}.bf-calendar-controls{gap:5px}.bf-icon-control{width:34px;height:34px}.bf-calendar-controls .bf-button{padding:8px 10px;font-size:10px}
+ .bf-week-strip{gap:5px;margin:17px 0 13px}.bf-week-strip button{padding:9px 2px;border-radius:10px;gap:6px}.bf-week-strip button span{font-size:9px}.bf-week-strip button strong{font-size:15px}
+ .bf-calendar-date-picker{justify-content:space-between}.bf-calendar-date-picker input{max-width:58%;font-size:11px}
+ .bf-agenda-slot{grid-template-columns:52px 6px minmax(0,1fr);gap:9px;padding:13px 0}.bf-agenda-time strong{font-size:13px}.bf-agenda-time span{font-size:10px}.bf-agenda-track{height:38px}.bf-agenda-slot-info strong{font-size:11px}.bf-agenda-slot-info span{font-size:9px}
+ .bf-agenda-slot-actions{grid-column:3;justify-content:flex-start;margin-top:2px}.bf-agenda-slot-actions .bf-button{font-size:10px;padding:7px 9px}
+ .bf-availability-form{grid-template-columns:1fr 1fr;gap:10px}.bf-availability-form label:first-child{grid-column:1/-1}.bf-calendar-form-heading{flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){.bf-week-strip button{transition:none!important}}
