@@ -20,6 +20,7 @@ import NotificationCenter from './pages/Notifications/NotificationCenter';
 import DirectorySearch from './pages/Directory/Search';
 import SubscriptionManager from './pages/Subscription/PlanSelector';
 import AdminDashboard from './pages/Admin/Dashboard';
+import AdminOperations from './pages/Admin/AdminOperations';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
 
@@ -88,6 +89,7 @@ function AppContent(){
     route.name==='directory'?<DirectorySearch/>:
     route.name==='subscription'?<SubscriptionManager/>:
     route.name==='admin'&&route.id==='dashboard'?<AdminDashboard/>:
+    route.name==='admin'?<AdminOperations section={route.id}/>:
     route.name==='beta'?<BetaFeatures/>:
     route.name==='audit'?<AuditLogs/>:<Home/>;
 
