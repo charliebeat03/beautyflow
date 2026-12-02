@@ -3,6 +3,7 @@ import {getProvincias,getMunicipios,getCategorias,searchProfessionals,addFavorit
 import {useToast} from '../../components/Toast';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
+import defaultUser from '../../assets/defaults/default-user.jpg';
 
 type Filters={provincia_id?:string;municipio_id?:string;categoria_id?:string};
 type Professional={id:string;slug?:string;nombre_negocio?:string;nombre?:string;apellido?:string;descripcion?:string;ubicacion?:string;municipio_nombre?:string;provincia_nombre?:string;categoria_nombre?:string;foto_portada?:string;foto_perfil?:string;rating?:number|string};
@@ -42,7 +43,7 @@ export default function DirectorySearch(){
    <div className="bf-professional-grid">{professionals.map(p=><article className="bf-professional-card" key={p.id}>
     <button className="bf-favorite" type="button" aria-label={favorites.has(p.id)?'Quitar de favoritos':'Guardar en favoritos'} onClick={()=>toggleFavorite(p.id)}>{favorites.has(p.id)?'♥':'♡'}</button>
     <button className="bf-profile-cover" type="button" onClick={()=>openProfile(p)} style={{backgroundImage:p.foto_portada?'url('+p.foto_portada+')':undefined}} aria-label={'Ver perfil de '+(p.nombre_negocio||'profesional')}/>
-    <div className="bf-professional-body"><div className="bf-professional-title"><img src={p.foto_perfil||'/defaults/default-user.jpg'} alt=""/><div><h3>{p.nombre_negocio||'Profesional de belleza'}</h3><span>{[p.nombre,p.apellido].filter(Boolean).join(' ')}</span></div></div>
+    <div className="bf-professional-body"><div className="bf-professional-title"><img src={p.foto_perfil||defaultUser} alt=""/><div><h3>{p.nombre_negocio||'Profesional de belleza'}</h3><span>{[p.nombre,p.apellido].filter(Boolean).join(' ')}</span></div></div>
      <p className="bf-professional-description">{p.descripcion||'Descubre sus servicios y trabajos publicados.'}</p>
      <div className="bf-professional-meta"><span>⌖ {[p.municipio_nombre,p.provincia_nombre].filter(Boolean).join(', ')||p.ubicacion||'Cuba'}</span>{p.rating&&<span>★ {p.rating}</span>}</div>
      <button type="button" className="bf-button bf-button-primary bf-button-full" onClick={()=>openProfile(p)}>Ver perfil</button>
