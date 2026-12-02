@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<defs><linearGradient id="petal" x1="19" y1="12" x2="110" y2="116" gradientUnits="userSpaceOnUse"><stop stop-color="#E5A0B5"/><stop offset=".55" stop-color="#C96E8E"/><stop offset="1" stop-color="#8E526D"/></linearGradient></defs>
+<rect x="3" y="3" width="122" height="122" rx="38" fill="#FBF8F6"/>
+<path d="M64 19C77 31 82 43 76 55C70 66 58 69 48 61C36 52 42 35 64 19Z" fill="url(#petal)"/>
+<path d="M109 64C97 77 85 82 73 76C62 70 59 58 67 48C76 36 93 42 109 64Z" fill="url(#petal)"/>
+<path d="M64 109C51 97 46 85 52 73C58 62 70 59 80 67C92 76 86 93 64 109Z" fill="url(#petal)"/>
+<path d="M19 64C31 51 43 46 55 52C66 58 69 70 61 80C52 92 35 86 19 64Z" fill="url(#petal)"/>
+<circle cx="64" cy="64" r="8" fill="#493747"/>
+</svg>
