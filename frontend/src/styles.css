@@ -96,7 +96,7 @@ body{overflow-x:hidden}
   .desktop-landing,.desktop-only{display:none!important}
   .mobile-pro-dashboard{display:block!important;min-height:calc(100dvh - 60px);padding-bottom:82px}
   .mobile-pro-dashboard .mobile-bottom{display:none}
-  .route-bottom-nav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(4,minmax(0,1fr));padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(45,30,40,.06)}
+  .route-bottom-nav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;grid-template-columns:repeat(5,minmax(0,1fr));padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 26px rgba(45,30,40,.06)}
   .route-bottom-nav a{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none;color:var(--muted);font-size:10px;font-weight:600}
   .route-bottom-nav a.active{color:var(--pink)}
   .route-nav-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.65}
