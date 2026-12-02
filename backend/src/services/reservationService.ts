@@ -9,6 +9,7 @@ export async function createReservation(data: {
   servicio_id?: string | null;
   disponibilidad_id: string;
   notas?: string | null;
+  foto_referencia?: string | null;
 }) {
   const created = await withTransaction(async (client) => {
     // Lock the availability row so concurrent bookings cannot both pass validation.
@@ -38,10 +39,10 @@ export async function createReservation(data: {
 
     const inserted = await client.query(
       `INSERT INTO reservas
-       (cliente_id, profesional_id, perfil_id, servicio_id, disponibilidad_id, estado, notas, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,'CONFIRMADA',$6,now(),now())
+       (cliente_id, profesional_id, perfil_id, servicio_id, disponibilidad_id, estado, notas, foto_referencia, created_at, updated_at)
+       VALUES ($1,$2,$3,$4,$5,'CONFIRMADA',$6,$7,now(),now())
        RETURNING *`,
-      [data.cliente_id, slot.profesional_id, slot.perfil_id, data.servicio_id || null, data.disponibilidad_id, data.notas || null]
+      [data.cliente_id, slot.profesional_id, slot.perfil_id, data.servicio_id || null, data.disponibilidad_id, data.notas || null, data.foto_referencia || null]
     );
 
     await client.query(
