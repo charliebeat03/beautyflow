@@ -88,13 +88,11 @@ function AppContent(){
     route.name==='audit'?<AuditLogs/>:<Home/>;
 
   const simple=['login','register'].includes(route.name);
-  const publicRoute=['home','directory','profile','service','login','register'].includes(route.name);
   return <div className="app-shell">
     {!simple && <header className="responsive-topbar"><Nav mobile/></header>}
     <div className={simple?'auth-layout':'desktop-layout'}>
       {!simple && <aside className="sidebar"><Nav desktop/></aside>}
       <main className="main-panel" id="main-content">{page}</main>
-      {!simple && publicRoute && <aside className="right-panel"><Home profileOnly/></aside>}
     </div>
     {!simple && route.name!=='home' && <MobileRouteNav route={route}/>}
   </div>;
