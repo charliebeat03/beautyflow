@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react';
 import Icon from '../components/Icon';
 import { getMe,getProfileById,getServicesByProfile,getReservations,getProfessionalStats,getProfessionalStatsByProfile,searchProfessionals } from '../api';
-import logo from '../assets/logos/beautyflow-logo.png';
+const logo='/brand/beautyflow-wordmark.svg';
 import hero from '../assets/hero/hero-home.webp';
 import defaultUser from '../assets/defaults/default-user.jpg';
 
