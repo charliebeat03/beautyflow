@@ -8,6 +8,8 @@ import Register from './pages/Auth/Register';
 import ProfileView from './pages/Profile/ProfileView';
 import ProfileEdit from './pages/Profile/ProfileEdit';
 import ServiceDetail from './pages/Service/ServiceDetail';
+import ServicesManager from './pages/Service/ServicesManager';
+import CatalogManager from './pages/Catalog/CatalogManager';
 import CalendarView from './pages/Calendar/CalendarView';
 import ReservationsList from './pages/Reservations/ReservationsList';
 import BetaFeatures from './pages/Testers/BetaFeatures';
@@ -76,6 +78,8 @@ function AppContent(){
     route.name==='profile'?<ProfileView slug={route.slug} id={route.id}/>:
     route.name==='profile.edit'?<ProfileEdit/>:
     route.name==='service'?<ServiceDetail id={route.id}/>:
+    route.name==='services'?<ServicesManager/>:
+    route.name==='catalog'?<CatalogManager/>:
     route.name==='calendar'?<CalendarView/>:
     route.name==='reservations'?<ReservationsList/>:
     route.name==='favorites'?<FavoritesList/>:
