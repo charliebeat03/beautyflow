@@ -53,3 +53,25 @@ Comprobar que `#root` y el layout activo tienen dimensiones visibles, que el con
 ## Restricción
 
 Este hallazgo no requiere cambios de backend, base de datos, migraciones ni configuración de Supabase. Se resuelve en la arquitectura del frontend y en su CSS responsive.
+
+
+## Estado de la corrección (2 de diciembre de 2026)
+
+Se confirmó que el CSS previo seguía aplicando .desktop-layout { display:none } bajo 760 px. Se corrigió el shell responsive en frontend/src/styles.css para:
+
+- Mantener .desktop-layout y .main-panel visibles en móvil.
+- Ocultar únicamente la sidebar de escritorio.
+- Mostrar .route-bottom-nav en rutas internas.
+- Mantener las vistas móviles propias de Inicio (pública y profesional).
+- Evitar una segunda cabecera móvil en Inicio.
+
+También se ajustó App.tsx para que las rutas internas tengan cabecera móvil, mientras Inicio conserva su cabecera específica.
+
+**Límite actual:** se mantiene un AppShell compartido con variantes CSS responsive. No se ha separado todavía el árbol en componentes independientes PublicLayout, ClientLayout, ProfessionalLayout y AdminLayout. La pantalla ya no depende de un wrapper oculto en móvil, pero la validación E2E visual en dispositivos reales/emulados sigue pendiente.
+
+## Estado de verificación
+
+- El frontend CI pasó typecheck y build en el commit 58667b8.
+- La comprobación integral de backend, tests, build y migraciones también pasó en un commit anterior.
+- Los últimos cambios posteriores al commit 58667b8 deben volver a pasar por CI.
+- No se declara certificación visual final hasta completar QA en los tamaños indicados.
