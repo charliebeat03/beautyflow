@@ -35,6 +35,12 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Login y registro con presentación responsive actualizada.
 - Componentes comunes PageHeader, StatePanel y Surface.
 
+### Corrección estructural adicional (2 de diciembre)
+- La inspección directa de App.tsx y styles.css detectó que la corrección móvil anterior estaba incompleta: aunque existían pantallas móviles específicas, el contenedor padre `.desktop-layout` seguía ocultándose bajo 760 px. Por tanto, las rutas internas continuaban desapareciendo en móvil.
+- Corregido el shell móvil para mantener visible el contenido de todas las rutas, ocultar únicamente la barra lateral de escritorio y mostrar navegación inferior en rutas internas.
+- Eliminado el encabezado móvil duplicado en Inicio, que ya cuenta con cabecera propia.
+- Pendiente: validar esta corrección en ejecución real y en CI; no se considera certificada solo por el cambio de CSS.
+
 ### Calidad
 - Workflow GitHub Actions añadido para `npm install`, `npm run typecheck` y `npm run build`.
 - La llamada de estado de commit no devuelve checks todavía.
