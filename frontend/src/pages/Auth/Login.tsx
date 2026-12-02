@@ -35,8 +35,8 @@ export default function Login() {
   }
 
   return (
-    <div style={{ maxWidth: 420, margin: '0 auto', paddingTop: 40 }}>
-      <Header title="Iniciar Sesión" subtitle="Bienvenido de vuelta" />
+    <div className="bf-auth-card">
+      <div className="bf-auth-brand"><img src="/brand/beautyflow-wordmark.svg" alt="BeautyFlow"/></div><Header title="Iniciar Sesión" subtitle="Qué bueno tenerte de vuelta." />
 
       <Card style={{ padding: 24 }}>
         {error && (
