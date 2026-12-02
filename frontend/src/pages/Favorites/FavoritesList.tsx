@@ -16,6 +16,7 @@ interface Favorite {
   municipio_nombre?: string;
   provincia_nombre?: string;
   foto_portada?: string;
+  slug?: string;
 }
 
 export default function FavoritesList() {
@@ -94,7 +95,7 @@ export default function FavoritesList() {
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button
-                  onClick={() => { if (favorite.slug) window.location.hash = `#/pro/${encodeURIComponent(favorite.slug)}`; }}
+                  onClick={() => { window.location.hash = favorite.slug ? `#/pro/${encodeURIComponent(favorite.slug)}` : `#/profile/${favorite.perfil_id}`; }}
                   style={{
                     flex: 1,
                     padding: '8px 12px',

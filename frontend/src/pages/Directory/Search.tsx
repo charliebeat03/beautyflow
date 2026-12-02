@@ -15,6 +15,7 @@ interface Professional {
   foto_portada?: string;
   nombre: string;
   apellido: string;
+  slug?: string;
 }
 
 interface FilterOptions {
