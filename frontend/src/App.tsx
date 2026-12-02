@@ -52,7 +52,7 @@ function MobileRouteNav({route}:{route:Route}) {
   useEffect(()=>{getMe().then((r:any)=>setRole(r?.data?.user?.rol_nombre||null)).catch(()=>setRole(null));},[]);
   const professional=role==='PROFESIONAL'||role==='SUPERADMIN';
   const links=professional
-    ? [['home','Inicio','#/'],['calendar','Agenda','#/calendar'],['reservations','Reservas','#/reservations'],['profile.edit','Perfil','#/profile/edit']]
+    ? [['home','Inicio','#/'],['calendar','Agenda','#/calendar'],['reservations','Reservas','#/reservations'],['services','Servicios','#/services'],['catalog','Catálogo','#/catalog']]
     : [['home','Inicio','#/'],['directory','Explorar','#/directory'],['favorites','Favoritos','#/favorites'],['reservations','Reservas','#/reservations']];
   return <nav className="route-bottom-nav" aria-label="Navegación principal">{links.map(([key,label,url])=><a key={key} href={url} className={route.name===key?'active':''}><span className="route-nav-dot"/><span>{label}</span></a>)}</nav>;
 }
