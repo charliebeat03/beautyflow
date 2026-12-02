@@ -59,3 +59,20 @@ El plan Starter de Figma permite un máximo de tres páginas por archivo. Se org
 ## Nota de bloqueo
 
 Durante la construcción inicial se alcanzó el límite de llamadas de herramientas Figma disponible en el plan Starter. Las siete pantallas enumeradas sí se guardaron en el archivo. Las vistas pendientes deben completarse en Figma antes de comenzar la implementación de sus módulos. No se declara aprobado el sistema visual hasta revisar las composiciones y completar las variantes necesarias.
+
+
+## Alternativa aplicada por límite de Figma
+
+No se ampliará el plan ni se detendrá el proyecto. Las pantallas restantes se están especificando mediante blueprints responsivos versionados en el repositorio y se implementan directamente como componentes React reutilizables. Esto mantiene la trazabilidad diseño → componente → pantalla y permite continuar sin consumir más llamadas de Figma.
+
+Blueprint completo: `docs/SCREEN_BLUEPRINTS.md`.
+
+## Estado actualizado
+
+- [x] Siete pantallas iniciales editables en Figma.
+- [x] Blueprints responsive de público, auth, cliente, profesional y superadmin.
+- [x] Sistema de tokens y componentes comunes iniciales en código.
+- [x] Shell responsive, directorio, perfil público, reservas, servicios, catálogo y operaciones admin iniciados.
+- [ ] Completar calendario/availability, suscripciones, notificaciones, edición de perfil y resto de módulos.
+- [ ] Ejecutar y aprobar typecheck + build.
+- [ ] QA visual en dispositivos y revisión final de marca/hero.
