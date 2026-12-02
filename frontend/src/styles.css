@@ -172,3 +172,13 @@ body{overflow-x:hidden}
 @keyframes bf-pulse{50%{opacity:.45}}
 @media(max-width:1050px){.bf-professional-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.bf-page{padding:18px}.bf-page-header{display:block;margin-bottom:18px}.bf-page-actions{margin-top:14px}.bf-filter-panel{padding:14px;margin-bottom:18px}.bf-filter-grid{grid-template-columns:1fr}.bf-professional-grid{grid-template-columns:1fr}.bf-profile-cover{height:170px}.bf-results-heading h2{font-size:15px}}
+
+.bf-mobile-brand{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bf-mobile-actions{display:flex;align-items:center;gap:9px;min-width:0}
+.bf-mobile-actions>span{max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
+.bf-sidebar-caption{margin:0 0 12px 12px;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:.15em}
+.sidebar-bottom{display:flex;flex-direction:column;gap:18px}
+.bf-sidebar-account{padding-top:15px;border-top:1px solid var(--line)}
+.bf-sidebar-account>span{display:block;padding:0 12px 8px;color:var(--muted);font-size:11px;font-weight:700}
+.sidebar .brand-logo{width:154px!important;height:48px!important}
+@media(max-width:760px){.responsive-topbar{padding-left:17px;padding-right:17px}.bf-mobile-brand .brand-logo{width:132px!important;height:38px!important}.bf-mobile-actions .theme-toggle{max-width:140px}}
