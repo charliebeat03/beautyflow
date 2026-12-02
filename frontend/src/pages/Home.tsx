@@ -11,15 +11,15 @@ const samplePros:any[]=[];
 function Logo(){return <a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a>}
 
 function MobilePublic(){
- const [query,setQuery]=useState(''); const [pros,setPros]=useState<any[]>([]); const [loading,setLoading]=useState(true);
+ const [pros,setPros]=useState<any[]>([]); const [loading,setLoading]=useState(true);
  useEffect(()=>{let active=true;searchProfessionals({limit:4}).then((r:any)=>{if(active)setPros(r?.professionals||[])}).catch(()=>{if(active)setPros([])}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
  function search(){window.location.hash='#/directory'}
  return <section className="mobile-public">
    <div className="mobile-top"><div className="mobile-topbar"><Logo/><div className="icon-button"><Icon name="bell" size={16}/></div></div>
-     <div className="mobile-search"><input value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>e.key==='Enter'&&search()} placeholder="Buscar profesionales..."/><button className="pink-search" onClick={search}><Icon name="search" size={17}/></button></div>
+     <div className="mobile-search"><input readOnly value="Provincia, municipio o especialidad" onClick={search} onFocus={search}/><button className="pink-search" onClick={search}><Icon name="search" size={17}/></button></div>
    </div>
    <section className="mobile-hero" style={{backgroundImage:'linear-gradient(180deg,rgba(40,25,35,.02),rgba(40,25,35,.72)),url('+hero+')'}}><span className="eyebrow">Belleza, a tu manera</span><h1>Tu próximo momento favorito empieza aquí.</h1><p>Descubre profesionales de belleza, explora sus trabajos y encuentra el servicio ideal para ti.</p><a href="#/directory">Explorar profesionales</a></section>
-   <div className="mobile-section"><h3>Categorías</h3><div className="category-row">{[['sparkles','Manicuristas'],['eye','Lashistas'],['star','Cejas'],['heart','Pedicuristas'],['sparkles','Maquillistas']].map(([ic,n])=><div className="category" key={n}><div className="category-icon"><Icon name={ic as any} size={18}/></div>{n}</div>)}</div></div>
+   <div className="mobile-section"><h3>Categorías</h3><div className="category-row">{[['sparkles','Manicuristas'],['eye','Lashistas'],['star','Cejas'],['heart','Pedicuristas'],['sparkles','Maquillistas']].map(([ic,n])=><a className="category" href="#/directory" key={n}><div className="category-icon"><Icon name={ic as any} size={18}/></div>{n}</a>)}</div></div>
    <div className="mobile-section"><h3>Profesionales cerca de ti <a className="section-link" href="#/directory">Ver todas</a></h3><div className="pro-grid">{pros.slice(0,4).map((p,i)=><a className="pro-card" href={p.slug ? '#/pro/'+encodeURIComponent(p.slug) : '#/directory'} key={p.id||i}><img src={p.foto_portada||hero} alt={p.nombre_negocio||'Profesional de belleza'}/><div className="pro-card-body"><strong>{p.nombre_negocio||'Profesional'}</strong><span>{p.municipio_nombre||p.provincia_nombre||'Cuba'}</span><div className="mini-rating">★ {p.rating||'Nuevo perfil'}</div></div></a>)}
    {loading&&<div className="empty">Buscando profesionales…</div>}{!loading&&pros.length===0&&<div className="empty">Todavía no hay profesionales publicados. Vuelve pronto para descubrir nuevos perfiles.</div>}</div></div>
    <nav className="mobile-bottom"><a className="active" href="#/"><Icon name="home" size={17}/>Inicio</a><a href="#/favorites"><Icon name="heart" size={17}/>Favoritos</a><a href="#/reservations"><Icon name="calendar" size={17}/>Reservas</a><a href="#/notifications"><Icon name="message" size={17}/>Avisos</a><a href="#/profile"><Icon name="user" size={17}/>Perfil</a></nav>
