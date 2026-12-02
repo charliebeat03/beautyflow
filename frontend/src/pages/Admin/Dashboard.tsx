@@ -1,312 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import Header from '../../components/Header';
-import Card from '../../components/Card';
-import { useTheme } from '../../hooks/useTheme';
-import { getAuditLogs, getPendingPayments, approvePayment, rejectPayment, getAdminDashboard } from '../../api';
-import { useToast } from '../../components/Toast';
+import React,{useCallback,useEffect,useState} from 'react';
+import {getAuditLogs,getPendingPayments,approvePayment,rejectPayment,getAdminDashboard} from '../../api';
+import {useToast} from '../../components/Toast';
+import Icon from '../../components/Icon';
+import PageHeader from '../../components/ui/PageHeader';
+import StatePanel from '../../components/ui/StatePanel';
 
-interface AdminStats {
-  total_users: number;
-  total_payments: number;
-  total_reservations: number;
-  total_revenue: number;
-  approved_payments: number;
-  pending_payments: number;
-}
-
-interface AuditLog {
-  id: string;
-  accion: string;
-  actor_id: string;
-  nombre: string;
-  apellido: string;
-  created_at: string;
-  meta: any;
-}
-
-interface Payment {
-  id: string;
-  monto: number;
-  proveedor: string;
-  estado: string;
-  creado_en: string;
-  usuario_id: string;
-}
-
-export default function AdminDashboard() {
-  const [stats, setStats] = useState<AdminStats | null>(null);
-  const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
-  const [pendingPayments, setPendingPayments] = useState<Payment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const { theme } = useTheme();
-  const { show } = useToast();
-
-  useEffect(() => {
-    loadAdminData();
-  }, []);
-
-  const loadAdminData = async () => {
-    try {
-      const [logsData, paymentsData, dashboard] = await Promise.all([
-        getAuditLogs(100, 0),
-        getPendingPayments(),
-        getAdminDashboard()
-      ]);
-      setAuditLogs(logsData.logs || logsData || []);
-      setPendingPayments(Array.isArray(paymentsData) ? paymentsData : paymentsData.pagos || []);
-      
-      // Calcular stats basados en datos
-      setStats({
-        total_users: Number(dashboard?.usuarios || 0),
-        total_payments: Number(dashboard?.pagos || 0),
-        total_reservations: Number(dashboard?.reservas || 0),
-        total_revenue: Number(dashboard?.ingresos || 0),
-        approved_payments: Number(dashboard?.pagos_aprobados || 0),
-        pending_payments: Number(dashboard?.pagos_pendientes || 0)
-      });
-    } catch (err) {
-      console.error('Error loading admin data:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleApprovePayment = async (paymentId: string) => {
-    try {
-      await approvePayment(paymentId);
-      setPendingPayments(prev => prev.filter(p => p.id !== paymentId));
-      show('Pago aprobado','success');
-    } catch (err) {
-      console.error('Error approving payment:', err);
-      show('Error al aprobar pago','error');
-    }
-  };
-
-  const handleRejectPayment = async (paymentId: string) => {
-    const reason = prompt('Motivo del rechazo:');
-    if (reason) {
-      try {
-        await rejectPayment(paymentId, reason);
-        setPendingPayments(prev => prev.filter(p => p.id !== paymentId));
-        show('Pago rechazado','success');
-      } catch (err) {
-        console.error('Error rejecting payment:', err);
-        show('Error al rechazar pago','error');
-      }
-    }
-  };
-
-  const StatCard = ({ label, value, icon }: { label: string; value: string | number; icon: string }) => (
-    <Card>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <div style={{ fontSize: 32 }}>{icon}</div>
-        <div>
-          <p style={{ margin: 0, fontSize: 12, color: theme.colors.textSecondary }}>
-            {label}
-          </p>
-          <p style={{ margin: 0, fontSize: 20, fontWeight: 700, color: theme.colors.primary }}>
-            {value}
-          </p>
-        </div>
-      </div>
-    </Card>
-  );
-
-  return (
-    <div>
-      <Header
-        title="Panel de Administración"
-        subtitle="Estadísticas y gestión del sistema"
-      />
-
-      {loading ? (
-        <Card>
-          <p style={{ textAlign: 'center', color: theme.colors.textSecondary }}>
-            Cargando...
-          </p>
-        </Card>
-      ) : (
-        <>
-          {stats && (
-            <>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  gap: 16,
-                  marginBottom: 24
-                }}
-              >
-                <StatCard label="Total de Usuarios" value={stats.total_users} icon="👥" />
-                <StatCard label="Reservas Totales" value={stats.total_reservations} icon="📅" />
-                <StatCard label="Pagos Aprobados" value={stats.approved_payments} icon="✅" />
-                <StatCard label="Pagos Pendientes" value={stats.pending_payments} icon="⏳" />
-                <StatCard label="Ingresos Totales" value={`CUP ${stats.total_revenue.toFixed(2)}`} icon="💰" />
-              </div>
-
-              <Card style={{ marginBottom: 24 }}>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 600 }}>
-                  Pagos Pendientes ({pendingPayments.length})
-                </h3>
-                <div style={{ maxHeight: 400, overflowY: 'auto' }}>
-                  {pendingPayments.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: theme.colors.textSecondary, padding: 20 }}>
-                      No hay pagos pendientes
-                    </p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                      {pendingPayments.map(payment => (
-                        <Card key={payment.id} variant="outlined">
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                            <div>
-                              <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>
-                                CUP {Number(payment.monto || 0).toFixed(2)}
-                              </p>
-                              <p style={{ margin: '4px 0 0 0', fontSize: 12, color: theme.colors.textSecondary }}>
-                                {payment.proveedor} • {new Date(payment.creado_en).toLocaleString()}
-                              </p>
-                            </div>
-                            <div style={{ display: 'flex', gap: 8 }}>
-                              <button
-                                onClick={() => handleApprovePayment(payment.id)}
-                                style={{
-                                  padding: '6px 12px',
-                                  borderRadius: 6,
-                                  border: 'none',
-                                  backgroundColor: theme.colors.primary,
-                                  color: 'white',
-                                  fontSize: 11,
-                                  cursor: 'pointer',
-                                  fontWeight: 600
-                                }}
-                              >
-                                Aprobar
-                              </button>
-                              <button
-                                onClick={() => handleRejectPayment(payment.id)}
-                                style={{
-                                  padding: '6px 12px',
-                                  borderRadius: 6,
-                                  border: 'none',
-                                  backgroundColor: theme.colors.error,
-                                  color: 'white',
-                                  fontSize: 11,
-                                  cursor: 'pointer',
-                                  fontWeight: 600
-                                }}
-                              >
-                                Rechazar
-                              </button>
-                            </div>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Card>
-
-              <Card style={{ marginBottom: 24 }}>
-                <h3 style={{ margin: '0 0 16px 0', fontSize: 16, fontWeight: 600 }}>Auditoría reciente</h3>
-                <div style={{ maxHeight: 400, overflowY: 'auto' }}>
-                  {auditLogs.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: theme.colors.textSecondary, padding: 20 }}>
-                      No hay registros de auditoría
-                    </p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {auditLogs.map(log => (
-                        <div
-                          key={log.id}
-                          style={{
-                            padding: 12,
-                            backgroundColor: theme.colors.background,
-                            borderRadius: 8,
-                            borderLeft: `3px solid ${theme.colors.primary}`
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <strong style={{ fontSize: 12 }}>
-                              {log.nombre} {log.apellido}
-                            </strong>
-                            <span style={{ fontSize: 11, color: theme.colors.textSecondary }}>
-                              {new Date(log.created_at).toLocaleString()}
-                            </span>
-                          </div>
-                          <p style={{ margin: 0, fontSize: 12, color: theme.colors.textSecondary }}>
-                            {log.accion}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </Card>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                  gap: 16
-                }}
-              >
-                <Card>
-                  <h4 style={{ margin: '0 0 12px 0', fontSize: 12, fontWeight: 600 }}>
-                    Gestión
-                  </h4>
-                  <button
-                    style={{
-                      width: '100%',
-                      padding: '10px',
-                      borderRadius: 8,
-                      border: 'none',
-                      backgroundColor: theme.colors.primary,
-                      color: 'white',
-                      cursor: 'pointer',
-                      fontSize: 12,
-                      marginBottom: 8,
-                      fontWeight: 600
-                    }}
-                  >
-                    Gestionar Usuarios
-                  </button>
-                  <button
-                    style={{
-                      width: '100%',
-                      padding: '10px',
-                      borderRadius: 8,
-                      border: 'none',
-                      backgroundColor: theme.colors.primary,
-                      color: 'white',
-                      cursor: 'pointer',
-                      fontSize: 12,
-                      marginBottom: 8,
-                      fontWeight: 600
-                    }}
-                  >
-                    Aprobar Pagos
-                  </button>
-                  <button
-                    style={{
-                      width: '100%',
-                      padding: '10px',
-                      borderRadius: 8,
-                      border: 'none',
-                      backgroundColor: theme.colors.primary,
-                      color: 'white',
-                      cursor: 'pointer',
-                      fontSize: 12,
-                      fontWeight: 600
-                    }}
-                  >
-                    Gestionar Planes
-                  </button>
-                </Card>
-              </div>
-            </>
-          )}
-        </>
-      )}
+type Payment={id:string;monto:number;proveedor?:string;metodo_pago?:string;estado:string;creado_en?:string;usuario_id?:string;nombre?:string;apellido?:string;email?:string;plan_nombre?:string;referencia?:string};
+type Audit={id:string;accion:string;nombre?:string;apellido?:string;created_at:string;detalle?:any};
+const money=(v:any)=>Number(v||0).toLocaleString('es-CU',{maximumFractionDigits:2})+' CUP';
+const date=(v:string)=>{const d=new Date(v);return Number.isNaN(d.getTime())?'Fecha no disponible':new Intl.DateTimeFormat('es-CU',{dateStyle:'medium',timeStyle:'short'}).format(d)};
+export default function AdminDashboard(){
+ const [stats,setStats]=useState<any>(null),[logs,setLogs]=useState<Audit[]>([]),[payments,setPayments]=useState<Payment[]>([]);
+ const [loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState('');
+ const [rejecting,setRejecting]=useState(''),[reason,setReason]=useState('');
+ const {show}=useToast();
+ const load=useCallback(async()=>{setLoading(true);setError('');try{const [dashboard,audit,pending]=await Promise.all([getAdminDashboard(),getAuditLogs(12,0),getPendingPayments()]);setStats(dashboard?.data||dashboard);const auditRows=Array.isArray(audit)?audit:audit?.logs||[];setLogs(auditRows);setPayments(Array.isArray(pending)?pending:pending?.pagos||[])}catch(e:any){setError(e?.message||'No se pudo cargar el panel administrativo')}finally{setLoading(false)}},[]);
+ useEffect(()=>{load()},[load]);
+ async function approve(id:string){setBusy(id);try{await approvePayment(id);show('Pago aprobado. La suscripción ha sido activada.','success');await load()}catch(e:any){show(e?.message||'No se pudo aprobar el pago','error')}finally{setBusy('')}}
+ async function reject(id:string){if(!reason.trim()){show('Escribe el motivo del rechazo.','error');return}setBusy(id);try{await rejectPayment(id,reason.trim());show('Pago rechazado','success');setRejecting('');setReason('');await load()}catch(e:any){show(e?.message||'No se pudo rechazar el pago','error')}finally{setBusy('')}}
+ return <div className="bf-page bf-admin-dashboard">
+  <PageHeader eyebrow="CENTRO DE CONTROL" title="Administración" description="Resumen de actividad y operaciones que requieren atención." action={{label:"Actualizar datos",onClick:load,variant:"secondary"}}/>
+  {loading?<StatePanel kind="loading" title="Actualizando el panel" description="Consultando las métricas y operaciones recientes."/>:error?<StatePanel kind="error" title="No se pudo cargar el panel" description={error} actionLabel="Reintentar" onAction={load}/>:<>
+   <section className="bf-admin-stats"><article><span>Usuarios</span><strong>{Number(stats?.usuarios||0).toLocaleString('es-CU')}</strong><small>cuentas registradas</small></article><article><span>Profesionales</span><strong>{Number(stats?.profesionales||0).toLocaleString('es-CU')}</strong><small>perfiles profesionales</small></article><article><span>Reservas</span><strong>{Number(stats?.reservas||0).toLocaleString('es-CU')}</strong><small>reservas registradas</small></article><article><span>Ingresos aprobados</span><strong>{money(stats?.ingresos)}</strong><small>pagos confirmados</small></article><article className="attention"><span>Pagos pendientes</span><strong>{Number(stats?.pagos_pendientes||0).toLocaleString('es-CU')}</strong><small>requieren revisión</small></article></section>
+   <section className="bf-admin-dashboard-grid">
+    <div className="bf-admin-dashboard-main"><div className="bf-section-heading"><div><h2>Pagos por revisar</h2><p>Verifica los pagos manuales antes de activar una suscripción.</p></div><a href="#/admin/payments">Ver todos</a></div>
+     {payments.length===0?<div className="bf-admin-inline-empty"><span>✓</span><strong>No hay pagos pendientes</strong><p>La cola de revisión está al día.</p></div>:<div className="bf-admin-pending-list">{payments.map(p=><article className="bf-admin-pending-card" key={p.id}><div className="bf-admin-pending-top"><div><strong>{[p.nombre,p.apellido].filter(Boolean).join(' ')||p.email||'Profesional'}</strong><span>{p.plan_nombre||'Plan de suscripción'} · {date(p.creado_en||'')}</span></div><strong className="bf-admin-payment-amount">{money(p.monto)}</strong></div><div className="bf-admin-payment-meta"><span>{p.metodo_pago||p.proveedor||'Pago manual'}</span>{p.referencia&&<span>Ref. {p.referencia}</span>}</div>{rejecting===p.id?<div className="bf-admin-reject-form"><label>Motivo del rechazo<input value={reason} onChange={e=>setReason(e.target.value)} maxLength={500} placeholder="Explica qué debe corregir"/></label><div><button className="bf-button bf-button-secondary" onClick={()=>{setRejecting('');setReason('')}}>Cancelar</button><button className="bf-button bf-button-danger" disabled={busy===p.id} onClick={()=>reject(p.id)}>{busy===p.id?'Procesando…':'Confirmar rechazo'}</button></div></div>:<div className="bf-admin-payment-actions"><button className="bf-button bf-button-primary" disabled={busy===p.id} onClick={()=>approve(p.id)}>{busy===p.id?'Procesando…':'Aprobar pago'}</button><button className="bf-button bf-button-secondary" disabled={busy===p.id} onClick={()=>{setRejecting(p.id);setReason('')}}>Rechazar</button></div>}</article>)}</div>}
     </div>
-  );
+    <aside className="bf-admin-quick-links"><div className="bf-section-heading"><div><h2>Accesos rápidos</h2><p>Herramientas de administración.</p></div></div>{[{href:'#/admin/users',icon:'users',label:'Gestionar usuarios'},{href:'#/admin/professionals',icon:'briefcase',label:'Perfiles profesionales'},{href:'#/admin/subscriptions',icon:'wallet',label:'Suscripciones'},{href:'#/admin/benefits',icon:'star',label:'Beneficios especiales'},{href:'#/admin/features',icon:'sparkles',label:'Funciones beta'},{href:'#/audit',icon:'clipboard',label:'Registro de auditoría'}].map(link=><a href={link.href} key={link.href}><Icon name={link.icon as any} size={16}/><span>{link.label}</span><Icon name="chevronRight" size={14}/></a>)}</aside>
+   </section>
+   <section className="bf-admin-audit-preview"><div className="bf-section-heading"><div><h2>Actividad reciente</h2><p>Últimas acciones registradas en el sistema.</p></div><a href="#/audit">Abrir auditoría</a></div>{logs.length===0?<div className="bf-admin-inline-empty"><strong>No hay actividad reciente</strong><p>Los eventos auditados aparecerán aquí.</p></div>:logs.map(log=><article className="bf-admin-audit-row" key={log.id}><span className="bf-admin-audit-dot"/><div><strong>{log.accion.replace(/_/g,' ')}</strong><p>{[log.nombre,log.apellido].filter(Boolean).join(' ')||'Usuario del sistema'}</p></div><time>{date(log.created_at)}</time></article>)}</section>
+  </>}
+ </div>;
 }
