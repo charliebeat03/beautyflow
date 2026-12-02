@@ -43,6 +43,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
 ### Calidad
 - Workflow GitHub Actions añadido para `npm install`, `npm run typecheck` y `npm run build`.
+- Corregida la discrepancia de pnpm en el workflow general: ahora toma la versión declarada por `packageManager` en el `package.json` raíz (10.15.1), evitando el conflicto anterior con 10.34.1.
 - La llamada de estado de commit no devuelve checks todavía.
 - No fue posible clonar el repo en el entorno local porque el contenedor no puede resolver GitHub; por tanto, no se declara build/typecheck aprobados.
 - PR #1 está en borrador y no se ha integrado.
@@ -50,7 +51,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 ## Pendiente
 
 1. Verificar el CI de la PR y corregir cualquier error TypeScript/build.
-2. Reconstruir calendario y disponibilidad con sus estados y controles responsive.
+2. Ampliar disponibilidad semanal y bloqueos cuando se verifique el soporte real de los endpoints correspondientes.
 3. Revisar y rediseñar suscripciones y pagos de profesional.
 4. Completar notificaciones, favoritos y ajustes.
 5. Completar perfil profesional editable.
