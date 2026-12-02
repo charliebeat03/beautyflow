@@ -40,6 +40,8 @@ export async function saveProfile(id: string, payload: unknown) { return apiCall
 export async function getServiceById(id: string) { return get(`/api/v1/services/${id}`); }
 export async function getServicesByProfile(perfilId: string) { return get(`/api/v1/services/perfil/${perfilId}`); }
 export async function createService(payload: unknown) { return post('/api/v1/services', payload); }
+export async function updateService(id:string,payload:unknown){return apiCall('PUT',`/api/v1/services/${id}`,payload);}
+export async function deleteService(id:string){return del(`/api/v1/services/${id}`);}
 export async function getAvailability(perfilId: string, fecha?: string) { return get(`/api/v1/availability/perfil/${perfilId}${fecha ? `?fecha=${encodeURIComponent(fecha)}` : ''}`); }
 export async function createAvailability(payload: unknown) { return post('/api/v1/availability', payload); }
 export async function updateAvailability(id:string,payload:unknown){return apiCall('PUT',`/api/v1/availability/${id}`,payload);}
@@ -47,6 +49,9 @@ export async function deleteAvailability(id:string){return del(`/api/v1/availabi
 
 export async function getCatalogByProfile(perfilId: string) { return get(`/api/v1/catalog/perfil/${perfilId}`); }
 export async function createCatalogItem(payload: unknown) { return post('/api/v1/catalog', payload); }
+export async function updateCatalogItem(id:string,payload:unknown){return apiCall('PUT',`/api/v1/catalog/${id}`,payload);}
+export async function deleteCatalogItem(id:string){return del(`/api/v1/catalog/${id}`);}
+export async function deleteCatalogImage(id:string){return del(`/api/v1/catalog/images/${id}`);}
 export async function addImageToCatalog(catalogoId: string, url: string) { return post(`/api/v1/catalog/${catalogoId}/images`, { url }); }
 
 export async function createReservation(payload: unknown) { return post('/api/v1/reservations', payload); }
