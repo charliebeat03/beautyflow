@@ -6,7 +6,6 @@ import hero from '../assets/hero/hero-home.webp';
 import defaultUser from '../assets/defaults/default-user.jpg';
 
 type Props={profileOnly?:boolean};
-const samplePros:any[]=[];
 
 function Logo(){return <a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a>}
 
