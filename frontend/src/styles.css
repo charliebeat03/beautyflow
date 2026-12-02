@@ -257,3 +257,19 @@ body{overflow-x:hidden}
 .bf-auth-card form{display:flex;flex-direction:column;gap:12px}
 .bf-auth-card form button[type=submit]{min-height:46px;border-radius:999px!important;background:var(--pink)!important}
 @media(max-width:760px){.auth-layout{padding:18px}.bf-auth-card{padding:23px 18px;border-radius:18px}.bf-auth-brand img{width:165px}}
+
+.bf-admin-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:17px}
+.bf-admin-tabs a{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font-size:10px;font-weight:700;text-decoration:none}
+.bf-admin-tabs a.active{border-color:var(--pink);background:var(--pink-soft);color:var(--pink)}
+.bf-admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.bf-admin-toolbar input{width:min(100%,420px);min-height:42px;padding:10px 13px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);font-size:12px}
+.bf-admin-toolbar span{color:var(--muted);font-size:10px}
+.bf-admin-list{display:flex;flex-direction:column;gap:9px}
+.bf-admin-row{display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:var(--surface)}
+.bf-admin-avatar{width:40px;height:40px;display:grid;place-items:center;flex:0 0 auto;border-radius:13px;background:var(--pink-soft);color:var(--pink);font-size:15px;font-weight:800}
+.bf-admin-row-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.bf-admin-row-main strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.bf-admin-row-main span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px}
+.bf-admin-row-meta{display:flex;align-items:flex-end;flex-direction:column;gap:5px;color:var(--muted);font-size:10px}
+.bf-admin-row-meta small{font-size:9px}
+@media(max-width:760px){.bf-admin-row{flex-wrap:wrap;padding:12px}.bf-admin-row-main{flex:1 1 calc(100% - 60px)}.bf-admin-row-meta{margin-left:53px;align-items:flex-start;flex-direction:row;flex-wrap:wrap}.bf-admin-row>.bf-button{margin-left:53px}.bf-admin-toolbar input{width:100%}}
