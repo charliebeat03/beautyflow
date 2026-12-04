@@ -7,8 +7,7 @@ const availabilityController = fs.readFileSync('backend/src/controllers/availabi
 describe('availability edit concurrency invariants', () => {
   it('serializes schedule creation and edits for the same professional and day', () => {
     const lock = 'pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))';
-    expect(availabilityService.match(new RegExp(lock.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\  it('locks the availability row before editing it', () => {
-    expect(availabilityService).toContain('SELECT * FROM disponibilidad WHERE id = $1 FOR UPDATE');'), 'g'))?.length).toBe(2);
+    expect(availabilityService.split(lock).length - 1).toBe(2);
   });
 
   it('locks the availability row before editing it', () => {
