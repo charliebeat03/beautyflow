@@ -15,8 +15,8 @@ describe('availability edit concurrency invariants', () => {
     expect(availabilityService).toContain("if (current.estado === 'RESERVADO')");
   });
 
-  it('rejects edits that overlap another non-blocked slot', () => {
-    expect(availabilityService).toContain("AND estado <> 'BLOQUEADO'");
+  it('rejects edits that overlap any existing slot, including blocked slots', () => {
+    expect(availabilityService).not.toContain("AND estado <> 'BLOQUEADO'");
     expect(availabilityService).toContain('hora_inicio < $5 AND hora_fin > $4');
     expect(availabilityService).toContain('El horario se solapa con otro horario existente');
   });
