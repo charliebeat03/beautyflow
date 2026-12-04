@@ -21,7 +21,7 @@ function MobileRouteNav({route,role}:{route:AppRoute;role:string|null}){
 }
 
 function WorkspaceFrame({children,route,role,variant}:{children:React.ReactNode;route:AppRoute;role:string|null;variant:string}){
-  const isHome=route.name==='home';
+  const isHome=route.name==='home' && role!=='SUPERADMIN';
   return <div className={'app-shell bf-layout-'+variant+' bf-route-'+route.name}>
     {!isHome&&<header className="responsive-topbar"><Nav mobile/></header>}
     <div className="desktop-layout">
