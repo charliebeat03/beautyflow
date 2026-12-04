@@ -191,7 +191,8 @@ export async function cancelReservation(id: string, cancelledBy: string) {
 
   if (row?.profesional_id && row?.cliente_id) {
     const recipient = cancelledBy === row.profesional_id ? row.cliente_id : row.profesional_id;
-    try { await createNotification(recipient,'RESERVA_CANCELADA',{reserva_id:row.id,disponibilidad_id:row.disponibilidad_id,cancelada_por:cancelledBy}); await sendPushNotification(recipient,'Reserva cancelada',{body:'Un horario ha quedado disponible en BeautyFlow'}); } catch(err){ console.warn('Cancellation notification failed:',err); }
+    try { await createNotification(recipient,'RESERVA_CANCELADA',{reserva_id:row.id,disponibilidad_id:row.disponibilidad_id,cancelada_por:cancelledBy,titulo:'Reserva cancelada',mensaje:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',url:'/\#/reservations'}); } catch(err){ console.warn('Could not persist cancellation notification:',err); }
+    try { await sendPushNotification(recipient,'Reserva cancelada',{body:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',tag:'beautyflow-cancellation-'+row.id,data:{url:'/#/reservations',reserva_id:row.id}}); } catch(err){ console.warn('Could not deliver cancellation push:',err); }
   }
   if (row?.perfil_id) {
     try {
