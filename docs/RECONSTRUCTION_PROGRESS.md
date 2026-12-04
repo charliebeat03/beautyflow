@@ -184,6 +184,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - La creación de pagos bloquea la suscripción y evita registrar dos pagos pendientes para el mismo período.
 - La aprobación de pagos vuelve a verificar el importe y exige que la suscripción continúe en `PENDING_PAYMENT`. También serializa las aprobaciones por usuario para evitar activaciones simultáneas de períodos distintos.
 - Si el profesional cancela una suscripción con un pago pendiente, ese pago se marca como rechazado para que no pueda activarse después por una aprobación tardía.
+- La cola administrativa de pagos pendientes ahora excluye registros asociados a suscripciones canceladas o que ya no están esperando pago.
 - Las renovaciones de un plan de pago activo preparan un nuevo período pendiente sin quitar el acceso del período que todavía está vigente. Las renovaciones de planes vencidos conservan el flujo de pago pendiente.
 - Se restringieron las operaciones de renovación y cancelación a cuentas profesionales o superadministración.
 - La creación de suscripciones se serializa por usuario y no permite activar dos planes gratuitos simultáneos.
