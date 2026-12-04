@@ -69,6 +69,6 @@ export async function renewSubscription(id:string){
   return (await client.query(`UPDATE suscripciones SET estado='ACTIVE',inicio=COALESCE(inicio,now()),vence=$1 WHERE id=$2 AND estado IN ('ACTIVE','EXPIRED') RETURNING *`,[vence,id])).rows[0];
  });
 }
-export async function getSubscriptionById(id:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.id=$1 LIMIT 1`,[id]);return res.rows[0];}
+export async function getSubscriptionById(id:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje,p.periodo FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.id=$1 LIMIT 1`,[id]);return res.rows[0];}
 export async function expireActiveSubscriptions(){const res=await query(`UPDATE suscripciones SET estado='EXPIRED' WHERE estado='ACTIVE' AND vence IS NOT NULL AND vence<=now() RETURNING id,usuario_id`);return res.rows;}
 export async function listExpiredSubscriptions(){const res=await query(`SELECT s.*,u.email,p.nombre plan_nombre FROM suscripciones s JOIN usuarios u ON u.id=s.usuario_id LEFT JOIN planes p ON p.id=s.plan_id WHERE s.vence<now() AND s.estado='ACTIVE'`);return res.rows;}
