@@ -213,3 +213,11 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - La creación de una suscripción ahora toma un bloqueo compartido de la fila del plan dentro de su transacción. La lectura pública del plan no usa un bloqueo fuera de una transacción, porque se liberaría inmediatamente y no protegería ninguna operación.
 - El validador administrativo rechaza un precio mensual vacío enviado directamente a la API; el precio cero explícito sigue siendo válido para planes gratuitos.
 - Añadidas pruebas de validación, protección de rol, consistencia de precio pendiente y controles de interfaz.
+
+
+## Corrección de zona horaria en reservas (4 dic 2026)
+
+- Las fechas y horas de disponibilidad se almacenan como `DATE` + `TIME` locales. Compararlas directamente con `now()` hacía que PostgreSQL interpretara la hora local según la zona del servidor (habitualmente UTC), lo que podía ocultar horarios válidos o impedir liberar un turno futuro.
+- Las comprobaciones de reserva, liberación tras cancelación y avisos de disponibilidad ahora convierten la fecha/hora de Cuba con `AT TIME ZONE 'America/Havana'` antes de compararla con el instante actual.
+- Se añadió una prueba estática para asegurar que los tres puntos mantienen esa conversión.
+- La solución asume que los horarios de BeautyFlow corresponden a Cuba; si se habilitan profesionales en otros países, habrá que guardar una zona horaria por perfil y usarla en estas operaciones.
