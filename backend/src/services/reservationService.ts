@@ -73,7 +73,7 @@ export async function createReservation(data: {
   const clientName = [detail.cliente_nombre, detail.cliente_apellido].filter(Boolean).join(' ') || 'Una clienta';
   const serviceName = detail.servicio_nombre || 'un servicio';
   const dateTime = detail.fecha
-    ? new Date(detail.fecha).toLocaleDateString('es-CU', { day: 'numeric', month: 'long' }) +
+    ? new Date(String(detail.fecha).slice(0, 10) + 'T12:00:00').toLocaleDateString('es-CU', { day: 'numeric', month: 'long' }) +
       (detail.hora_inicio ? ' a las ' + String(detail.hora_inicio).slice(0, 5) : '')
     : 'un horario reservado';
   const reservationPayload = {
