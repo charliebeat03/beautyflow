@@ -110,6 +110,7 @@ export async function getVAPIDPublicKey() { return get('/api/v1/push/vapid-key')
 export async function subscribeToPush(subscription: unknown) { return post('/api/v1/push/subscribe', { subscription }); }
 export async function unsubscribeFromPush(endpoint: string) { return post('/api/v1/push/unsubscribe', { endpoint }); }
 export async function getPushSubscriptions() { return get('/api/v1/push/subscriptions'); }
+export async function sendTestPush() { return post('/api/v1/push/test'); }
 
 export async function createProfessionalRequest(payload: unknown) { return post('/api/v1/professional-requests', payload); }
 export async function getMyProfessionalRequest() { return get('/api/v1/professional-requests/my'); }
