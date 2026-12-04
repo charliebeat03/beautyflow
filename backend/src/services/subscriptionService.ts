@@ -28,7 +28,7 @@ export async function createSubscription(usuarioId:string,planId:string){
   return res.rows[0];
  });
 }
-export async function getSubscriptionByUserId(usuarioId:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.usuario_id=$1 ORDER BY s.created_at DESC LIMIT 1`,[usuarioId]);return res.rows[0];}
+export async function getSubscriptionByUserId(usuarioId:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje,p.periodo FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.usuario_id=$1 ORDER BY s.created_at DESC LIMIT 1`,[usuarioId]);return res.rows[0];}
 export async function cancelSubscription(id:string,usuarioId:string){
  return withTransaction(async client=>{
   const current=await client.query(`SELECT * FROM suscripciones WHERE id=$1 AND usuario_id=$2 FOR UPDATE`,[id,usuarioId]);
