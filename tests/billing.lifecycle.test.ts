@@ -7,7 +7,7 @@ const subscriptionController = fs.readFileSync('backend/src/controllers/subscrip
 
 describe('subscription and manual payment invariants', () => {
   it('validates submitted payment amount against the active plan price', () => {
-    expect(paymentService).toContain('const expectedAmount=Number(sub.rows[0].precio_monthly)');
+    expect(paymentService).toContain('const expectedAmount=calculatePlanTotalPrice(sub.rows[0])');
     expect(paymentService).toContain('cents(monto)!==cents(expectedAmount)');
   });
 
@@ -18,7 +18,7 @@ describe('subscription and manual payment invariants', () => {
 
   it('only approves payments for subscriptions still awaiting payment', () => {
     expect(paymentService).toContain("if(sub.estado!=='PENDING_PAYMENT')");
-    expect(paymentService).toContain('cents(Number(pago.monto))!==cents(Number(sub.precio_monthly))');
+    expect(paymentService).toContain('cents(Number(pago.monto))!==cents(calculatePlanTotalPrice(sub))');
     expect(paymentService).toContain('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE');
   });
 
