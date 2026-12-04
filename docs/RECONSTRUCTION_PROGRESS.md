@@ -103,6 +103,9 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Guía de configuración VAPID y matriz manual Android/iOS en `docs/NOTIFICATIONS_AND_PUSH_QA.md`.
 - No se añadieron migraciones ni se ejecutaron cambios en base de datos de producción.
 
+- Auditoría adicional de cancelaciones: corregido el destino interno de la notificación de cancelación para que el enlace hash abra correctamente las reservas.
+- Corregida la conversión de la fecha de la reserva a una hora local de mediodía antes de formatearla, evitando que el huso horario desplace una fecha SQL al día anterior.
+
 ### Límites de verificación
 
 - CI puede comprobar TypeScript y compilación, pero no entrega real al sistema operativo.
