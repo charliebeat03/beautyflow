@@ -192,3 +192,11 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Añadidas pruebas para períodos mensual, trimestral, anual y personalizado, descuentos y validación de rango.
 
 - Añadidas pruebas automatizadas de invariantes de importes, duplicados, aprobación, cancelación y roles. Estas pruebas estáticas deben complementarse con pruebas HTTP y escenarios reales de pagos manuales; no se ha procesado ningún pago ni se ha cambiado información de producción.
+
+
+## Endurecimiento de carga de imágenes (4 dic 2026)
+
+- El endpoint de medios ya no confía únicamente en el MIME enviado por el navegador: verifica la firma binaria real para JPEG, PNG y WebP.
+- Los archivos cuya firma no coincide se eliminan del almacenamiento y la API responde HTTP 415. Se conserva el límite de 3 MB y la lista de formatos permitidos.
+- Añadidas pruebas automatizadas de las firmas, la eliminación de archivos inválidos y los límites de carga.
+- La validación por firma no reemplaza una futura optimización/normalización de imágenes ni análisis antivirus; no se cambió el almacenamiento ni la base de datos.
