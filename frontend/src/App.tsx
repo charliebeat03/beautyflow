@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './styles.css';
+import './accessibility.css';
 import { ThemeProvider } from './theme/ThemeContext';
 import Home from './pages/Home';
 import Login from './pages/Auth/Login';
