@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beautyflow-v8';
+const CACHE_NAME = 'beautyflow-v9';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -70,26 +70,36 @@ self.addEventListener('fetch', event => {
 });
 
 self.addEventListener('push', event => {
-  if (!event.data) return;
-  let data;
-  try { data = event.data.json(); }
-  catch { data = { title: 'BeautyFlow', body: event.data.text() }; }
+  let data = {};
+  if (event.data) {
+    try { data = event.data.json(); }
+    catch { data = { title: 'BeautyFlow', options: { body: event.data.text() } }; }
+  }
   const title = data.title || 'BeautyFlow';
-  const options = data.options || {
-    body: data.body || '',
-    icon: '/web-app-manifest-192x192.png',
-    badge: '/web-app-manifest-192x192.png',
-    tag: 'beautyflow-notification'
+  const supplied = data.options || {};
+  const options = {
+    body: supplied.body || data.body || 'Tienes una actualización en BeautyFlow.',
+    icon: supplied.icon || '/web-app-manifest-192x192.png',
+    badge: supplied.badge || '/web-app-manifest-192x192.png',
+    tag: supplied.tag || 'beautyflow-notification',
+    renotify: Boolean(supplied.renotify),
+    data: supplied.data || data.data || { url: '/' },
+    timestamp: Date.now(),
+    ...supplied
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async clientList => {
     for (const client of clientList) {
-      if ('focus' in client) return client.focus();
+      if ('focus' in client) {
+        if ('navigate' in client && client.url !== target) await client.navigate(target);
+        return client.focus();
+      }
     }
-    return self.clients.openWindow('/');
+    return self.clients.openWindow(target);
   }));
 });
