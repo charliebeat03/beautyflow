@@ -200,3 +200,12 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Los archivos cuya firma no coincide se eliminan del almacenamiento y la API responde HTTP 415. Se conserva el límite de 3 MB y la lista de formatos permitidos.
 - Añadidas pruebas automatizadas de las firmas, la eliminación de archivos inválidos y los límites de carga.
 - La validación por firma no reemplaza una futura optimización/normalización de imágenes ni análisis antivirus; no se cambió el almacenamiento ni la base de datos.
+
+
+## Administración de planes y precios (4 dic 2026)
+
+- Añadido un módulo de Superadmin para crear, editar, activar y desactivar planes sin borrar el historial asociado.
+- Se pueden configurar nombre, descripción, precio base mensual en CUP, período (mensual, trimestral, semestral, anual o personalizado), duración, descuento y beneficios.
+- Las rutas administrativas requieren autenticación y rol `SUPERADMIN`; los datos se validan en el backend.
+- Para evitar que un pago pendiente cambie de importe después de haber sido registrado, el sistema bloquea cambios de precio, período, duración o descuento mientras existan suscripciones pendientes para ese plan. La selección de plan y la edición se coordinan mediante bloqueo de fila.
+- Añadidas pruebas de validación, protección de rol, consistencia de precio pendiente y controles de interfaz.
