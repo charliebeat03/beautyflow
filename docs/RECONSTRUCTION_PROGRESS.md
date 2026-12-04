@@ -123,3 +123,10 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Se ajustó la cuadrícula inferior de visitantes a cuatro accesos para evitar una quinta columna vacía.
 - Corregido el cálculo de “reservas de hoy” del panel móvil profesional: ahora usa la fecha local del dispositivo y no UTC, evitando desajustes de día en zonas horarias como Cuba.
 - Pendiente validar visualmente en navegador móvil y comprobar el flujo con cuenta cliente real; CI de este commit está en ejecución.
+
+
+## Auditoría adicional de panel y fechas (4 dic 2026)
+- El panel profesional de escritorio ahora dirige el icono de avisos al centro de notificaciones y el acceso del perfil a la edición del perfil; se retiraron controles de calendario que aparentaban ser interactivos sin cambiar realmente la vista y se dejó un acceso explícito al calendario completo.
+- El resumen de reservas de escritorio usa una clave de fecha local, evitando comparar el día local con una fecha UTC que puede desplazar el resultado alrededor de medianoche. El resumen móvil ya construía la clave con componentes locales.
+- Revisado el CSS del panel superadmin: las métricas pasan de cinco columnas a tres en pantallas medianas y dos en móvil; el bloque de pagos y accesos rápidos se apila en una columna y las filas de auditoría se reorganizan para pantallas estrechas.
+- La CI integral de la revisión previa terminó correctamente, incluyendo typecheck, pruebas, build frontend, migraciones PostgreSQL e idempotencia. Los cambios de esta auditoría requieren su propia ejecución de CI.
