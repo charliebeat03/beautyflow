@@ -9,12 +9,12 @@ export default function Nav({desktop=false,mobile=false}:{desktop?:boolean;mobil
  const [hash,setHash]=useState(window.location.hash||'#/');const [name,setName]=useState('');
  useEffect(()=>{const onHash=()=>setHash(window.location.hash||'#/');window.addEventListener('hashchange',onHash);return()=>window.removeEventListener('hashchange',onHash)},[]);
  useEffect(()=>{getMe().then((r:any)=>{setRole(r?.data?.user?.rol_nombre||null);setName(r?.data?.user?.nombre||'')}).catch(()=>setRole(null))},[]);
- const isPro=role==='PROFESIONAL'||role==='SUPERADMIN';
+ const isPro=role==='PROFESIONAL';
  const isAdmin=role==='SUPERADMIN';
- const isTester=role==='TESTER'||isAdmin;
+ const isTester=role==='TESTER';
  if(mobile)return <div className="bf-mobile-brand"><a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a><div className="bf-mobile-actions">{!role&&<a className="bf-login-link" href="#/login">Entrar</a>}{name&&<span>{name}</span>}<ThemeToggle size="sm" showLabel={false}/></div></div>;
  if(!desktop)return null;
- const links:LinkItem[]=isPro?[
+ const links:LinkItem[]=isAdmin?[]:isPro?[
   {path:'',label:'Resumen',icon:'grid'},{path:'calendar',label:'Calendario',icon:'calendar'},{path:'reservations',label:'Reservas',icon:'clipboard'},{path:'services',label:'Servicios',icon:'briefcase'},{path:'catalog',label:'Mi catálogo',icon:'image'},{path:'ratings',label:'Valoraciones',icon:'star'},{path:'subscription',label:'Suscripción',icon:'wallet'},{path:'profile/edit',label:'Mi perfil',icon:'settings'}
  ]:[
   {path:'',label:'Inicio',icon:'home'},{path:'directory',label:'Profesionales',icon:'users'},{path:'favorites',label:'Favoritos',icon:'heart'},{path:'reservations',label:'Mis reservas',icon:'calendar'},{path:'notifications',label:'Avisos',icon:'bell'}
