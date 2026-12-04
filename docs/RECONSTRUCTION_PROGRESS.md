@@ -52,6 +52,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Pendiente comprobar instalación real, icono final, modo standalone, actualización, offline y push en dispositivos físicos Android e iPhone.
 
 ### Corrección estructural adicional
+- Auditoría de navegación por rol: corregido el inicio de superadministración en móvil para que muestre el panel administrativo real y conserve su barra superior/navegación inferior, en lugar del panel móvil de profesional.
 - La inspección directa de App.tsx y styles.css detectó que la corrección móvil anterior estaba incompleta: aunque existían pantallas móviles específicas, el contenedor padre `.desktop-layout` seguía ocultándose bajo 760 px.
 - Corregido el shell móvil para mantener visible el contenido de todas las rutas, ocultar únicamente la barra lateral de escritorio y mostrar navegación inferior en rutas internas.
 - Eliminado el encabezado móvil duplicado en Inicio, que ya cuenta con cabecera propia.
