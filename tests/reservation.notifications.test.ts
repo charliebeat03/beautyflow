@@ -31,7 +31,7 @@ describe('reservation notification invariants', () => {
   });
 
   it('interprets stored appointment date and time in the Cuba timezone, not the database server timezone', () => {
-    expect(reservationService.match(/AT TIME ZONE 'America\\/Havana'/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(reservationService.split("AT TIME ZONE 'America/Havana'").length - 1).toBeGreaterThanOrEqual(3);
   });
 
   it('does not release or announce a slot after its start time', () => {
