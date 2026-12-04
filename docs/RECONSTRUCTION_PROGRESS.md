@@ -146,3 +146,10 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Verificados los controladores tester: listado beta permite únicamente `TESTER` y `SUPERADMIN`; modificar flags requiere `SUPERADMIN`; feedback requiere `TESTER` o `SUPERADMIN`.
 - Hallazgo corregido: las rutas públicas de montaje `GET /api/v1/features` y `GET /api/v1/features/beta` no aplicaban `authMiddleware`, aunque sus controladores exigían un usuario autenticado. Se añadió el middleware a ambas rutas para que el contexto de usuario se establezca correctamente y la política de roles funcione como está diseñada.
 - Esta revisión fue estática del código; quedan pruebas HTTP de autorización con cuentas de cada rol para QA E2E. No se modificó la base de datos ni se desplegó producción.
+
+
+## Accesibilidad de teclado (4 dic 2026)
+
+- Añadida una hoja independiente `frontend/src/accessibility.css`, importada desde `App.tsx`, para que los controles interactivos tengan un indicador de foco visible al navegar con teclado, incluidos enlaces, botones, campos y controles con `tabindex`.
+- Reforzado el respeto a `prefers-reduced-motion`, reduciendo animaciones y transiciones cuando el sistema solicita menos movimiento.
+- Esta mejora no sustituye una auditoría WCAG AA completa: siguen pendientes mediciones de contraste, pruebas con teclado/lector de pantalla y revisión de nombres accesibles de controles e imágenes.
