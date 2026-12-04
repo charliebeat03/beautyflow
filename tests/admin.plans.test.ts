@@ -18,11 +18,11 @@ describe('superadmin subscription plan management', () => {
   it('prevents changing plan pricing while users have pending subscriptions', () => {
     expect(subscriptionService).toContain("SELECT id FROM suscripciones WHERE plan_id=$1 AND estado='PENDING_PAYMENT'");
     expect(subscriptionService).toContain('No puedes cambiar el precio o período mientras existan pagos pendientes');
-    expect(subscriptionService).toContain('LIMIT 1 FOR SHARE');
+    expect(subscriptionService).toContain("client.query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[planId])");
     expect(subscriptionService).toContain('FOR UPDATE OF s,p');
   });
 
-  it('protects plan management with the superadmin guard', () => {
+  it('locks the selected plan inside the subscription transaction, not in a standalone read', () => {\n    expect(subscriptionService).toContain("client.query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[planId])");\n    expect(subscriptionService).toContain('const planRes=await client.query');\n  });\n\n  it('protects plan management with the superadmin guard', () => {
     expect(adminController).toContain('subscriptionService.listAllPlans()');
     expect(adminController).toContain('planSchema.safeParse(req.body)');
     expect(adminRoutes).toContain("r.get('/plans',authMiddleware,c.plans)");
