@@ -51,13 +51,14 @@ export async function getMySubscriptionHandler(req: Request, res: Response) {
   }
 }
 
-export async function cancelSubscriptionHandler(req: Request,res: Response){const user=req.user;if(!user)return res.status(401).json({message:'Not authenticated'});const current=await subscriptionService.getSubscriptionById(req.params.id);if(!current||current.usuario_id!==user.id)return res.status(404).json({message:'Subscription not found'});const r=await subscriptionService.cancelSubscription(req.params.id,user.id);res.json(r);}
+export async function cancelSubscriptionHandler(req: Request,res: Response){const user=req.user;if(!user)return res.status(401).json({message:'Not authenticated'});if(user.rol_nombre!=='PROFESIONAL'&&user.rol_nombre!=='SUPERADMIN')return res.status(403).json({error:'Solo los profesionales pueden gestionar sus suscripciones'});const current=await subscriptionService.getSubscriptionById(req.params.id);if(!current||current.usuario_id!==user.id)return res.status(404).json({message:'Subscription not found'});const r=await subscriptionService.cancelSubscription(req.params.id,user.id);res.json(r);}
 
 export async function subscriptionHistoryHandler(req: Request,res: Response){const user=req.user;if(!user)return res.status(401).json({message:'Not authenticated'});res.json(await subscriptionService.history(user.id));}
 
 export async function renewSubscriptionHandler(req: Request, res: Response) {
   const user = req.user;
   if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  if (user.rol_nombre !== 'PROFESIONAL' && user.rol_nombre !== 'SUPERADMIN') return res.status(403).json({ error: 'Solo los profesionales pueden renovar sus suscripciones' });
 
   try {
     const subscription = await subscriptionService.getSubscriptionByUserId(user.id);
