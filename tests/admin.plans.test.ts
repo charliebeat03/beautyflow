@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
+import { planSchema } from '../backend/src/schemas/plan.schema';
 
 const planSchema = fs.readFileSync('backend/src/schemas/plan.schema.ts', 'utf8');
 const subscriptionService = fs.readFileSync('backend/src/services/subscriptionService.ts', 'utf8');
@@ -13,6 +14,12 @@ describe('superadmin subscription plan management', () => {
     expect(planSchema).toContain('descuento_porcentaje: z.coerce.number().min(0).max(100)');
     expect(planSchema).toContain('duracion_dias: z.coerce.number().int().min(1)');
     expect(planSchema).toContain('La duración debe coincidir con el período seleccionado');
+  });
+
+  it('rejects a blank monthly price but accepts an explicit zero-price plan', () => {
+    const base = { nombre: 'Plan de prueba', periodo: 'MENSUAL', duracion_dias: 30, descuento_porcentaje: 0, beneficios: [], activo: true };
+    expect(planSchema.safeParse({ ...base, precio_monthly: '' }).success).toBe(false);
+    expect(planSchema.safeParse({ ...base, precio_monthly: 0 }).success).toBe(true);
   });
 
   it('prevents changing plan pricing while users have pending subscriptions', () => {
