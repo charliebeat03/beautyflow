@@ -24,8 +24,15 @@ describe('reservation notification invariants', () => {
     expect(reservationService).not.toContain("createNotification(item.cliente_id,'RESERVA_CONFIRMADA',{tipo:'HORARIO_DISPONIBLE'");
   });
 
-  it('locks the selected availability row before creating a reservation', () => {
+  it('locks the selected availability row and rejects slots that have already started', () => {
     expect(reservationService).toContain('FOR UPDATE');
     expect(reservationService).toContain("if (slot.estado !== 'DISPONIBLE')");
+    expect(reservationService).toContain('AND (d.fecha + d.hora_inicio) > now()');
+  });
+
+  it('does not release or announce a slot after its start time', () => {
+    expect(reservationService).toContain("AND (fecha + hora_inicio) > now()");
+    expect(reservationService).toContain('if (row.perfil_id && availabilityReleased)');
+    expect(reservationService).toContain('if (row.perfil_id && availabilityReleased) io.to');
   });
 });
