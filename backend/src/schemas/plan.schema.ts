@@ -9,4 +9,10 @@ export const planSchema = z.object({
   descuento_porcentaje: z.coerce.number().min(0).max(100).default(0),
   beneficios: z.array(z.string().trim().min(1).max(200)).max(30).default([]),
   activo: z.boolean().default(true)
+}).superRefine((plan, ctx) => {
+  const expectedDays: Record<string, number> = { MENSUAL: 30, TRIMESTRAL: 90, SEMESTRAL: 180, ANUAL: 365 };
+  const expected = expectedDays[plan.periodo];
+  if (expected && plan.duracion_dias !== expected) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['duracion_dias'], message: 'La duración debe coincidir con el período seleccionado' });
+  }
 });
