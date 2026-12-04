@@ -6,7 +6,43 @@ export async function listPlans() {
   return res.rows;
 }
 export async function getPlanById(id: string) { const res=await query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1',[id]); return res.rows[0]; }
-export async function createPlan(nombre:string,descripcion:string,precio_monthly:number,beneficios:any){const res=await query(`INSERT INTO planes(id,nombre,descripcion,precio_monthly,beneficios,created_at) VALUES(gen_random_uuid(),$1,$2,$3,$4,now()) RETURNING *`,[nombre,descripcion,precio_monthly,JSON.stringify(beneficios)]);return res.rows[0];}
+export async function listAllPlans() {
+  const res = await query('SELECT * FROM planes ORDER BY activo DESC, precio_monthly ASC, duracion_dias ASC');
+  return res.rows;
+}
+
+export async function createPlan(data: any) {
+  const res = await query(`INSERT INTO planes
+    (id,nombre,descripcion,precio_monthly,beneficios,periodo,duracion_dias,descuento_porcentaje,moneda,activo,created_at)
+    VALUES(gen_random_uuid(),$1,$2,$3,$4,$5,$6,$7,'CUP',$8,now()) RETURNING *`,
+    [data.nombre,data.descripcion||null,data.precio_monthly,JSON.stringify(data.beneficios||[]),data.periodo,data.duracion_dias,data.descuento_porcentaje??0,data.activo??true]);
+  return res.rows[0];
+}
+
+export async function updatePlan(id: string, data: any) {
+  return withTransaction(async client => {
+    const currentResult = await client.query('SELECT * FROM planes WHERE id=$1 FOR UPDATE', [id]);
+    const current = currentResult.rows[0];
+    if (!current) return null;
+
+    const pricingChanged =
+      Number(current.precio_monthly) !== Number(data.precio_monthly) ||
+      String(current.periodo) !== String(data.periodo) ||
+      Number(current.duracion_dias) !== Number(data.duracion_dias) ||
+      Number(current.descuento_porcentaje) !== Number(data.descuento_porcentaje ?? 0);
+    if (pricingChanged) {
+      const pending = await client.query(`SELECT id FROM suscripciones WHERE plan_id=$1 AND estado='PENDING_PAYMENT' LIMIT 1`, [id]);
+      if (pending.rows[0]) throw new Error('No puedes cambiar el precio o período mientras existan pagos pendientes para este plan');
+    }
+
+    const updated = await client.query(`UPDATE planes SET
+      nombre=$1,descripcion=$2,precio_monthly=$3,beneficios=$4,periodo=$5,duracion_dias=$6,
+      descuento_porcentaje=$7,activo=$8
+      WHERE id=$9 RETURNING *`,
+      [data.nombre,data.descripcion||null,data.precio_monthly,JSON.stringify(data.beneficios||[]),data.periodo,data.duracion_dias,data.descuento_porcentaje??0,data.activo??true,id]);
+    return updated.rows[0];
+  });
+}
 
 export async function createSubscription(usuarioId:string,planId:string){
  return withTransaction(async client=>{
