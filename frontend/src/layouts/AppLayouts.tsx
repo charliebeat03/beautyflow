@@ -8,7 +8,7 @@ function MobileRouteNav({route,role}:{route:AppRoute;role:string|null}){
   const links: string[][] = role==='SUPERADMIN'
     ? [['admin.dashboard','Panel','#/admin/dashboard'],['admin.users','Usuarios','#/admin/users'],['admin.payments','Pagos','#/admin/payments'],['admin.features','Beta','#/admin/features'],['audit','Auditoría','#/audit']]
     : role==='TESTER'
-      ? [['home','Inicio','#/'],['beta','Beta','#/beta'],['directory','Explorar','#/directory'],['notifications','Avisos','#/notifications'],['profile','Perfil','#/profile']]
+      ? [['home','Inicio','#/'],['beta','Beta','#/beta'],['directory','Explorar','#/directory'],['notifications','Avisos','#/notifications'],['favorites','Favoritos','#/favorites']]
       : role==='PROFESIONAL'
         ? [['home','Inicio','#/'],['calendar','Agenda','#/calendar'],['reservations','Reservas','#/reservations'],['services','Servicios','#/services'],['catalog','Catálogo','#/catalog']]
         : [['home','Inicio','#/'],['directory','Explorar','#/directory'],['favorites','Favoritos','#/favorites'],['reservations','Reservas','#/reservations'],['profile','Perfil','#/profile']];
