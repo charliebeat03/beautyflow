@@ -33,6 +33,10 @@ describe('subscription and manual payment invariants', () => {
     expect(paymentService).toContain('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE');
   });
 
+  it('only shows pending payments attached to pending subscriptions in the admin queue', () => {
+    expect(paymentService).toContain("AND s.estado='PENDING_PAYMENT'");
+  });
+
   it('invalidates pending payments when the owner cancels a subscription', () => {
     expect(subscriptionService).toContain("estado='RECHAZADO',razon_rechazo=COALESCE");
     expect(subscriptionService).toContain("WHERE suscripcion_id=$1 AND estado='PENDIENTE'");
