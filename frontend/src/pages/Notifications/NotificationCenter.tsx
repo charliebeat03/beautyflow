@@ -21,13 +21,13 @@ export default function NotificationCenter(){
  const [error,setError]=useState('');
  const [busy,setBusy]=useState('');
  const {show}=useToast();
- const load=useCallback(async()=>{
-  setLoading(true);setError('');
+ const load=useCallback(async(silent=false)=>{
+  if(!silent){setLoading(true);setError('')}
   try{const [raw,count]=await Promise.all([getNotifications(50,0),getUnreadCount()]);const rows=Array.isArray(raw)?raw:raw?.notificaciones||raw?.notifications||raw?.data||[];setItems(Array.isArray(rows)?rows:[]);setUnread(Number(count?.count??count?.no_leidas??0))}
-  catch(e:any){setError(e?.message||'No se pudieron cargar las notificaciones')}
-  finally{setLoading(false)}
+  catch(e:any){if(!silent)setError(e?.message||'No se pudieron cargar las notificaciones')}
+  finally{if(!silent)setLoading(false)}
  },[]);
- useEffect(()=>{load()},[load]);
+ useEffect(()=>{void load();const refresh=()=>{if(document.visibilityState==='visible')void load(true)};const timer=window.setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh)}},[load]);
  const visible=useMemo(()=>filter==='unread'?items.filter(n=>!isRead(n)):items,[items,filter]);
  async function markRead(item:Notification){if(isRead(item))return;setBusy(item.id);try{await markNotificationAsRead(item.id);setItems(prev=>prev.map(n=>n.id===item.id?{...n,leido:true,leida:true}:n));setUnread(v=>Math.max(0,v-1))}catch(e:any){show(e?.message||'No se pudo marcar como leída','error')}finally{setBusy('')}}
  async function markAll(){if(!unread)return;setBusy('all');try{await markAllNotificationsAsRead();setItems(prev=>prev.map(n=>({...n,leido:true,leida:true})));setUnread(0);show('Todas las notificaciones están leídas','success')}catch(e:any){show(e?.message||'No se pudieron actualizar','error')}finally{setBusy('')}}
