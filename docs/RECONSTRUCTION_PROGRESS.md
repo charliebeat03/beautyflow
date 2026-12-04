@@ -160,3 +160,13 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Se contrastó `professionalAccess` con las migraciones reales `007`, `012` y `013`: el esquema implementado usa `suscripciones.usuario_id/estado/vence` y beneficios con `perfil_id/fecha_inicio/fecha_fin/activo`. La discrepancia inicial provenía del documento de diseño `DATABASE.md`, que no refleja los nombres finales de las migraciones; no se cambiaron las consultas de suscripción.
 - Hallazgo real corregido: el middleware concedía un beneficio especial aunque su `fecha_inicio` estuviera en el futuro. Ahora exige `fecha_inicio <= now()` además de que el beneficio esté activo y no haya vencido.
 - No se modificó ninguna migración ni base de datos. Pendiente prueba funcional con beneficios futuros, vigentes y vencidos en entorno de pruebas.
+
+
+## Auditoría adicional del ciclo de reservas y cancelaciones (4 dic 2026)
+
+- Se confirmó que la creación de reservas bloquea la fila de disponibilidad con `FOR UPDATE`, comprueba que el horario siga disponible y cambia su estado dentro de la misma transacción. Esto protege frente a dos clientas intentando reservar simultáneamente el mismo horario.
+- Hallazgo corregido: una segunda petición de cancelación sobre una reserva ya cancelada volvía a ejecutar notificaciones, avisos de horario liberado y eventos Socket.IO. Ahora la operación conserva la respuesta idempotente, pero solo dispara efectos secundarios cuando esta petición cambia realmente el estado.
+- Hallazgo corregido: el aviso interno de cancelación conservaba una barra invertida en la ruta hash. Se normalizó a `/#/reservations`.
+- Hallazgo corregido: los avisos a clientas sobre horarios liberados usaban el tipo `RESERVA_CONFIRMADA` y un campo interno `tipo`. Ahora usan el tipo de notificación definido `HORARIO_DISPONIBLE`, incluyen mensaje, perfil, disponibilidad y destino al perfil profesional; el push incluye etiqueta y enlace.
+- Añadida prueba automatizada de invariantes para idempotencia, rutas de notificación, tipo de aviso de horario disponible y bloqueo transaccional del horario.
+- Estas pruebas verifican invariantes del código y no sustituyen pruebas concurrentes con PostgreSQL ni pruebas HTTP con dos cuentas reales. No se ejecutó ninguna migración ni se tocó la base de datos de producción.
