@@ -1,12 +1,13 @@
 import React,{useEffect,useState} from 'react';
-import {get,getAdminUsers,getAdminProfessionals,getAdminSubscriptions,getAdminPayments,suspendUser,activateUser,createSpecialBenefit,createFeatureFlag,post} from '../../api';
+import {get,getAdminUsers,getAdminProfessionals,getAdminSubscriptions,getAdminPayments,getAdminPlans,createAdminPlan,updateAdminPlan,suspendUser,activateUser,createSpecialBenefit,createFeatureFlag,post} from '../../api';
 import {useToast} from '../../components/Toast';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
+import {calculatePlanTotalPrice} from '../../lib/planPricing';
 
-type Section='users'|'professionals'|'subscriptions'|'payments'|'benefits'|'features';
-const sections:Section[]=['users','professionals','subscriptions','payments','benefits','features'];
-const labels:Record<Section,{title:string;description:string}>={users:{title:'Usuarios',description:'Consulta las cuentas y administra su estado.'},professionals:{title:'Profesionales',description:'Supervisa los perfiles profesionales registrados.'},subscriptions:{title:'Suscripciones',description:'Revisa los planes y estados de suscripción.'},payments:{title:'Pagos',description:'Consulta los pagos registrados en la plataforma.'},benefits:{title:'Beneficios especiales',description:'Asigna accesos gratuitos y excepciones a perfiles profesionales.'},features:{title:'Funciones beta',description:'Controla qué funcionalidades experimentales están habilitadas.'}};
+type Section='users'|'professionals'|'subscriptions'|'payments'|'plans'|'benefits'|'features';
+const sections:Section[]=['users','professionals','subscriptions','payments','plans','benefits','features'];
+const labels:Record<Section,{title:string;description:string}>={users:{title:'Usuarios',description:'Consulta las cuentas y administra su estado.'},professionals:{title:'Profesionales',description:'Supervisa los perfiles profesionales registrados.'},subscriptions:{title:'Suscripciones',description:'Revisa los planes y estados de suscripción.'},plans:{title:'Planes y precios',description:'Configura precios, períodos, descuentos y beneficios de cada plan.'},payments:{title:'Pagos',description:'Consulta los pagos registrados en la plataforma.'},benefits:{title:'Beneficios especiales',description:'Asigna accesos gratuitos y excepciones a perfiles profesionales.'},features:{title:'Funciones beta',description:'Controla qué funcionalidades experimentales están habilitadas.'}};
 type Professional={id:string;nombre_negocio?:string;nombre?:string;apellido?:string;email?:string;municipio_nombre?:string};
 export default function AdminOperations({section='users'}:{section?:string}){
  const current=(sections.includes(section as Section)?section:'users') as Section;
@@ -15,11 +16,13 @@ export default function AdminOperations({section='users'}:{section?:string}){
  const [professionals,setProfessionals]=useState<Professional[]>([]);
  const [profileId,setProfileId]=useState(''),[benefitType,setBenefitType]=useState('TESTER'),[reason,setReason]=useState(''),[startDate,setStartDate]=useState(''),[endDate,setEndDate]=useState('');
  const [flags,setFlags]=useState<Record<string,boolean>>({});
+ const [planDraft,setPlanDraft]=useState({id:'',nombre:'',descripcion:'',precio_monthly:'0',periodo:'MENSUAL',duracion_dias:'30',descuento_porcentaje:'0',beneficios:'',activo:true});
  const [flagKey,setFlagKey]=useState(''),[flagName,setFlagName]=useState(''),[flagDescription,setFlagDescription]=useState(''),[flagEnabled,setFlagEnabled]=useState(true),[flagBeta,setFlagBeta]=useState(true);
  const {show}=useToast();
  async function load(){
   setLoading(true);setError('');
   try{
+   if(current==='plans'){const data=await getAdminPlans();setItems(Array.isArray(data)?data:data?.planes||[]);return}
    if(current==='benefits'){const data=await getAdminProfessionals();setProfessionals(Array.isArray(data)?data:data?.profesionales||[]);return}
    if(current==='features'){const data=await get('/api/v1/testers');setFlags(data?.flags||{});return}
    const data=current==='users'?await getAdminUsers():current==='professionals'?await getAdminProfessionals():current==='subscriptions'?await getAdminSubscriptions():await getAdminPayments();
