@@ -6,7 +6,7 @@ export async function createAvailability(data: any) {
     await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))', [data.perfil_id, data.fecha]);
     const overlap = await client.query(
       `SELECT id FROM disponibilidad
-       WHERE perfil_id = $1 AND fecha = $2 AND estado <> 'BLOQUEADO'
+       WHERE perfil_id = $1 AND fecha = $2
          AND hora_inicio < $4 AND hora_fin > $3
        LIMIT 1`,
       [data.perfil_id, data.fecha, data.hora_inicio, data.hora_fin]
@@ -51,7 +51,7 @@ export async function updateAvailability(id: string, updates: any) {
 
     const overlap = await client.query(
       `SELECT id FROM disponibilidad
-       WHERE perfil_id = $1 AND id <> $2 AND fecha = $3 AND estado <> 'BLOQUEADO'
+       WHERE perfil_id = $1 AND id <> $2 AND fecha = $3
          AND hora_inicio < $5 AND hora_fin > $4
        LIMIT 1`,
       [current.perfil_id, id, next.fecha, next.hora_inicio, next.hora_fin]
