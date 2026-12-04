@@ -153,3 +153,10 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Añadida una hoja independiente `frontend/src/accessibility.css`, importada desde `App.tsx`, para que los controles interactivos tengan un indicador de foco visible al navegar con teclado, incluidos enlaces, botones, campos y controles con `tabindex`.
 - Reforzado el respeto a `prefers-reduced-motion`, reduciendo animaciones y transiciones cuando el sistema solicita menos movimiento.
 - Esta mejora no sustituye una auditoría WCAG AA completa: siguen pendientes mediciones de contraste, pruebas con teclado/lector de pantalla y revisión de nombres accesibles de controles e imágenes.
+
+
+## Auditoría de vigencia de beneficios especiales (4 dic 2026)
+
+- Se contrastó `professionalAccess` con las migraciones reales `007`, `012` y `013`: el esquema implementado usa `suscripciones.usuario_id/estado/vence` y beneficios con `perfil_id/fecha_inicio/fecha_fin/activo`. La discrepancia inicial provenía del documento de diseño `DATABASE.md`, que no refleja los nombres finales de las migraciones; no se cambiaron las consultas de suscripción.
+- Hallazgo real corregido: el middleware concedía un beneficio especial aunque su `fecha_inicio` estuviera en el futuro. Ahora exige `fecha_inicio <= now()` además de que el beneficio esté activo y no haya vencido.
+- No se modificó ninguna migración ni base de datos. Pendiente prueba funcional con beneficios futuros, vigentes y vencidos en entorno de pruebas.
