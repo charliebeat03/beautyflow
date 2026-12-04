@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './styles.css';
 import { ThemeProvider } from './theme/ThemeContext';
-import Nav from './components/Nav';
 import Home from './pages/Home';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
@@ -22,8 +21,8 @@ import SubscriptionManager from './pages/Subscription/PlanSelector';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
 import { ToastProvider } from './components/Toast';
-import { getMe } from './api';\nimport { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
-import PWAInstallPrompt from './components/PWAInstallPrompt';
+import { getMe } from './api';
+import { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
 
 class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error:string|null}> {
   state={error:null as string|null};
@@ -35,7 +34,7 @@ class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error
   }
 }
 
-type Route = {name:string; id?:string; slug?:string};
+type Route = AppRoute;
 function parseHash(): Route {
   const h=(window.location.hash||'#/').replace(/^#\/?/,'');
   const p=h.split('/');
@@ -50,13 +49,15 @@ function parseHash(): Route {
 }
 
 function AppContent(){
-  const [route,setRoute]=useState<Route>(parseHash);\n  const [role,setRole]=useState<string|null>(null);
+  const [route,setRoute]=useState<Route>(parseHash);
+  const [role,setRole]=useState<string|null>(null);
   useEffect(()=>{const h=()=>setRoute(parseHash()); window.addEventListener('hashchange',h); return()=>window.removeEventListener('hashchange',h)},[]);
   useEffect(()=>{
     let alive=true;
     getMe().then((r:any)=>{
       if(!alive) return;
-      const role=r?.data?.user?.rol_nombre;
+      const role=r?.data?.user?.rol_nombre||null;
+      setRole(role);
       if(role==='PROFESIONAL' || role==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
         const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
       });
