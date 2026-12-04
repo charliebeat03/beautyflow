@@ -30,6 +30,12 @@ describe('reservation notification invariants', () => {
     expect(reservationService).toContain("AND ((d.fecha + d.hora_inicio) AT TIME ZONE 'America/Havana') > now()");
   });
 
+  it('keeps available-slot in-app notifications and push delivery independent per recipient', () => {
+    expect(reservationService).toContain('Could not persist available-slot notification:');
+    expect(reservationService).toContain('Could not deliver available-slot push:');
+    expect(reservationService).toContain('Availability notification recipient lookup failed:');
+  });
+
   it('interprets stored appointment date and time in the Cuba timezone, not the database server timezone', () => {
     expect(reservationService.split("AT TIME ZONE 'America/Havana'").length - 1).toBeGreaterThanOrEqual(3);
   });
