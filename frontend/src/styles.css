@@ -678,3 +678,13 @@ body{overflow-x:hidden}
 .bf-pwa-install-actions .bf-pwa-dismiss{width:30px;height:30px;padding:0;background:var(--surface-2);color:var(--muted);font-size:18px}
 .bf-pwa-ios-hint{white-space:nowrap;padding:8px 10px;border-radius:9px;background:var(--pink-soft);color:var(--pink);font-size:10px;font-weight:750}
 @media(max-width:600px){.bf-pwa-install{bottom:calc(12px + env(safe-area-inset-bottom));align-items:flex-start;padding:12px;border-radius:14px}.bf-pwa-install-copy strong{font-size:11px}.bf-pwa-install-copy span{font-size:9px}.bf-pwa-install-actions{gap:5px}.bf-pwa-install-actions button{padding:8px 10px}}
+
+/* Keep the install card clear of the fixed mobile route navigation. */
+@media(max-width:760px){
+ .bf-layout-client .bf-pwa-install,
+ .bf-layout-professional .bf-pwa-install,
+ .bf-layout-admin .bf-pwa-install,
+ .bf-layout-public:not(.bf-route-home) .bf-pwa-install{
+  bottom:calc(78px + env(safe-area-inset-bottom));
+ }
+}
