@@ -208,4 +208,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Se pueden configurar nombre, descripción, precio base mensual en CUP, período (mensual, trimestral, semestral, anual o personalizado), duración, descuento y beneficios.
 - Las rutas administrativas requieren autenticación y rol `SUPERADMIN`; los datos se validan en el backend.
 - Para evitar que un pago pendiente cambie de importe después de haber sido registrado, el sistema bloquea cambios de precio, período, duración o descuento mientras existan suscripciones pendientes para ese plan. La selección de plan y la edición se coordinan mediante bloqueo de fila.
+- Los períodos estándar sincronizan y validan su duración (30, 90, 180 o 365 días); solo el período personalizado admite una duración libre.
 - Añadidas pruebas de validación, protección de rol, consistencia de precio pendiente y controles de interfaz.
