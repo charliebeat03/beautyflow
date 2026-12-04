@@ -22,8 +22,8 @@
 
 
 /* BeautyFlow 2026 responsive reconstruction */
-:root{--pink:#c96e8e;--pink-2:#d98ca5;--pink-soft:#f7e9ef;--bg:#fbf8f6;--surface:#fff;--surface-2:#f5eff1;--text:#302631;--muted:#817783;--line:#eee7eb;--success:#4e9a79;--warning:#b98535;--danger:#c75d6c;--shadow:0 12px 36px rgba(55,35,47,.07);--radius:16px}
-[data-theme=dark]{--pink:#e18baa;--pink-2:#efa7bf;--pink-soft:rgba(225,139,170,.15);--bg:#171319;--surface:#211b23;--surface-2:#2a222d;--text:#f7f0f4;--muted:#b7aab5;--line:#3a303b;--success:#70c39c;--warning:#e2b56d;--danger:#ed8792;--shadow:0 14px 38px rgba(0,0,0,.25)}
+:root{--pink:#c12d9c;--pink-2:#e14bb3;--pink-soft:#f9e6f4;--bg:#fbf8f6;--surface:#fff;--surface-2:#f5eff1;--text:#302631;--muted:#817783;--line:#eee7eb;--success:#4e9a79;--warning:#b98535;--danger:#c75d6c;--shadow:0 12px 36px rgba(55,35,47,.07);--radius:16px}
+[data-theme=dark]{--pink:#e76cc7;--pink-2:#f09ddb;--pink-soft:rgba(231,108,199,.15);--bg:#171319;--surface:#211b23;--surface-2:#2a222d;--text:#f7f0f4;--muted:#b7aab5;--line:#3a303b;--success:#70c39c;--warning:#e2b56d;--danger:#ed8792;--shadow:0 14px 38px rgba(0,0,0,.25)}
 html,body,#root{width:100%;min-height:100%;background:var(--bg);color:var(--text)}
 body{overflow-x:hidden}
 .app-shell{width:100%;min-height:100dvh}
