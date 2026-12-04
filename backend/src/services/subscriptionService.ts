@@ -86,7 +86,7 @@ export async function renewSubscription(id:string){
   await client.query('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE',[initial.usuario_id]);
   const currentResult=await client.query(`SELECT s.*,p.precio_monthly,p.duracion_dias,p.periodo,p.descuento_porcentaje
     FROM suscripciones s JOIN planes p ON p.id=s.plan_id
-    WHERE s.id=$1 AND s.usuario_id=$2 FOR UPDATE OF s`,[id,initial.usuario_id]);
+    WHERE s.id=$1 AND s.usuario_id=$2 FOR UPDATE OF s,p`,[id,initial.usuario_id]);
   const current=currentResult.rows[0];
   if(!current)return null;
   if(!['ACTIVE','EXPIRED'].includes(current.estado))throw new Error('Esta suscripción no se puede renovar en su estado actual');
