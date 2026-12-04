@@ -1,0 +1,54 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+
+const paymentService = fs.readFileSync('backend/src/services/paymentService.ts', 'utf8');
+const subscriptionService = fs.readFileSync('backend/src/services/subscriptionService.ts', 'utf8');
+const subscriptionController = fs.readFileSync('backend/src/controllers/subscriptionController.ts', 'utf8');
+const planSelector = fs.readFileSync('frontend/src/pages/Subscription/PlanSelector.tsx', 'utf8');
+
+describe('subscription and manual payment invariants', () => {
+  it('validates submitted payment amount against the active plan price', () => {
+    expect(paymentService).toContain('const expectedAmount=calculatePlanTotalPrice(sub.rows[0])');
+    expect(paymentService).toContain('cents(monto)!==cents(expectedAmount)');
+  });
+
+  it('uses the discounted full-period total in the subscription UI', () => {
+    expect(planSelector).toContain('calculatePlanTotalPrice(current)');
+    expect(planSelector).toContain('calculatePlanTotalPrice(plan)');
+  });
+
+  it('uses the calculated full-period total to identify free plans', () => {
+    expect(subscriptionService).toContain('const isFree=calculatePlanTotalPrice(plan)===0');
+    expect(subscriptionService).toContain('const isFree=calculatePlanTotalPrice(current)===0');
+  });
+
+  it('serializes payment creation and prevents duplicate pending payments', () => {
+    expect(paymentService).toContain('FOR UPDATE OF s');
+    expect(paymentService).toContain("Ya existe un pago pendiente para esta suscripción");
+  });
+
+  it('only approves payments for subscriptions still awaiting payment', () => {
+    expect(paymentService).toContain("if(sub.estado!=='PENDING_PAYMENT')");
+    expect(paymentService).toContain('cents(Number(pago.monto))!==cents(calculatePlanTotalPrice(sub))');
+    expect(paymentService).toContain('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE');
+  });
+
+  it('only shows pending payments attached to pending subscriptions in the admin queue', () => {
+    expect(paymentService).toContain("AND s.estado='PENDING_PAYMENT'");
+  });
+
+  it('invalidates pending payments when the owner cancels a subscription', () => {
+    expect(subscriptionService).toContain("estado='RECHAZADO',razon_rechazo=COALESCE");
+    expect(subscriptionService).toContain("WHERE suscripcion_id=$1 AND estado='PENDIENTE'");
+  });
+
+  it('keeps an active paid subscription active while preparing its next paid period', () => {
+    expect(subscriptionService).toContain("VALUES(gen_random_uuid(),$1,$2,'PENDING_PAYMENT',NULL,NULL,now()) RETURNING *");
+    expect(subscriptionService).toContain("UPDATE suscripciones SET estado='PENDING_PAYMENT' WHERE id=$1 AND estado IN ('ACTIVE','EXPIRED')");
+  });
+
+  it('restricts renewal and cancellation endpoints to professional roles', () => {
+    expect(subscriptionController).toContain("user.rol_nombre!=='PROFESIONAL'&&user.rol_nombre!=='SUPERADMIN'");
+    expect(subscriptionController).toContain("user.rol_nombre !== 'PROFESIONAL' && user.rol_nombre !== 'SUPERADMIN'");
+  });
+});

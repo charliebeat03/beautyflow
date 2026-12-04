@@ -1,0 +1,17 @@
+/* Keyboard focus indicators for interactive controls. */
+:where(a,button,input,textarea,select,[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--pink-2);
+  outline-offset: 3px;
+}
+:where(input,textarea,select):focus-visible {
+  border-color: var(--pink);
+  box-shadow: 0 0 0 3px var(--pink-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

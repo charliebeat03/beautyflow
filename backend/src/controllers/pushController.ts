@@ -52,3 +52,20 @@ export async function getVAPIDPublicKeyHandler(req: Request, res: Response) {
   }
   res.json({ publicKey: key });
 }
+
+export async function sendTestPushHandler(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  try {
+    const result = await pushSvc.sendPushNotification(user.id, 'BeautyFlow está conectado', {
+      body: 'Esta es una notificación de prueba en este dispositivo.',
+      tag: 'beautyflow-push-test',
+      data: { url: '/#/notifications' }
+    });
+    if (result.skipped) return res.status(503).json({ success: false, message: 'El servidor no tiene configuradas las claves VAPID.', delivery: result });
+    if (result.sent === 0) return res.status(409).json({ success: false, message: 'No hay una suscripción push activa para este usuario.', delivery: result });
+    return res.json({ success: true, message: 'Notificación de prueba enviada.', delivery: result });
+  } catch (err: any) {
+    return res.status(500).json({ success: false, message: err?.message || 'No se pudo enviar la notificación de prueba.' });
+  }
+}

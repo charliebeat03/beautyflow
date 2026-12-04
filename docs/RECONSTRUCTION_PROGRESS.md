@@ -1,0 +1,224 @@
+# BeautyFlow · Informe de avance de reconstrucción
+
+Fecha: 4 de diciembre de 2026  
+Rama: `redesign/ui-reconstruction`  
+PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
+
+## Trabajo realizado
+
+### Diagnóstico y arquitectura
+- Causa de la pantalla negra móvil documentada: `.desktop-layout` contenía la página completa y se ocultaba por CSS en viewports <=760 px.
+- AppShell reconstruido para mantener el contenido visible en móvil y escritorio.
+- Separados los contenedores de acceso, área pública, cliente, profesional y superadministración mediante layouts explícitos reutilizando la navegación común.
+- Navegación de escritorio por rol y navegación inferior móvil para cliente, profesional, tester y superadmin.
+- Separación de rutas de gestión de servicios y detalle de servicio.
+- Nuevas rutas de catálogo y operaciones administrativas.
+
+### Identidad y diseño
+- Nuevo símbolo vectorial BeautyFlow: perfil estilizado y pétalos fluidos, gradiente magenta/morado y contraste adaptado a tamaños pequeños.
+- Actualizados favicon SVG, símbolo SVG, wordmark SVG y variante SVG maskable.
+- Manifiesto PWA con iconos SVG `any` y `maskable`, además de PNG fallback.
+- Sustituido el Apple Touch Icon por el nuevo símbolo de BeautyFlow (180x180 PNG).
+- Los PNG raster de 192/512 y favicon 96x96 aún deben sustituirse por exportaciones finales del nuevo símbolo.
+- Nuevo wordmark vectorial y tokens Light/Dark alineados con la identidad magenta/plum.
+- Sistema visual responsive con tipografía Inter, superficies cálidas y componentes reutilizables.
+- Hero editorial mejorado en escritorio y móvil, usando por ahora el recurso existente en el repositorio.
+- La propuesta fotográfica editorial nueva aún no se ha integrado porque falta completar el flujo de carga binaria.
+
+### Pantallas y módulos implementados/reconstruidos
+- Inicio público móvil con Hero, categorías y estados honestos sin datos ficticios.
+- Landing pública desktop.
+- Directorio responsive con filtros de provincia, municipio y categoría, skeletons, errores, vacíos y favoritos.
+- Perfil profesional público con tabs funcionales: servicios, trabajos, valoraciones e información.
+- Editor de perfil profesional reconstruido con vista previa de portada/avatar, carga de imágenes validada (tipo y máximo 5 MB), datos de negocio, especialidad, provincia, municipio, WhatsApp y descripción.
+- Reservas con tabs próximas, historial y canceladas; cancelación mediante API.
+- Gestión de servicios profesional.
+- Gestión de catálogo con publicación y subida de imagen mediante API.
+- Centro de notificaciones reconstruido con filtros, marcado individual/masivo, eliminación, estados de carga/error y gestión de push.
+- Suscripciones reconstruidas con planes, estado actual, historial y registro de pagos manuales en CUP con referencia y método; la activación queda condicionada a aprobación administrativa.
+- Panel superadmin reconstruido con métricas reales, cola de aprobación/rechazo de pagos, accesos rápidos y actividad auditada.
+- Administración ampliada con asignación de beneficios especiales y gestión de feature flags.
+- Área tester ampliada con formulario de feedback (GENERAL, BUG, IDEA, UX).
+- Listas superadmin para usuarios, profesionales, suscripciones y pagos.
+- Login y registro con presentación responsive actualizada.
+- Componentes comunes PageHeader, StatePanel y Surface.
+
+### PWA Android + iPhone
+- Manifiesto con `display: standalone`, `scope`, `start_url`, color de tema e iconos SVG `any` y `maskable`.
+- Metadatos iOS y Apple Touch Icon nuevo declarados en `index.html`.
+- Aviso de instalación Android mediante `beforeinstallprompt` y guía Safari iOS “Compartir → Añadir a pantalla de inicio”.
+- Service worker con caché del app shell y recursos estáticos locales; no almacena respuestas API ni datos personales.
+- Actualización de versión de caché y safe areas para dispositivos con recortes/barra inferior.
+- Pendiente comprobar instalación real, icono final, modo standalone, actualización, offline y push en dispositivos físicos Android e iPhone.
+
+### Corrección estructural adicional
+- Auditoría de navegación por rol: corregido el inicio de superadministración en móvil para que muestre el panel administrativo real y conserve su barra superior/navegación inferior, en lugar del panel móvil de profesional.
+- La inspección directa de App.tsx y styles.css detectó que la corrección móvil anterior estaba incompleta: aunque existían pantallas móviles específicas, el contenedor padre `.desktop-layout` seguía ocultándose bajo 760 px.
+- Corregido el shell móvil para mantener visible el contenido de todas las rutas, ocultar únicamente la barra lateral de escritorio y mostrar navegación inferior en rutas internas.
+- Eliminado el encabezado móvil duplicado en Inicio, que ya cuenta con cabecera propia.
+- Corregido el marcado de metadatos PWA en `index.html` para eliminar secuencias de texto escapadas que habían quedado entre etiquetas.
+
+### Calidad
+- Workflow GitHub Actions para `npm install`, `npm run typecheck` y `npm run build`.
+- Workflow integral con backend build/typecheck, pruebas unitarias/estáticas, frontend build y migraciones PostgreSQL.
+- CI integral aprobado en el commit `fe8ff2c` (backend build/typecheck, pruebas, frontend build, migraciones e idempotencia).
+- Tras la sustitución del Apple Touch Icon se debe esperar y revisar la nueva ejecución de CI.
+- No se realizó QA visual E2E con navegador ni dispositivos físicos; CI no sustituye esa comprobación.
+- PR #1 sigue en borrador y no se ha integrado.
+
+## Pendiente
+
+1. Sustituir PNG antiguos de 192/512 y favicon raster por exportaciones del nuevo símbolo.
+2. Validar instalación, icono, standalone, actualización, offline y push en Android Chrome y Safari iOS.
+3. Ampliar disponibilidad semanal y bloqueos solo cuando se verifique el soporte real de los endpoints correspondientes. El calendario actual opera con endpoints de disponibilidad individual existentes.
+4. QA funcional de suscripciones y pagos manuales con cuentas reales y revisión de administrador.
+5. Revisar favoritos, preferencias y consistencia del centro de notificaciones en móvil/escritorio.
+6. QA del editor de perfil y carga real de imágenes.
+7. QA de beneficios especiales, feature flags y feedback tester.
+8. Revisar auditoría, tablas administrativas y filtros/paginación.
+9. Revisión de accesibilidad WCAG AA, contraste, foco, teclado, reduced motion y targets táctiles.
+10. QA visual real en 360, 390, 430, 768, 1024, 1280 y 1440 px.
+11. Integrar el Hero fotográfico nuevo si se completa una vía segura para subir binarios.
+12. Verificar todos los flujos con API real y no con datos demo.
+13. Solo después de la aceptación, integrar a main y preparar producción.
+
+## Restricciones respetadas
+
+- No se añadieron migraciones ni se ejecutaron cambios en base de datos de producción.
+- No se desplegó producción ni se tocó main.
+- Los cambios se mantienen en una rama y PR draft separados.
+- Los datos demo no se añadieron a la landing pública.
+
+## Auditoría de notificaciones y Web Push (4 dic 2026)
+
+- Se verificó el flujo real de creación de reserva en `reservationService`: la reserva y el bloqueo del horario se confirman en una transacción.
+- Se detectó que el aviso interno y el envío push estaban encadenados en un único `try`, de modo que un fallo al persistir el aviso impedía intentar el push.
+- Separados los canales de notificación interna y push para reservas y cancelaciones. Un canal fallido ya no evita intentar el otro ni revierte la reserva confirmada.
+- La notificación de nueva reserva incluye nombre de clienta, servicio y fecha/hora cuando esos datos se pueden recuperar.
+- Push por reserva con `tag` y destino de navegación; el service worker abre la sección de reservas al pulsar.
+- Push service ahora devuelve resultados de entrega y elimina endpoints caducados con HTTP 404 o 410.
+- Gestor push renovado: detecta soporte, permiso, PWA iOS instalada, suscripción local y sincroniza el registro del dispositivo con el backend.
+- Añadida acción autenticada “Enviar aviso de prueba” para comprobar entrega real al dispositivo.
+- Acceso a notificaciones añadido a la navegación profesional de escritorio y acceso fijo en la cabecera móvil con contador de no leídas.
+- Centro interno refresca avisos al abrir y cada 30 segundos mientras está visible.
+- Guía de configuración VAPID y matriz manual Android/iOS en `docs/NOTIFICATIONS_AND_PUSH_QA.md`.
+- No se añadieron migraciones ni se ejecutaron cambios en base de datos de producción.
+
+- Auditoría adicional de cancelaciones: corregido el destino interno de la notificación de cancelación para que el enlace hash abra correctamente las reservas.
+- Corregida la conversión de la fecha de la reserva a una hora local de mediodía antes de formatearla, evitando que el huso horario desplace una fecha SQL al día anterior.
+
+### Límites de verificación
+
+- CI puede comprobar TypeScript y compilación, pero no entrega real al sistema operativo.
+- Es necesario configurar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` en el entorno del backend.
+- Aún debe probarse con dos cuentas reales y dispositivos Android/iPhone. La entrega a PWA cerrada depende de permiso, suscripción válida, VAPID y soporte del sistema operativo.
+- No afirmar que las notificaciones push están validadas en dispositivo hasta completar esa prueba.
+
+
+## Corrección de navegación de portada móvil (4 dic 2026)
+
+- La portada móvil se utiliza tanto para visitantes como para cuentas cliente; antes mostraba accesos a Favoritos, Reservas, Avisos y Perfil sin distinguir si había sesión iniciada.
+- La navegación ahora se adapta al estado de autenticación: visitantes ven Inicio, Explorar, Entrar y Soy profesional; cuentas autenticadas conservan Inicio, Explorar, Favoritos, Reservas y Perfil.
+- El icono de avisos ahora abre el centro de notificaciones con sesión y conduce al inicio de sesión para visitantes.
+- Se ajustó la cuadrícula inferior de visitantes a cuatro accesos para evitar una quinta columna vacía.
+- Corregido el cálculo de “reservas de hoy” del panel móvil profesional: ahora usa la fecha local del dispositivo y no UTC, evitando desajustes de día en zonas horarias como Cuba.
+- Pendiente validar visualmente en navegador móvil y comprobar el flujo con cuenta cliente real; CI de este commit está en ejecución.
+
+
+## Auditoría adicional de panel y fechas (4 dic 2026)
+- El panel profesional de escritorio ahora dirige el icono de avisos al centro de notificaciones y el acceso del perfil a la edición del perfil; se retiraron controles de calendario que aparentaban ser interactivos sin cambiar realmente la vista y se dejó un acceso explícito al calendario completo.
+- El resumen de reservas de escritorio usa una clave de fecha local, evitando comparar el día local con una fecha UTC que puede desplazar el resultado alrededor de medianoche. El resumen móvil ya construía la clave con componentes locales.
+- Revisado el CSS del panel superadmin: las métricas pasan de cinco columnas a tres en pantallas medianas y dos en móvil; el bloque de pagos y accesos rápidos se apila en una columna y las filas de auditoría se reorganizan para pantallas estrechas.
+- La CI integral de la revisión previa terminó correctamente, incluyendo typecheck, pruebas, build frontend, migraciones PostgreSQL e idempotencia. Los cambios de esta auditoría requieren su propia ejecución de CI.
+
+- Corregida la navegación inferior de la portada móvil: clientes ahora acceden a Avisos en lugar de un enlace a `#/profile` que abría la vista profesional sin perfil propio; testers disponen de acceso directo a Funciones beta y Avisos.
+
+- La CI detectó un nombre de icono no admitido (`log-in`) en la navegación móvil de invitados. Se sustituyó por el icono `user`, que sí forma parte del conjunto tipado del proyecto. La compilación frontend y la CI integral se vuelven a ejecutar sobre el commit corregido.
+
+- Ajustada la navegación inferior del rol TESTER fuera de la portada: se reemplazó el destino `#/profile` (perfil público sin identificador, no un perfil de cuenta) por `#/favorites`, que sí corresponde a una sección existente para cuentas cliente/tester.
+
+
+## Auditoría de permisos API (4 dic 2026)
+
+- Verificados los controladores de administración: operaciones de usuarios, profesionales, suscripciones, beneficios y feature flags comprueban el rol `SUPERADMIN` en el servidor.
+- Verificados los controladores de auditoría: lectura de registros y filtros requieren `SUPERADMIN`.
+- Verificados los flujos de pagos: registrar pago requiere `PROFESIONAL`; aprobar/rechazar y consultar todos los pagos requieren `SUPERADMIN`; la consulta individual está limitada al propietario salvo superadmin.
+- Verificados los controladores tester: listado beta permite únicamente `TESTER` y `SUPERADMIN`; modificar flags requiere `SUPERADMIN`; feedback requiere `TESTER` o `SUPERADMIN`.
+- Hallazgo corregido: las rutas públicas de montaje `GET /api/v1/features` y `GET /api/v1/features/beta` no aplicaban `authMiddleware`, aunque sus controladores exigían un usuario autenticado. Se añadió el middleware a ambas rutas para que el contexto de usuario se establezca correctamente y la política de roles funcione como está diseñada.
+- Esta revisión fue estática del código; quedan pruebas HTTP de autorización con cuentas de cada rol para QA E2E. No se modificó la base de datos ni se desplegó producción.
+
+
+## Accesibilidad de teclado (4 dic 2026)
+
+- Añadida una hoja independiente `frontend/src/accessibility.css`, importada desde `App.tsx`, para que los controles interactivos tengan un indicador de foco visible al navegar con teclado, incluidos enlaces, botones, campos y controles con `tabindex`.
+- Reforzado el respeto a `prefers-reduced-motion`, reduciendo animaciones y transiciones cuando el sistema solicita menos movimiento.
+- Esta mejora no sustituye una auditoría WCAG AA completa: siguen pendientes mediciones de contraste, pruebas con teclado/lector de pantalla y revisión de nombres accesibles de controles e imágenes.
+
+
+## Auditoría de vigencia de beneficios especiales (4 dic 2026)
+
+- Se contrastó `professionalAccess` con las migraciones reales `007`, `012` y `013`: el esquema implementado usa `suscripciones.usuario_id/estado/vence` y beneficios con `perfil_id/fecha_inicio/fecha_fin/activo`. La discrepancia inicial provenía del documento de diseño `DATABASE.md`, que no refleja los nombres finales de las migraciones; no se cambiaron las consultas de suscripción.
+- Hallazgo real corregido: el middleware concedía un beneficio especial aunque su `fecha_inicio` estuviera en el futuro. Ahora exige `fecha_inicio <= now()` además de que el beneficio esté activo y no haya vencido.
+- No se modificó ninguna migración ni base de datos. Pendiente prueba funcional con beneficios futuros, vigentes y vencidos en entorno de pruebas.
+
+
+## Auditoría adicional del ciclo de reservas y cancelaciones (4 dic 2026)
+
+- Se confirmó que la creación de reservas bloquea la fila de disponibilidad con `FOR UPDATE`, comprueba que el horario siga disponible y cambia su estado dentro de la misma transacción. Esto protege frente a dos clientas intentando reservar simultáneamente el mismo horario.
+- Hallazgo corregido: una segunda petición de cancelación sobre una reserva ya cancelada volvía a ejecutar notificaciones, avisos de horario liberado y eventos Socket.IO. Ahora la operación conserva la respuesta idempotente, pero solo dispara efectos secundarios cuando esta petición cambia realmente el estado.
+- Hallazgo corregido: el aviso interno de cancelación conservaba una barra invertida en la ruta hash. Se normalizó a `/#/reservations`.
+- Hallazgo corregido: los avisos a clientas sobre horarios liberados usaban el tipo `RESERVA_CONFIRMADA` y un campo interno `tipo`. Ahora usan el tipo de notificación definido `HORARIO_DISPONIBLE`, incluyen mensaje, perfil, disponibilidad y destino al perfil profesional; el push incluye etiqueta y enlace.
+- Añadida prueba automatizada de invariantes para idempotencia, rutas de notificación, tipo de aviso de horario disponible y bloqueo transaccional del horario.
+- Hallazgo adicional corregido: la reserva de un horario ahora exige que la hora de inicio sea futura, no solo que la hora de fin no haya pasado. Así se rechazan turnos que ya comenzaron.
+- La cancelación solo libera la disponibilidad, avisa a otras clientas y emite el evento de horario libre si el turno todavía no ha comenzado. Una cancelación tardía conserva el historial sin volver a publicar un turno pasado o en curso.
+- Auditoría de edición de disponibilidad: el servicio ahora bloquea la fila con `FOR UPDATE`, vuelve a comprobar que no esté reservada y valida solapamientos con otros horarios no bloqueados antes de guardar. La actualización también conserva una condición de estado en el propio `UPDATE`, y el controlador responde HTTP 409 ante conflictos de horario.
+- La creación y edición de horarios comparten además un bloqueo transaccional por profesional y fecha (`pg_advisory_xact_lock`), para serializar escrituras concurrentes del calendario y evitar que dos operaciones simultáneas creen franjas solapadas.
+- Se eliminó la excepción que ignoraba los bloques `BLOQUEADO` al comprobar solapamientos: una franja nueva o editada ya no puede superponerse a un bloqueo existente y quedar reservable accidentalmente.
+- Añadidas pruebas estáticas de estas invariantes. Pendiente una prueba E2E concurrente contra PostgreSQL real de pruebas; CI usa una base de datos efímera y no producción.
+- Estas pruebas verifican invariantes del código y no sustituyen pruebas concurrentes con PostgreSQL ni pruebas HTTP con dos cuentas reales. No se ejecutó ninguna migración ni se tocó la base de datos de producción.
+
+
+## Auditoría de suscripciones y pagos manuales (4 dic 2026)
+
+- El servidor valida ahora que el importe enviado para un pago manual coincida, a dos decimales, con el precio vigente del plan; no confía en el importe enviado por el navegador.
+- La creación de pagos bloquea la suscripción y evita registrar dos pagos pendientes para el mismo período.
+- La aprobación de pagos vuelve a verificar el importe y exige que la suscripción continúe en `PENDING_PAYMENT`. También serializa las aprobaciones por usuario para evitar activaciones simultáneas de períodos distintos.
+- Si el profesional cancela una suscripción con un pago pendiente, ese pago se marca como rechazado para que no pueda activarse después por una aprobación tardía.
+- La cola administrativa de pagos pendientes ahora excluye registros asociados a suscripciones canceladas o que ya no están esperando pago.
+- Las renovaciones de un plan de pago activo preparan un nuevo período pendiente sin quitar el acceso del período que todavía está vigente. Las renovaciones de planes vencidos conservan el flujo de pago pendiente.
+- Se restringieron las operaciones de renovación y cancelación a cuentas profesionales o superadministración.
+- La creación de suscripciones se serializa por usuario y no permite activar dos planes gratuitos simultáneos.
+- Corregido el cálculo comercial de planes: `precio_monthly` se trata como precio base mensual y el total del período aplica el factor mensual/trimestral/semestral/anual (o prorrateo personalizado) y el `descuento_porcentaje`. La interfaz y el backend usan la misma regla; el servidor vuelve a calcular el importe y no confía en el navegador.
+- Añadidas pruebas para períodos mensual, trimestral, anual y personalizado, descuentos y validación de rango.
+
+- Añadidas pruebas automatizadas de invariantes de importes, duplicados, aprobación, cancelación y roles. Estas pruebas estáticas deben complementarse con pruebas HTTP y escenarios reales de pagos manuales; no se ha procesado ningún pago ni se ha cambiado información de producción.
+
+
+## Endurecimiento de carga de imágenes (4 dic 2026)
+
+- El endpoint de medios ya no confía únicamente en el MIME enviado por el navegador: verifica la firma binaria real para JPEG, PNG y WebP.
+- Los archivos cuya firma no coincide se eliminan del almacenamiento y la API responde HTTP 415. Se conserva el límite de 3 MB y la lista de formatos permitidos.
+- Añadidas pruebas automatizadas de las firmas, la eliminación de archivos inválidos y los límites de carga.
+- La validación por firma no reemplaza una futura optimización/normalización de imágenes ni análisis antivirus; no se cambió el almacenamiento ni la base de datos.
+
+
+## Administración de planes y precios (4 dic 2026)
+
+- Añadido un módulo de Superadmin para crear, editar, activar y desactivar planes sin borrar el historial asociado.
+- Se pueden configurar nombre, descripción, precio base mensual en CUP, período (mensual, trimestral, semestral, anual o personalizado), duración, descuento y beneficios.
+- Las rutas administrativas requieren autenticación y rol `SUPERADMIN`; los datos se validan en el backend.
+- Para evitar que un pago pendiente cambie de importe después de haber sido registrado, el sistema bloquea cambios de precio, período, duración o descuento mientras existan suscripciones pendientes para ese plan. La selección de plan y la edición se coordinan mediante bloqueo de fila.
+- Los períodos estándar sincronizan y validan su duración (30, 90, 180 o 365 días); solo el período personalizado admite una duración libre.
+- La renovación de una suscripción también bloquea la fila del plan mientras prepara el siguiente período, evitando una carrera con la edición administrativa de su precio o duración.
+- La creación de una suscripción ahora toma un bloqueo compartido de la fila del plan dentro de su transacción. La lectura pública del plan no usa un bloqueo fuera de una transacción, porque se liberaría inmediatamente y no protegería ninguna operación.
+- El validador administrativo rechaza un precio mensual vacío enviado directamente a la API; el precio cero explícito sigue siendo válido para planes gratuitos.
+- Añadidas pruebas de validación, protección de rol, consistencia de precio pendiente y controles de interfaz.
+
+
+## Corrección de zona horaria en reservas (4 dic 2026)
+
+- Las fechas y horas de disponibilidad se almacenan como `DATE` + `TIME` locales. Compararlas directamente con `now()` hacía que PostgreSQL interpretara la hora local según la zona del servidor (habitualmente UTC), lo que podía ocultar horarios válidos o impedir liberar un turno futuro.
+- Las comprobaciones de reserva, liberación tras cancelación y avisos de disponibilidad ahora convierten la fecha/hora de Cuba con `AT TIME ZONE 'America/Havana'` antes de compararla con el instante actual.
+- Se añadió una prueba estática para asegurar que los tres puntos mantienen esa conversión.
+- La distribución del aviso de horario liberado ahora separa la notificación interna del envío push por destinatario. Un fallo de un canal o de un cliente no interrumpe los avisos a los demás.
+- La solución asume que los horarios de BeautyFlow corresponden a Cuba; si se habilitan profesionales en otros países, habrá que guardar una zona horaria por perfil y usarla en estas operaciones.

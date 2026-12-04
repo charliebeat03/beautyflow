@@ -48,8 +48,8 @@ export default function Register() {
   }
 
   return (
-    <div style={{ maxWidth: 420, margin: '0 auto', paddingTop: 40 }}>
-      <Header title="Crear Cuenta" subtitle="Únete a BeautyFlow" />
+    <div className="bf-auth-card">
+      <div className="bf-auth-brand"><img src="/brand/beautyflow-wordmark.svg" alt="BeautyFlow"/></div><Header title="Crear Cuenta" subtitle="Comienza a organizar tu experiencia de belleza." />
 
       <Card style={{ padding: 24 }}>
         {error && (
