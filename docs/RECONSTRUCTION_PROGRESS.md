@@ -220,4 +220,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Las fechas y horas de disponibilidad se almacenan como `DATE` + `TIME` locales. Compararlas directamente con `now()` hacía que PostgreSQL interpretara la hora local según la zona del servidor (habitualmente UTC), lo que podía ocultar horarios válidos o impedir liberar un turno futuro.
 - Las comprobaciones de reserva, liberación tras cancelación y avisos de disponibilidad ahora convierten la fecha/hora de Cuba con `AT TIME ZONE 'America/Havana'` antes de compararla con el instante actual.
 - Se añadió una prueba estática para asegurar que los tres puntos mantienen esa conversión.
+- La distribución del aviso de horario liberado ahora separa la notificación interna del envío push por destinatario. Un fallo de un canal o de un cliente no interrumpe los avisos a los demás.
 - La solución asume que los horarios de BeautyFlow corresponden a Cuba; si se habilitan profesionales en otros países, habrá que guardar una zona horaria por perfil y usarla en estas operaciones.
