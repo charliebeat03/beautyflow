@@ -54,7 +54,72 @@ export async function createReservation(data: {
   });
 
   (created as any).perfil_id = created.perfil_id;
-  try { await createNotification(created.profesional_id,'NUEVA_RESERVA',{reserva_id:created.id,disponibilidad_id:created.disponibilidad_id,servicio_id:created.servicio_id}); await sendPushNotification(created.profesional_id,'Nueva reserva',{body:'Tienes una nueva reserva en BeautyFlow'}); await createNotification(created.cliente_id,'RESERVA_CONFIRMADA',{reserva_id:created.id,disponibilidad_id:created.disponibilidad_id,servicio_id:created.servicio_id}); await sendPushNotification(created.cliente_id,'Reserva confirmada',{body:'Tu reserva fue confirmada en BeautyFlow'}); } catch(err){ console.warn('Notification side effect failed:',err); }
+
+  // Resolve display details after the reservation transaction has committed.
+  // Notification failures must never prevent the booking or suppress the other channel.
+  const detailsResult = await query(
+    `SELECT cu.nombre AS cliente_nombre, cu.apellido AS cliente_apellido,
+            s.nombre AS servicio_nombre, d.fecha, d.hora_inicio, d.hora_fin,
+            p.nombre_negocio
+     FROM reservas r
+     LEFT JOIN usuarios cu ON cu.id = r.cliente_id
+     LEFT JOIN servicios s ON s.id = r.servicio_id
+     LEFT JOIN disponibilidad d ON d.id = r.disponibilidad_id
+     LEFT JOIN perfiles_profesionales p ON p.id = r.perfil_id
+     WHERE r.id = $1 LIMIT 1`,
+    [created.id]
+  ).catch(err => { console.warn('Could not load reservation notification details:', err); return { rows: [] }; });
+  const detail = detailsResult.rows[0] || {};
+  const clientName = [detail.cliente_nombre, detail.cliente_apellido].filter(Boolean).join(' ') || 'Una clienta';
+  const serviceName = detail.servicio_nombre || 'un servicio';
+  const dateTime = detail.fecha
+    ? new Date(detail.fecha).toLocaleDateString('es-CU', { day: 'numeric', month: 'long' }) +
+      (detail.hora_inicio ? ' a las ' + String(detail.hora_inicio).slice(0, 5) : '')
+    : 'un horario reservado';
+  const reservationPayload = {
+    reserva_id: created.id,
+    disponibilidad_id: created.disponibilidad_id,
+    servicio_id: created.servicio_id,
+    titulo: 'Nueva reserva',
+    mensaje: clientName + ' reservó ' + serviceName + ' para ' + dateTime + '.',
+    url: '/#/reservations'
+  };
+
+  try {
+    await createNotification(created.profesional_id, 'NUEVA_RESERVA', reservationPayload);
+  } catch (err) {
+    console.warn('Could not persist professional reservation notification:', err);
+  }
+  try {
+    await sendPushNotification(created.profesional_id, 'Nueva reserva', {
+      body: reservationPayload.mensaje,
+      tag: 'beautyflow-reservation-' + created.id,
+      data: { url: '/#/reservations', reserva_id: created.id }
+    });
+  } catch (err) {
+    console.warn('Could not deliver professional reservation push:', err);
+  }
+
+  const clientPayload = {
+    ...reservationPayload,
+    titulo: 'Reserva confirmada',
+    mensaje: 'Tu reserva de ' + serviceName + ' para ' + dateTime + ' fue confirmada.',
+    url: '/#/reservations'
+  };
+  try {
+    await createNotification(created.cliente_id, 'RESERVA_CONFIRMADA', clientPayload);
+  } catch (err) {
+    console.warn('Could not persist client reservation notification:', err);
+  }
+  try {
+    await sendPushNotification(created.cliente_id, 'Reserva confirmada', {
+      body: clientPayload.mensaje,
+      tag: 'beautyflow-confirmation-' + created.id,
+      data: { url: '/#/reservations', reserva_id: created.id }
+    });
+  } catch (err) {
+    console.warn('Could not deliver client reservation push:', err);
+  }
 
   try {
     const io = (global as any).io;
