@@ -5,6 +5,12 @@ const availabilityService = fs.readFileSync('backend/src/services/availabilitySe
 const availabilityController = fs.readFileSync('backend/src/controllers/availabilityController.ts', 'utf8');
 
 describe('availability edit concurrency invariants', () => {
+  it('serializes schedule creation and edits for the same professional and day', () => {
+    const lock = 'pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))';
+    expect(availabilityService.match(new RegExp(lock.replace(/[.*+?^${}()|[\\]\\]/g, '\\\\  it('locks the availability row before editing it', () => {
+    expect(availabilityService).toContain('SELECT * FROM disponibilidad WHERE id = $1 FOR UPDATE');'), 'g'))?.length).toBe(2);
+  });
+
   it('locks the availability row before editing it', () => {
     expect(availabilityService).toContain('SELECT * FROM disponibilidad WHERE id = $1 FOR UPDATE');
     expect(availabilityService).toContain("if (current.estado === 'RESERVADO')");
