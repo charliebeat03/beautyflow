@@ -1,4 +1,5 @@
 import { query, withTransaction } from '../db/index';
+import { calculatePlanTotalPrice } from './planPricing';
 
 export async function listPlans() {
   const res = await query('SELECT * FROM planes WHERE activo = true ORDER BY precio_monthly ASC, duracion_dias ASC');
@@ -18,7 +19,7 @@ export async function createSubscription(usuarioId:string,planId:string){
   if(pending.rows[0])throw new Error('Ya tienes un pago pendiente para una suscripción');
   const existing=await client.query(`SELECT id,plan_id,estado FROM suscripciones WHERE usuario_id=$1 AND estado='ACTIVE' ORDER BY vence DESC NULLS LAST LIMIT 1`,[usuarioId]);
   if(existing.rows[0] && existing.rows[0].plan_id===planId)throw new Error('Ya tienes este plan activo');
-  const isFree=Number(plan.precio_monthly||0)===0;
+  const isFree=calculatePlanTotalPrice(plan)===0;
   if(isFree && existing.rows[0])throw new Error('Ya tienes un plan activo; no se puede activar otro plan gratuito en paralelo');
   const inicio=isFree?new Date():null;
   const duracionDias=Number(plan.duracion_dias||30);
@@ -47,7 +48,7 @@ export async function renewSubscription(id:string){
  if(!initial)return null;
  return withTransaction(async client=>{
   await client.query('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE',[initial.usuario_id]);
-  const currentResult=await client.query(`SELECT s.*,p.precio_monthly,p.duracion_dias
+  const currentResult=await client.query(`SELECT s.*,p.precio_monthly,p.duracion_dias,p.periodo,p.descuento_porcentaje
     FROM suscripciones s JOIN planes p ON p.id=s.plan_id
     WHERE s.id=$1 AND s.usuario_id=$2 FOR UPDATE OF s`,[id,initial.usuario_id]);
   const current=currentResult.rows[0];
@@ -56,7 +57,7 @@ export async function renewSubscription(id:string){
   const pending=await client.query(`SELECT id FROM suscripciones WHERE usuario_id=$1 AND estado='PENDING_PAYMENT' AND id<>$2 LIMIT 1`,[current.usuario_id,id]);
   if(pending.rows[0])throw new Error('Ya tienes un pago pendiente para otra suscripción');
   const duration=Number(current.duracion_dias||30);
-  const isFree=Number(current.precio_monthly||0)===0;
+  const isFree=calculatePlanTotalPrice(current)===0;
   if(!isFree && current.estado==='ACTIVE' && (!current.vence || new Date(current.vence)>new Date())){
    return (await client.query(`INSERT INTO suscripciones(id,usuario_id,plan_id,estado,inicio,vence,created_at)
      VALUES(gen_random_uuid(),$1,$2,'PENDING_PAYMENT',NULL,NULL,now()) RETURNING *`,[current.usuario_id,current.plan_id])).rows[0];
