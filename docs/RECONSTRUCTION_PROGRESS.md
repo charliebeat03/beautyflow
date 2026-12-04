@@ -8,7 +8,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
 ### Diagnóstico y arquitectura
 - Causa de la pantalla negra móvil documentada: `.desktop-layout` contenía la página completa y se ocultaba por CSS en viewports <=760 px.
-- AppShell reconstruido para mantener el contenido visible en móvil y escritorio.
+- AppShell reconstruido para mantener el contenido visible en móvil y escritorio.\n- Separados los contenedores de acceso, área pública, cliente, profesional y superadministración mediante layouts explícitos reutilizando la navegación común.
 - Navegación de escritorio por rol y navegación inferior móvil para cliente, profesional, tester y superadmin.
 - Separación de rutas de gestión de servicios y detalle de servicio.
 - Nuevas rutas de catálogo y operaciones administrativas.
