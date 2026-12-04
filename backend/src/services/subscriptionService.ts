@@ -5,7 +5,7 @@ export async function listPlans() {
   const res = await query('SELECT * FROM planes WHERE activo = true ORDER BY precio_monthly ASC, duracion_dias ASC');
   return res.rows;
 }
-export async function getPlanById(id: string) { const res=await query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[id]); return res.rows[0]; }
+export async function getPlanById(id: string) { const res=await query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1',[id]); return res.rows[0]; }
 export async function listAllPlans() {
   const res = await query('SELECT * FROM planes ORDER BY activo DESC, precio_monthly ASC, duracion_dias ASC');
   return res.rows;
@@ -48,7 +48,7 @@ export async function createSubscription(usuarioId:string,planId:string){
  return withTransaction(async client=>{
   const user=await client.query('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE',[usuarioId]);
   if(!user.rows[0])throw new Error('Usuario no encontrado');
-  const planRes=await client.query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1',[planId]);
+  const planRes=await client.query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[planId]);
   const plan=planRes.rows[0];
   if(!plan)throw new Error('Plan no encontrado o inactivo');
   const pending=await client.query(`SELECT id FROM suscripciones WHERE usuario_id=$1 AND estado='PENDING_PAYMENT' LIMIT 1`,[usuarioId]);
