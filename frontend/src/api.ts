@@ -119,6 +119,9 @@ export async function getAdminDashboard(){return get('/api/v1/admin/dashboard');
 export async function getAdminUsers(params=''){return get(`/api/v1/admin/users${params?`?${params}`:''}`);}
 export async function getAdminProfessionals(){return get('/api/v1/admin/professionals');}
 export async function getAdminSubscriptions(){return get('/api/v1/admin/subscriptions');}
+export async function getAdminPlans(){return get('/api/v1/admin/plans');}
+export async function createAdminPlan(data:unknown){return post('/api/v1/admin/plans',data);}
+export async function updateAdminPlan(id:string,data:unknown){return patch(`/api/v1/admin/plans/${id}`,data);}
 export async function suspendUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/suspend`);}
 export async function activateUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/activate`);}
 export async function createSpecialBenefit(data:unknown){return post('/api/v1/admin/benefits',data);}
