@@ -2,6 +2,8 @@ import { query, withTransaction } from '../db/index';
 
 export async function createAvailability(data: any) {
   return withTransaction(async (client) => {
+    // Serialize schedule creation for this professional and date to prevent concurrent overlaps.
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))', [data.perfil_id, data.fecha]);
     const overlap = await client.query(
       `SELECT id FROM disponibilidad
        WHERE perfil_id = $1 AND fecha = $2 AND estado <> 'BLOQUEADO'
@@ -41,6 +43,8 @@ export async function updateAvailability(id: string, updates: any) {
     if (current.estado === 'RESERVADO') throw new Error('No puedes modificar un horario reservado');
 
     const next = { ...current, ...safeUpdates };
+    // Use the same per-profile/day lock as creation so edits cannot race new slots.
+    await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text), hashtext($2::text))', [current.perfil_id, next.fecha]);
     if (String(next.hora_inicio) >= String(next.hora_fin)) {
       throw new Error('La hora de fin debe ser posterior a la hora de inicio');
     }
