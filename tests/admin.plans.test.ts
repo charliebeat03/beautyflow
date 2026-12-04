@@ -12,6 +12,7 @@ describe('superadmin subscription plan management', () => {
     expect(planSchema).toContain("z.enum(['MENSUAL','TRIMESTRAL','SEMESTRAL','ANUAL','PERSONALIZADO'])");
     expect(planSchema).toContain('descuento_porcentaje: z.coerce.number().min(0).max(100)');
     expect(planSchema).toContain('duracion_dias: z.coerce.number().int().min(1)');
+    expect(planSchema).toContain('La duración debe coincidir con el período seleccionado');
   });
 
   it('prevents changing plan pricing while users have pending subscriptions', () => {
