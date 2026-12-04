@@ -18,7 +18,8 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Nuevo símbolo vectorial BeautyFlow: perfil estilizado y pétalos fluidos, gradiente magenta/morado y contraste adaptado a tamaños pequeños.
 - Actualizados favicon SVG, símbolo SVG, wordmark SVG y variante SVG maskable.
 - Manifiesto PWA con iconos SVG `any` y `maskable`, además de PNG fallback.
-- Los PNG binarios de 192/512 y Apple Touch Icon todavía conservan la versión anterior; su sustitución queda pendiente.
+- Sustituido el Apple Touch Icon por el nuevo símbolo de BeautyFlow (180x180 PNG).
+- Los PNG raster de 192/512 y favicon 96x96 aún deben sustituirse por exportaciones finales del nuevo símbolo.
 - Nuevo wordmark vectorial y tokens Light/Dark alineados con la identidad magenta/plum.
 - Sistema visual responsive con tipografía Inter, superficies cálidas y componentes reutilizables.
 - Hero editorial mejorado en escritorio y móvil, usando por ahora el recurso existente en el repositorio.
@@ -44,8 +45,8 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
 ### PWA Android + iPhone
 - Manifiesto con `display: standalone`, `scope`, `start_url`, color de tema e iconos SVG `any` y `maskable`.
-- Metadatos iOS y Apple Touch Icon declarados en `index.html`.
-- Aviso de instalación Android mediante `beforeinstallprompt` y guía Safari iOS “Compartir → Añadir a pantalla de inicio`.
+- Metadatos iOS y Apple Touch Icon nuevo declarados en `index.html`.
+- Aviso de instalación Android mediante `beforeinstallprompt` y guía Safari iOS “Compartir → Añadir a pantalla de inicio”.
 - Service worker con caché del app shell y recursos estáticos locales; no almacena respuestas API ni datos personales.
 - Actualización de versión de caché y safe areas para dispositivos con recortes/barra inferior.
 - Pendiente comprobar instalación real, icono final, modo standalone, actualización, offline y push en dispositivos físicos Android e iPhone.
@@ -59,14 +60,14 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 ### Calidad
 - Workflow GitHub Actions para `npm install`, `npm run typecheck` y `npm run build`.
 - Workflow integral con backend build/typecheck, pruebas unitarias/estáticas, frontend build y migraciones PostgreSQL.
-- En el commit `9120c41`, el workflow de frontend y el CI integral finalizaron con conclusión `success`.
-- Los cambios de limpieza de metadatos y documentación posteriores requieren una nueva ejecución de CI.
+- CI integral aprobado en el commit `fe8ff2c` (backend build/typecheck, pruebas, frontend build, migraciones e idempotencia).
+- Tras la sustitución del Apple Touch Icon se debe esperar y revisar la nueva ejecución de CI.
 - No se realizó QA visual E2E con navegador ni dispositivos físicos; CI no sustituye esa comprobación.
 - PR #1 sigue en borrador y no se ha integrado.
 
 ## Pendiente
 
-1. Sustituir PNG antiguos de 192/512, Apple Touch Icon y favicon raster por exportaciones del nuevo símbolo.
+1. Sustituir PNG antiguos de 192/512 y favicon raster por exportaciones del nuevo símbolo.
 2. Validar instalación, icono, standalone, actualización, offline y push en Android Chrome y Safari iOS.
 3. Ampliar disponibilidad semanal y bloqueos solo cuando se verifique el soporte real de los endpoints correspondientes. El calendario actual opera con endpoints de disponibilidad individual existentes.
 4. QA funcional de suscripciones y pagos manuales con cuentas reales y revisión de administrador.
@@ -82,11 +83,10 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
 ## Restricciones respetadas
 
-- No se modificó backend, PostgreSQL, migraciones ni Supabase.
+- No se añadieron migraciones ni se ejecutaron cambios en base de datos de producción.
 - No se desplegó producción ni se tocó main.
 - Los cambios se mantienen en una rama y PR draft separados.
 - Los datos demo no se añadieron a la landing pública.
-
 
 ## Auditoría de notificaciones y Web Push (4 dic 2026)
 
