@@ -22,7 +22,12 @@ describe('superadmin subscription plan management', () => {
     expect(subscriptionService).toContain('FOR UPDATE OF s,p');
   });
 
-  it('locks the selected plan inside the subscription transaction, not in a standalone read', () => {\n    expect(subscriptionService).toContain("client.query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[planId])");\n    expect(subscriptionService).toContain('const planRes=await client.query');\n  });\n\n  it('protects plan management with the superadmin guard', () => {
+  it('locks the selected plan inside the subscription transaction, not in a standalone read', () => {
+    expect(subscriptionService).toContain("client.query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[planId])");
+    expect(subscriptionService).toContain('const planRes=await client.query');
+  });
+
+  it('protects plan management with the superadmin guard', () => {
     expect(adminController).toContain('subscriptionService.listAllPlans()');
     expect(adminController).toContain('planSchema.safeParse(req.body)');
     expect(adminRoutes).toContain("r.get('/plans',authMiddleware,c.plans)");
