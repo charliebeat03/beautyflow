@@ -58,6 +58,8 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
 ## Pendiente
 
+0. **PWA multiplataforma (Android + iPhone):** completar y validar instalación desde navegador compatible, iconos Android (192/512 y maskable), icono Apple Touch, instrucciones iOS “Compartir → Añadir a pantalla de inicio”, modo standalone, safe areas, actualización del service worker, comportamiento offline mínimo y pruebas en dispositivos reales. La base de manifiesto/service worker ya existe; el aviso de instalación y la ampliación del manifiesto se están incorporando en esta rama.
+
 1. Ejecutar y aprobar nuevamente CI después de los últimos cambios (tester, perfil y dashboard).
 2. Ampliar disponibilidad semanal y bloqueos cuando se verifique el soporte real de los endpoints correspondientes. El calendario actual opera con los endpoints de disponibilidad individual existentes.
 3. QA funcional de suscripciones y pagos manuales con cuentas reales y revisión de administrador.
