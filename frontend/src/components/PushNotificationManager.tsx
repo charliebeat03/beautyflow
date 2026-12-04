@@ -22,6 +22,7 @@ function decodeVapidKey(value: string) {
 export default function PushNotificationManager() {
   const [state, setState] = useState<PushState>('checking');
   const [loading, setLoading] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [message, setMessage] = useState('');
 
   const inspect = useCallback(async () => {
@@ -116,6 +117,19 @@ export default function PushNotificationManager() {
     }
   }
 
+  async function sendTest() {
+    setTesting(true);
+    setMessage('');
+    try {
+      const result = await api.sendTestPush();
+      setMessage(result?.message || 'Notificación de prueba enviada. Comprueba el centro de notificaciones del móvil.');
+    } catch (error: any) {
+      setMessage(error?.message || 'No se pudo enviar la notificación de prueba.');
+    } finally {
+      setTesting(false);
+    }
+  }
+
   if (state === 'checking') return <div className="bf-push-manager"><p>Comprobando este dispositivo…</p></div>;
   if (state === 'unsupported') return <div className="bf-push-manager"><strong>Push no disponible</strong><p>Este navegador o dispositivo no admite notificaciones push web. Las notificaciones internas seguirán apareciendo en BeautyFlow.</p></div>;
   if (state === 'needs-install') return <div className="bf-push-manager"><strong>Instala BeautyFlow para recibir avisos</strong><p>En iPhone y iPad, añade primero BeautyFlow a la pantalla de inicio desde Safari. Después abre el icono instalado y activa las notificaciones aquí.</p></div>;
@@ -134,9 +148,9 @@ export default function PushNotificationManager() {
       {message && <p role="status" aria-live="polite">{message}</p>}
       <div className="bf-push-manager-actions">
         {state === 'enabled'
-          ? <button type="button" className="bf-button bf-button-secondary" onClick={disable} disabled={loading}>{loading ? 'Actualizando…' : 'Desactivar en este dispositivo'}</button>
+          ? <><button type="button" className="bf-button bf-button-secondary" onClick={disable} disabled={loading || testing}>{loading ? 'Actualizando…' : 'Desactivar en este dispositivo'}</button><button type="button" className="bf-button bf-button-primary" onClick={sendTest} disabled={testing || loading}>{testing ? 'Enviando…' : 'Enviar aviso de prueba'}</button></>
           : <button type="button" className="bf-button bf-button-primary" onClick={enable} disabled={loading || state === 'denied'}>{loading ? 'Activando…' : 'Activar notificaciones'}</button>}
-        <button type="button" className="bf-button bf-button-quiet" onClick={() => void inspect()} disabled={loading}>Comprobar estado</button>
+        <button type="button" className="bf-button bf-button-quiet" onClick={() => void inspect()} disabled={loading || testing}>Comprobar estado</button>
       </div>
     </div>
   );
