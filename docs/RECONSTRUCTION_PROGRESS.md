@@ -86,3 +86,26 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - No se desplegó producción ni se tocó main.
 - Los cambios se mantienen en una rama y PR draft separados.
 - Los datos demo no se añadieron a la landing pública.
+
+
+## Auditoría de notificaciones y Web Push (4 dic 2026)
+
+- Se verificó el flujo real de creación de reserva en `reservationService`: la reserva y el bloqueo del horario se confirman en una transacción.
+- Se detectó que el aviso interno y el envío push estaban encadenados en un único `try`, de modo que un fallo al persistir el aviso impedía intentar el push.
+- Separados los canales de notificación interna y push para reservas y cancelaciones. Un canal fallido ya no evita intentar el otro ni revierte la reserva confirmada.
+- La notificación de nueva reserva incluye nombre de clienta, servicio y fecha/hora cuando esos datos se pueden recuperar.
+- Push por reserva con `tag` y destino de navegación; el service worker abre la sección de reservas al pulsar.
+- Push service ahora devuelve resultados de entrega y elimina endpoints caducados con HTTP 404 o 410.
+- Gestor push renovado: detecta soporte, permiso, PWA iOS instalada, suscripción local y sincroniza el registro del dispositivo con el backend.
+- Añadida acción autenticada “Enviar aviso de prueba” para comprobar entrega real al dispositivo.
+- Acceso a notificaciones añadido a la navegación profesional de escritorio y acceso fijo en la cabecera móvil con contador de no leídas.
+- Centro interno refresca avisos al abrir y cada 30 segundos mientras está visible.
+- Guía de configuración VAPID y matriz manual Android/iOS en `docs/NOTIFICATIONS_AND_PUSH_QA.md`.
+- No se añadieron migraciones ni se ejecutaron cambios en base de datos de producción.
+
+### Límites de verificación
+
+- CI puede comprobar TypeScript y compilación, pero no entrega real al sistema operativo.
+- Es necesario configurar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` en el entorno del backend.
+- Aún debe probarse con dos cuentas reales y dispositivos Android/iPhone. La entrega a PWA cerrada depende de permiso, suscripción válida, VAPID y soporte del sistema operativo.
+- No afirmar que las notificaciones push están validadas en dispositivo hasta completar esa prueba.
