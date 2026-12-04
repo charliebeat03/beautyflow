@@ -19,6 +19,7 @@ describe('superadmin subscription plan management', () => {
     expect(subscriptionService).toContain("SELECT id FROM suscripciones WHERE plan_id=$1 AND estado='PENDING_PAYMENT'");
     expect(subscriptionService).toContain('No puedes cambiar el precio o período mientras existan pagos pendientes');
     expect(subscriptionService).toContain('LIMIT 1 FOR SHARE');
+    expect(subscriptionService).toContain('FOR UPDATE OF s,p');
   });
 
   it('protects plan management with the superadmin guard', () => {
