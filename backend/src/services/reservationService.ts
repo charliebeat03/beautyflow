@@ -159,6 +159,9 @@ export async function listReservationsForUser(userId: string, role: 'CLIENTE' | 
 }
 
 export async function cancelReservation(id: string, cancelledBy: string) {
+  // Keep repeated cancellation requests idempotent: return the existing row,
+  // but only notify users and publish events when this call changed its state.
+  let cancellationApplied = false;
   const row = await withTransaction(async (client) => {
     const current = await client.query(
       `SELECT * FROM reservas
@@ -178,6 +181,7 @@ export async function cancelReservation(id: string, cancelledBy: string) {
        RETURNING *`,
       [id, cancelledBy]
     );
+
     if (reservation.disponibilidad_id) {
       await client.query(
         `UPDATE disponibilidad
@@ -186,15 +190,18 @@ export async function cancelReservation(id: string, cancelledBy: string) {
         [reservation.disponibilidad_id]
       );
     }
+    cancellationApplied = true;
     return updated.rows[0];
   });
 
-  if (row?.profesional_id && row?.cliente_id) {
+  if (!row || !cancellationApplied) return row;
+
+  if (row.profesional_id && row.cliente_id) {
     const recipient = cancelledBy === row.profesional_id ? row.cliente_id : row.profesional_id;
-    try { await createNotification(recipient,'RESERVA_CANCELADA',{reserva_id:row.id,disponibilidad_id:row.disponibilidad_id,cancelada_por:cancelledBy,titulo:'Reserva cancelada',mensaje:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',url:'/\#/reservations'}); } catch(err){ console.warn('Could not persist cancellation notification:',err); }
+    try { await createNotification(recipient,'RESERVA_CANCELADA',{reserva_id:row.id,disponibilidad_id:row.disponibilidad_id,cancelada_por:cancelledBy,titulo:'Reserva cancelada',mensaje:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',url:'/#/reservations'}); } catch(err){ console.warn('Could not persist cancellation notification:',err); }
     try { await sendPushNotification(recipient,'Reserva cancelada',{body:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',tag:'beautyflow-cancellation-'+row.id,data:{url:'/#/reservations',reserva_id:row.id}}); } catch(err){ console.warn('Could not deliver cancellation push:',err); }
   }
-  if (row?.perfil_id) {
+  if (row.perfil_id) {
     try {
       const interested = await query(`SELECT DISTINCT r.cliente_id FROM reservas r JOIN disponibilidad d ON d.id=r.disponibilidad_id WHERE r.perfil_id=$1 AND r.estado IN ('CONFIRMADA','PENDIENTE') AND r.cliente_id<>$2 AND r.cliente_id<>$3 AND (d.fecha+d.hora_inicio)>now() LIMIT 20`, [row.perfil_id,cancelledBy,row.profesional_id]);
       for (const item of interested.rows) {
@@ -205,11 +212,9 @@ export async function cancelReservation(id: string, cancelledBy: string) {
   }
   try {
     const io = (global as any).io;
-    if (io && row?.profesional_id) {
+    if (io && row.profesional_id) {
       io.to(`prof_${row.profesional_id}`).emit('reservation_cancelled', row);
-      const profileResult = await query('SELECT perfil_id FROM disponibilidad WHERE id = $1 LIMIT 1', [row.disponibilidad_id]);
-      const perfilId = profileResult.rows[0]?.perfil_id;
-      if (perfilId) io.to(`profile_${perfilId}`).emit('availability_changed', { disponibilidad_id: row.disponibilidad_id, estado: 'DISPONIBLE' });
+      if (row.perfil_id) io.to(`profile_${row.perfil_id}`).emit('availability_changed', { disponibilidad_id: row.disponibilidad_id, estado: 'DISPONIBLE' });
     }
   } catch (err) {
     console.warn('Failed to emit reservation_cancelled via socket.io', err);
