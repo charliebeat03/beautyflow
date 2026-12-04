@@ -211,4 +211,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Los períodos estándar sincronizan y validan su duración (30, 90, 180 o 365 días); solo el período personalizado admite una duración libre.
 - La renovación de una suscripción también bloquea la fila del plan mientras prepara el siguiente período, evitando una carrera con la edición administrativa de su precio o duración.
 - La creación de una suscripción ahora toma un bloqueo compartido de la fila del plan dentro de su transacción. La lectura pública del plan no usa un bloqueo fuera de una transacción, porque se liberaría inmediatamente y no protegería ninguna operación.
+- El validador administrativo rechaza un precio mensual vacío enviado directamente a la API; el precio cero explícito sigue siendo válido para planes gratuitos.
 - Añadidas pruebas de validación, protección de rol, consistencia de precio pendiente y controles de interfaz.
