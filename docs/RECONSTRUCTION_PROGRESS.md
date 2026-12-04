@@ -134,3 +134,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Corregida la navegación inferior de la portada móvil: clientes ahora acceden a Avisos en lugar de un enlace a `#/profile` que abría la vista profesional sin perfil propio; testers disponen de acceso directo a Funciones beta y Avisos.
 
 - La CI detectó un nombre de icono no admitido (`log-in`) en la navegación móvil de invitados. Se sustituyó por el icono `user`, que sí forma parte del conjunto tipado del proyecto. La compilación frontend y la CI integral se vuelven a ejecutar sobre el commit corregido.
+
+- Ajustada la navegación inferior del rol TESTER fuera de la portada: se reemplazó el destino `#/profile` (perfil público sin identificador, no un perfil de cuenta) por `#/favorites`, que sí corresponde a una sección existente para cuentas cliente/tester.
