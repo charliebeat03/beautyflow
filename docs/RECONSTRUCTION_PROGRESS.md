@@ -1,6 +1,6 @@
 # BeautyFlow · Informe de avance de reconstrucción
 
-Fecha: 2 de diciembre de 2026  
+Fecha: 4 de diciembre de 2026  
 Rama: `redesign/ui-reconstruction`  
 PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
@@ -8,20 +8,21 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 
 ### Diagnóstico y arquitectura
 - Causa de la pantalla negra móvil documentada: `.desktop-layout` contenía la página completa y se ocultaba por CSS en viewports <=760 px.
-- AppShell reconstruido para mantener el contenido visible en móvil y escritorio.\n- Separados los contenedores de acceso, área pública, cliente, profesional y superadministración mediante layouts explícitos reutilizando la navegación común.
+- AppShell reconstruido para mantener el contenido visible en móvil y escritorio.
+- Separados los contenedores de acceso, área pública, cliente, profesional y superadministración mediante layouts explícitos reutilizando la navegación común.
 - Navegación de escritorio por rol y navegación inferior móvil para cliente, profesional, tester y superadmin.
 - Separación de rutas de gestión de servicios y detalle de servicio.
 - Nuevas rutas de catálogo y operaciones administrativas.
 
 ### Identidad y diseño
-- Nuevo símbolo vectorial BeautyFlow.\n- Rediseño del icono de marca: perfil estilizado y pétalos fluidos, gradiente magenta/morado y contraste adaptado a tamaños pequeños.\n- Actualizados favicon SVG, símbolo SVG y wordmark SVG; el manifiesto mantiene PNG raster como compatibilidad y referencia el nuevo símbolo vectorial.\n- Se generó una propuesta visual de marca; la sustitución de los PNG binarios de Android/iOS queda pendiente de incorporarse mediante commit binario seguro.
-- Nuevo wordmark vectorial.
-- Favicon actualizado.
-- Manifest PWA alineado con la nueva marca.
-- Tokens Light/Dark actualizados.
-- Sistema visual responsive con tipografía Inter, superficies cálidas, rosa/plum y componentes reutilizables.
-- Hero editorial mejorado en escritorio y móvil, usando por ahora el recurso de Hero que ya existe en el repositorio.
-- Se generó una propuesta fotográfica editorial nueva, pero no se ha integrado al repo porque el conector GitHub disponible no permite subir el binario desde este flujo.
+- Nuevo símbolo vectorial BeautyFlow: perfil estilizado y pétalos fluidos, gradiente magenta/morado y contraste adaptado a tamaños pequeños.
+- Actualizados favicon SVG, símbolo SVG, wordmark SVG y variante SVG maskable.
+- Manifiesto PWA con iconos SVG `any` y `maskable`, además de PNG fallback.
+- Los PNG binarios de 192/512 y Apple Touch Icon todavía conservan la versión anterior; su sustitución queda pendiente.
+- Nuevo wordmark vectorial y tokens Light/Dark alineados con la identidad magenta/plum.
+- Sistema visual responsive con tipografía Inter, superficies cálidas y componentes reutilizables.
+- Hero editorial mejorado en escritorio y móvil, usando por ahora el recurso existente en el repositorio.
+- La propuesta fotográfica editorial nueva aún no se ha integrado porque falta completar el flujo de carga binaria.
 
 ### Pantallas y módulos implementados/reconstruidos
 - Inicio público móvil con Hero, categorías y estados honestos sin datos ficticios.
@@ -41,37 +42,43 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Login y registro con presentación responsive actualizada.
 - Componentes comunes PageHeader, StatePanel y Surface.
 
-### Corrección estructural adicional (2 de diciembre)
-- La inspección directa de App.tsx y styles.css detectó que la corrección móvil anterior estaba incompleta: aunque existían pantallas móviles específicas, el contenedor padre `.desktop-layout` seguía ocultándose bajo 760 px. Por tanto, las rutas internas continuaban desapareciendo en móvil.
+### PWA Android + iPhone
+- Manifiesto con `display: standalone`, `scope`, `start_url`, color de tema e iconos SVG `any` y `maskable`.
+- Metadatos iOS y Apple Touch Icon declarados en `index.html`.
+- Aviso de instalación Android mediante `beforeinstallprompt` y guía Safari iOS “Compartir → Añadir a pantalla de inicio`.
+- Service worker con caché del app shell y recursos estáticos locales; no almacena respuestas API ni datos personales.
+- Actualización de versión de caché y safe areas para dispositivos con recortes/barra inferior.
+- Pendiente comprobar instalación real, icono final, modo standalone, actualización, offline y push en dispositivos físicos Android e iPhone.
+
+### Corrección estructural adicional
+- La inspección directa de App.tsx y styles.css detectó que la corrección móvil anterior estaba incompleta: aunque existían pantallas móviles específicas, el contenedor padre `.desktop-layout` seguía ocultándose bajo 760 px.
 - Corregido el shell móvil para mantener visible el contenido de todas las rutas, ocultar únicamente la barra lateral de escritorio y mostrar navegación inferior en rutas internas.
 - Eliminado el encabezado móvil duplicado en Inicio, que ya cuenta con cabecera propia.
-- La estructura móvil ya mantiene visible el contenido de todas las rutas; la navegación inferior se muestra en rutas internas y se eliminó el header duplicado de Inicio. La validación visual real en dispositivos sigue pendiente.
+- Corregido el marcado de metadatos PWA en `index.html` para eliminar secuencias de texto escapadas que habían quedado entre etiquetas.
 
 ### Calidad
-- Workflow GitHub Actions añadido para `npm install`, `npm run typecheck` y `npm run build`.
-- Corregida la discrepancia de pnpm en el workflow general: ahora toma la versión declarada por `packageManager` en el `package.json` raíz (10.15.1), evitando el conflicto anterior con 10.34.1.
-- GitHub Actions aprobó typecheck y build del frontend en el commit `58667b8`.
-- El workflow integral aprobó backend build/typecheck, pruebas unitarias/estáticas, build frontend y las 16 migraciones PostgreSQL (incluida idempotencia) en un commit anterior a los últimos cambios de UI.
-- Los cambios posteriores en el área beta, editor de perfil y dashboard superadmin requieren una nueva ejecución de CI antes de certificar el estado actual.
-- No se realizó QA visual E2E con navegador; los resultados de CI no sustituyen esa comprobación.
-- PR #1 está en borrador y no se ha integrado.
+- Workflow GitHub Actions para `npm install`, `npm run typecheck` y `npm run build`.
+- Workflow integral con backend build/typecheck, pruebas unitarias/estáticas, frontend build y migraciones PostgreSQL.
+- En el commit `9120c41`, el workflow de frontend y el CI integral finalizaron con conclusión `success`.
+- Los cambios de limpieza de metadatos y documentación posteriores requieren una nueva ejecución de CI.
+- No se realizó QA visual E2E con navegador ni dispositivos físicos; CI no sustituye esa comprobación.
+- PR #1 sigue en borrador y no se ha integrado.
 
 ## Pendiente
 
-0. **PWA multiplataforma (Android + iPhone):** implementados el aviso Android con beforeinstallprompt, guía Safari iOS “Compartir → Añadir a pantalla de inicio”, modo standalone, safe areas, app shell offline y actualización de caché. El manifiesto registra iconos SVG any y maskable, además de los PNG existentes. **Pendiente:** sustituir los PNG antiguos de 192/512 y Apple Touch Icon por rasterizaciones del nuevo símbolo y validar instalación, icono, standalone, actualización, offline y push en dispositivos reales.
-
-1. Ejecutar y aprobar nuevamente CI después de los últimos cambios (tester, perfil y dashboard).
-2. Ampliar disponibilidad semanal y bloqueos cuando se verifique el soporte real de los endpoints correspondientes. El calendario actual opera con los endpoints de disponibilidad individual existentes.
-3. QA funcional de suscripciones y pagos manuales con cuentas reales y revisión de administrador.
-4. Revisar favoritos, preferencias y consistencia del centro de notificaciones en móvil/escritorio.
-5. QA del editor de perfil y carga real de imágenes.
-6. QA de beneficios especiales, feature flags y feedback tester.
-7. Revisar auditoría, tablas administrativas y filtros/paginación.
-8. Revisión de accesibilidad WCAG AA, contraste, foco, teclado, reduced motion y targets táctiles.
-9. QA visual real en 360, 390, 430, 768, 1024, 1280 y 1440 px.
-10. Integrar el Hero fotográfico nuevo y exportaciones PNG/PWA si se dispone de una vía segura para subir binarios.
-11. Verificar todos los flujos con API real y no con datos demo.
-12. Solo después de la aceptación, integrar a main y preparar producción.
+1. Sustituir PNG antiguos de 192/512, Apple Touch Icon y favicon raster por exportaciones del nuevo símbolo.
+2. Validar instalación, icono, standalone, actualización, offline y push en Android Chrome y Safari iOS.
+3. Ampliar disponibilidad semanal y bloqueos solo cuando se verifique el soporte real de los endpoints correspondientes. El calendario actual opera con endpoints de disponibilidad individual existentes.
+4. QA funcional de suscripciones y pagos manuales con cuentas reales y revisión de administrador.
+5. Revisar favoritos, preferencias y consistencia del centro de notificaciones en móvil/escritorio.
+6. QA del editor de perfil y carga real de imágenes.
+7. QA de beneficios especiales, feature flags y feedback tester.
+8. Revisar auditoría, tablas administrativas y filtros/paginación.
+9. Revisión de accesibilidad WCAG AA, contraste, foco, teclado, reduced motion y targets táctiles.
+10. QA visual real en 360, 390, 430, 768, 1024, 1280 y 1440 px.
+11. Integrar el Hero fotográfico nuevo si se completa una vía segura para subir binarios.
+12. Verificar todos los flujos con API real y no con datos demo.
+13. Solo después de la aceptación, integrar a main y preparar producción.
 
 ## Restricciones respetadas
 
