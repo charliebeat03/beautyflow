@@ -1,9 +1,11 @@
-const CACHE_NAME = 'beautyflow-v7';
+const CACHE_NAME = 'beautyflow-v8';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/site.webmanifest',
-  '/favicon.svg',\n  '/brand/beautyflow-mark.svg',
+  '/favicon.svg',
+  '/favicon-96x96.png',
+  '/brand/beautyflow-mark.svg',
   '/brand/beautyflow-maskable.svg',
   '/brand/beautyflow-wordmark.svg',
   '/apple-touch-icon.png',
