@@ -27,11 +27,11 @@ describe('reservation notification invariants', () => {
   it('locks the selected availability row and rejects slots that have already started', () => {
     expect(reservationService).toContain('FOR UPDATE');
     expect(reservationService).toContain("if (slot.estado !== 'DISPONIBLE')");
-    expect(reservationService).toContain('AND (d.fecha + d.hora_inicio) > now()');
+    expect(reservationService).toContain("AND ((d.fecha + d.hora_inicio) AT TIME ZONE 'America/Havana') > now()");
   });
 
-  it('does not release or announce a slot after its start time', () => {
-    expect(reservationService).toContain("AND (fecha + hora_inicio) > now()");
+  it('interprets stored appointment date and time in the Cuba timezone, not the database server timezone', () => {\n    expect(reservationService.match(/AT TIME ZONE 'America\\/Havana'/g)?.length).toBeGreaterThanOrEqual(3);\n  });\n\n  it('does not release or announce a slot after its start time', () => {
+    expect(reservationService).toContain("AND ((fecha + hora_inicio) AT TIME ZONE 'America/Havana') > now()");
     expect(reservationService).toContain('if (row.perfil_id && availabilityReleased)');
     expect(reservationService).toContain('if (row.perfil_id && availabilityReleased) io.to');
   });
