@@ -210,4 +210,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Para evitar que un pago pendiente cambie de importe después de haber sido registrado, el sistema bloquea cambios de precio, período, duración o descuento mientras existan suscripciones pendientes para ese plan. La selección de plan y la edición se coordinan mediante bloqueo de fila.
 - Los períodos estándar sincronizan y validan su duración (30, 90, 180 o 365 días); solo el período personalizado admite una duración libre.
 - La renovación de una suscripción también bloquea la fila del plan mientras prepara el siguiente período, evitando una carrera con la edición administrativa de su precio o duración.
+- La creación de una suscripción ahora toma un bloqueo compartido de la fila del plan dentro de su transacción. La lectura pública del plan no usa un bloqueo fuera de una transacción, porque se liberaría inmediatamente y no protegería ninguna operación.
 - Añadidas pruebas de validación, protección de rol, consistencia de precio pendiente y controles de interfaz.
