@@ -187,4 +187,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Las renovaciones de un plan de pago activo preparan un nuevo período pendiente sin quitar el acceso del período que todavía está vigente. Las renovaciones de planes vencidos conservan el flujo de pago pendiente.
 - Se restringieron las operaciones de renovación y cancelación a cuentas profesionales o superadministración.
 - La creación de suscripciones se serializa por usuario y no permite activar dos planes gratuitos simultáneos.
+- Corregido el cálculo comercial de planes: `precio_monthly` se trata como precio base mensual y el total del período aplica el factor mensual/trimestral/semestral/anual (o prorrateo personalizado) y el `descuento_porcentaje`. La interfaz y el backend usan la misma regla; el servidor vuelve a calcular el importe y no confía en el navegador.
+- Añadidas pruebas para períodos mensual, trimestral, anual y personalizado, descuentos y validación de rango.
+
 - Añadidas pruebas automatizadas de invariantes de importes, duplicados, aprobación, cancelación y roles. Estas pruebas estáticas deben complementarse con pruebas HTTP y escenarios reales de pagos manuales; no se ha procesado ningún pago ni se ha cambiado información de producción.
