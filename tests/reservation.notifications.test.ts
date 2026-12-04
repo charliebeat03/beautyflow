@@ -16,7 +16,7 @@ describe('reservation notification invariants', () => {
 
   it('uses a valid hash route for cancellation notifications', () => {
     expect(reservationService).toContain("url:'/#/reservations'");
-    expect(reservationService).not.toContain("url:'/\\\\#/reservations'");
+    expect(reservationService).not.toContain("url:'/\\#/reservations'");
   });
 
   it('uses the dedicated HORARIO_DISPONIBLE notification type', () => {
