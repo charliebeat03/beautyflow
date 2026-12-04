@@ -25,7 +25,7 @@ export async function createPayment(usuarioId:string,suscripcionId:string,monto:
 export async function getPaymentById(id:string,usuarioId?:string){const params:any[]=[id];let where='WHERE p.id=$1';if(usuarioId){params.push(usuarioId);where+=' AND p.usuario_id=$2'}const res=await query(`SELECT p.* FROM pagos p ${where} LIMIT 1`,params);return res.rows[0];}
 export async function listPaymentsForUser(usuarioId:string){const res=await query('SELECT * FROM pagos WHERE usuario_id=$1 ORDER BY creado_en DESC',[usuarioId]);return res.rows;}
 export async function listAllPayments(limit=100,offset=0){const res=await query(`SELECT p.*,u.email,u.nombre,u.apellido,pl.nombre plan_nombre FROM pagos p LEFT JOIN usuarios u ON u.id=p.usuario_id LEFT JOIN suscripciones s ON s.id=p.suscripcion_id LEFT JOIN planes pl ON pl.id=s.plan_id ORDER BY p.creado_en DESC LIMIT $1 OFFSET $2`,[limit,offset]);return res.rows;}
-export async function listPendingPayments(){const res=await query(`SELECT p.*,u.email,u.nombre,u.apellido,s.plan_id,pl.nombre plan_nombre FROM pagos p JOIN usuarios u ON u.id=p.usuario_id LEFT JOIN suscripciones s ON s.id=p.suscripcion_id LEFT JOIN planes pl ON pl.id=s.plan_id WHERE p.estado='PENDIENTE' ORDER BY p.creado_en DESC`);return res.rows;}
+export async function listPendingPayments(){const res=await query(`SELECT p.*,u.email,u.nombre,u.apellido,s.plan_id,pl.nombre plan_nombre FROM pagos p JOIN usuarios u ON u.id=p.usuario_id JOIN suscripciones s ON s.id=p.suscripcion_id LEFT JOIN planes pl ON pl.id=s.plan_id WHERE p.estado='PENDIENTE' AND s.estado='PENDING_PAYMENT' ORDER BY p.creado_en DESC`);return res.rows;}
 
 export async function approvePayment(pagoId:string,adminId:string){
  const approved=await withTransaction(async client=>{
