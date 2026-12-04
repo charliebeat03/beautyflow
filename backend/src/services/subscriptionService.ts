@@ -5,7 +5,7 @@ export async function listPlans() {
   const res = await query('SELECT * FROM planes WHERE activo = true ORDER BY precio_monthly ASC, duracion_dias ASC');
   return res.rows;
 }
-export async function getPlanById(id: string) { const res=await query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1',[id]); return res.rows[0]; }
+export async function getPlanById(id: string) { const res=await query('SELECT * FROM planes WHERE id=$1 AND activo=true LIMIT 1 FOR SHARE',[id]); return res.rows[0]; }
 export async function listAllPlans() {
   const res = await query('SELECT * FROM planes ORDER BY activo DESC, precio_monthly ASC, duracion_dias ASC');
   return res.rows;
