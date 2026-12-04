@@ -130,3 +130,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - El resumen de reservas de escritorio usa una clave de fecha local, evitando comparar el día local con una fecha UTC que puede desplazar el resultado alrededor de medianoche. El resumen móvil ya construía la clave con componentes locales.
 - Revisado el CSS del panel superadmin: las métricas pasan de cinco columnas a tres en pantallas medianas y dos en móvil; el bloque de pagos y accesos rápidos se apila en una columna y las filas de auditoría se reorganizan para pantallas estrechas.
 - La CI integral de la revisión previa terminó correctamente, incluyendo typecheck, pruebas, build frontend, migraciones PostgreSQL e idempotencia. Los cambios de esta auditoría requieren su propia ejecución de CI.
+
+- Corregida la navegación inferior de la portada móvil: clientes ahora acceden a Avisos en lugar de un enlace a `#/profile` que abría la vista profesional sin perfil propio; testers disponen de acceso directo a Funciones beta y Avisos.
