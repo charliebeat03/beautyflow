@@ -113,3 +113,12 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Es necesario configurar `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `VAPID_SUBJECT` en el entorno del backend.
 - Aún debe probarse con dos cuentas reales y dispositivos Android/iPhone. La entrega a PWA cerrada depende de permiso, suscripción válida, VAPID y soporte del sistema operativo.
 - No afirmar que las notificaciones push están validadas en dispositivo hasta completar esa prueba.
+
+
+## Corrección de navegación de portada móvil (4 dic 2026)
+
+- La portada móvil se utiliza tanto para visitantes como para cuentas cliente; antes mostraba accesos a Favoritos, Reservas, Avisos y Perfil sin distinguir si había sesión iniciada.
+- La navegación ahora se adapta al estado de autenticación: visitantes ven Inicio, Explorar, Entrar y Soy profesional; cuentas autenticadas conservan Inicio, Explorar, Favoritos, Reservas y Perfil.
+- El icono de avisos ahora abre el centro de notificaciones con sesión y conduce al inicio de sesión para visitantes.
+- Se ajustó la cuadrícula inferior de visitantes a cuatro accesos para evitar una quinta columna vacía.
+- Pendiente validar visualmente en navegador móvil y comprobar el flujo con cuenta cliente real; CI de este commit está en ejecución.
