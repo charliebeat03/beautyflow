@@ -17,6 +17,11 @@ describe('subscription and manual payment invariants', () => {
     expect(planSelector).toContain('calculatePlanTotalPrice(plan)');
   });
 
+  it('uses the calculated full-period total to identify free plans', () => {
+    expect(subscriptionService).toContain('const isFree=calculatePlanTotalPrice(plan)===0');
+    expect(subscriptionService).toContain('const isFree=calculatePlanTotalPrice(current)===0');
+  });
+
   it('serializes payment creation and prevents duplicate pending payments', () => {
     expect(paymentService).toContain('FOR UPDATE OF s');
     expect(paymentService).toContain("Ya existe un pago pendiente para esta suscripción");
