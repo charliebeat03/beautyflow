@@ -22,7 +22,7 @@ import SubscriptionManager from './pages/Subscription/PlanSelector';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
 import { ToastProvider } from './components/Toast';
-import { getMe } from './api';
+import { getMe } from './api';\nimport { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
 import PWAInstallPrompt from './components/PWAInstallPrompt';
 
 class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error:string|null}> {
@@ -49,21 +49,8 @@ function parseHash(): Route {
   return {name:p[0],id:p[1]};
 }
 
-function MobileRouteNav({route}:{route:Route}) {
-  const [role,setRole]=useState<string|null>(null);
-  useEffect(()=>{getMe().then((r:any)=>setRole(r?.data?.user?.rol_nombre||null)).catch(()=>setRole(null));},[]);
-  const links=role==='SUPERADMIN'
-    ? [['admin.dashboard','Panel','#/admin/dashboard'],['admin.users','Usuarios','#/admin/users'],['admin.payments','Pagos','#/admin/payments'],['admin.features','Beta','#/admin/features'],['audit','Auditoría','#/audit']]
-    : role==='TESTER'
-      ? [['home','Inicio','#/'],['beta','Beta','#/beta'],['directory','Explorar','#/directory'],['notifications','Avisos','#/notifications'],['profile','Perfil','#/profile']]
-      : role==='PROFESIONAL'
-      ? [['home','Inicio','#/'],['calendar','Agenda','#/calendar'],['reservations','Reservas','#/reservations'],['services','Servicios','#/services'],['catalog','Catálogo','#/catalog']]
-      : [['home','Inicio','#/'],['directory','Explorar','#/directory'],['favorites','Favoritos','#/favorites'],['reservations','Reservas','#/reservations'],['profile','Perfil','#/profile']];
-  return <nav className="route-bottom-nav" aria-label="Navegación principal">{links.map(([key,label,url])=>{const active=key==='admin.dashboard'?route.name==='admin'&&route.id==='dashboard':key.startsWith('admin.')?route.name==='admin'&&route.id===key.split('.')[1]:route.name===key;return <a key={key} href={url} className={active?'active':''}><span className="route-nav-dot"/><span>{label}</span></a>})}</nav>;
-}
-
 function AppContent(){
-  const [route,setRoute]=useState<Route>(parseHash);
+  const [route,setRoute]=useState<Route>(parseHash);\n  const [role,setRole]=useState<string|null>(null);
   useEffect(()=>{const h=()=>setRoute(parseHash()); window.addEventListener('hashchange',h); return()=>window.removeEventListener('hashchange',h)},[]);
   useEffect(()=>{
     let alive=true;
@@ -98,15 +85,12 @@ function AppContent(){
     route.name==='audit'?<AuditLogs/>:<Home/>;
 
   const simple=['login','register'].includes(route.name);
-  return <div className="app-shell">
-    {!simple && route.name !== 'home' && <header className="responsive-topbar"><Nav mobile/></header>}
-    <div className={simple?'auth-layout':'desktop-layout'}>
-      {!simple && <aside className="sidebar"><Nav desktop/></aside>}
-      <main className="main-panel" id="main-content">{page}</main>
-    </div>
-    {!simple && route.name!=='home' && <MobileRouteNav route={route}/>}
-    <PWAInstallPrompt/>
-  </div>;
+  if(simple) return <AuthLayout>{page}</AuthLayout>;
+  const publicRoute=['home','directory','profile','service'].includes(route.name);
+  if(publicRoute) return <PublicLayout route={route} role={role}>{page}</PublicLayout>;
+  if(role==='SUPERADMIN') return <AdminLayout route={route} role={role}>{page}</AdminLayout>;
+  if(role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role}>{page}</ProfessionalLayout>;
+  return <ClientLayout route={route} role={role}>{page}</ClientLayout>;
 }
 
 export default function App(){return <AppErrorBoundary><ThemeProvider defaultMode="SYSTEM"><ToastProvider><AppContent/></ToastProvider></ThemeProvider></AppErrorBoundary>}
