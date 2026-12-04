@@ -65,7 +65,7 @@ function AppContent(){
     return()=>{alive=false};
   },[]);
 
-  const page = route.name==='home'?<Home/>:
+  const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='register'?<Register/>:
     route.name==='profile'?<ProfileView slug={route.slug} id={route.id}/>:
