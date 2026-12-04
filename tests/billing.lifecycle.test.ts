@@ -4,11 +4,17 @@ import fs from 'fs';
 const paymentService = fs.readFileSync('backend/src/services/paymentService.ts', 'utf8');
 const subscriptionService = fs.readFileSync('backend/src/services/subscriptionService.ts', 'utf8');
 const subscriptionController = fs.readFileSync('backend/src/controllers/subscriptionController.ts', 'utf8');
+const planSelector = fs.readFileSync('frontend/src/pages/Subscription/PlanSelector.tsx', 'utf8');
 
 describe('subscription and manual payment invariants', () => {
   it('validates submitted payment amount against the active plan price', () => {
     expect(paymentService).toContain('const expectedAmount=calculatePlanTotalPrice(sub.rows[0])');
     expect(paymentService).toContain('cents(monto)!==cents(expectedAmount)');
+  });
+
+  it('uses the discounted full-period total in the subscription UI', () => {
+    expect(planSelector).toContain('calculatePlanTotalPrice(current)');
+    expect(planSelector).toContain('calculatePlanTotalPrice(plan)');
   });
 
   it('serializes payment creation and prevents duplicate pending payments', () => {
