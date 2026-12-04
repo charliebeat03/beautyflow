@@ -207,10 +207,21 @@ export async function cancelReservation(id: string, cancelledBy: string) {
     try {
       const interested = await query(`SELECT DISTINCT r.cliente_id FROM reservas r JOIN disponibilidad d ON d.id=r.disponibilidad_id WHERE r.perfil_id=$1 AND r.estado IN ('CONFIRMADA','PENDIENTE') AND r.cliente_id<>$2 AND r.cliente_id<>$3 AND ((d.fecha+d.hora_inicio) AT TIME ZONE 'America/Havana')>now() LIMIT 20`, [row.perfil_id,cancelledBy,row.profesional_id]);
       for (const item of interested.rows) {
-        await createNotification(item.cliente_id,'HORARIO_DISPONIBLE',{perfil_id:row.perfil_id,disponibilidad_id:row.disponibilidad_id,titulo:'Horario disponible',mensaje:'Se liberó un horario con tu profesional. Puedes consultar la disponibilidad actualizada.',url:'/#/profile/'+row.perfil_id});
-        await sendPushNotification(item.cliente_id,'Horario disponible',{body:'Se liberó un horario con tu profesional. Consulta la disponibilidad actualizada.',tag:'beautyflow-available-'+row.disponibilidad_id,data:{url:'/#/profile/'+row.perfil_id,disponibilidad_id:row.disponibilidad_id}});
+        const payload = {perfil_id:row.perfil_id,disponibilidad_id:row.disponibilidad_id,titulo:'Horario disponible',mensaje:'Se liberó un horario con tu profesional. Puedes consultar la disponibilidad actualizada.',url:'/#/profile/'+row.perfil_id};
+        try {
+          await createNotification(item.cliente_id,'HORARIO_DISPONIBLE',payload);
+        } catch(err) {
+          console.warn('Could not persist available-slot notification:',err);
+        }
+        try {
+          await sendPushNotification(item.cliente_id,'Horario disponible',{body:'Se liberó un horario con tu profesional. Consulta la disponibilidad actualizada.',tag:'beautyflow-available-'+row.disponibilidad_id,data:{url:'/#/profile/'+row.perfil_id,disponibilidad_id:row.disponibilidad_id}});
+        } catch(err) {
+          console.warn('Could not deliver available-slot push:',err);
+        }
       }
-    } catch(err){ console.warn('Availability notification fan-out failed:',err); }
+    } catch(err) {
+      console.warn('Availability notification recipient lookup failed:',err);
+    }
   }
   try {
     const io = (global as any).io;
