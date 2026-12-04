@@ -17,7 +17,7 @@ export async function createReservation(data: {
       `SELECT d.*, p.usuario_id AS profesional_id
        FROM disponibilidad d
        JOIN perfiles_profesionales p ON p.id = d.perfil_id
-       WHERE d.id = $1 AND p.visible = true AND p.estado_publicacion = 'PUBLICADO' AND (d.fecha + d.hora_inicio) > now()
+       WHERE d.id = $1 AND p.visible = true AND p.estado_publicacion = 'PUBLICADO' AND ((d.fecha + d.hora_inicio) AT TIME ZONE 'America/Havana') > now()
        FOR UPDATE`,
       [data.disponibilidad_id]
     );
@@ -187,7 +187,7 @@ export async function cancelReservation(id: string, cancelledBy: string) {
       const released = await client.query(
         `UPDATE disponibilidad
          SET estado = 'DISPONIBLE', updated_at = now()
-         WHERE id = $1 AND estado = 'RESERVADO' AND (fecha + hora_inicio) > now()`,
+         WHERE id = $1 AND estado = 'RESERVADO' AND ((fecha + hora_inicio) AT TIME ZONE 'America/Havana') > now()`,
         [reservation.disponibilidad_id]
       );
       availabilityReleased = (released.rowCount ?? 0) > 0;
@@ -205,7 +205,7 @@ export async function cancelReservation(id: string, cancelledBy: string) {
   }
   if (row.perfil_id && availabilityReleased) {
     try {
-      const interested = await query(`SELECT DISTINCT r.cliente_id FROM reservas r JOIN disponibilidad d ON d.id=r.disponibilidad_id WHERE r.perfil_id=$1 AND r.estado IN ('CONFIRMADA','PENDIENTE') AND r.cliente_id<>$2 AND r.cliente_id<>$3 AND (d.fecha+d.hora_inicio)>now() LIMIT 20`, [row.perfil_id,cancelledBy,row.profesional_id]);
+      const interested = await query(`SELECT DISTINCT r.cliente_id FROM reservas r JOIN disponibilidad d ON d.id=r.disponibilidad_id WHERE r.perfil_id=$1 AND r.estado IN ('CONFIRMADA','PENDIENTE') AND r.cliente_id<>$2 AND r.cliente_id<>$3 AND ((d.fecha+d.hora_inicio) AT TIME ZONE 'America/Havana')>now() LIMIT 20`, [row.perfil_id,cancelledBy,row.profesional_id]);
       for (const item of interested.rows) {
         await createNotification(item.cliente_id,'HORARIO_DISPONIBLE',{perfil_id:row.perfil_id,disponibilidad_id:row.disponibilidad_id,titulo:'Horario disponible',mensaje:'Se liberó un horario con tu profesional. Puedes consultar la disponibilidad actualizada.',url:'/#/profile/'+row.perfil_id});
         await sendPushNotification(item.cliente_id,'Horario disponible',{body:'Se liberó un horario con tu profesional. Consulta la disponibilidad actualizada.',tag:'beautyflow-available-'+row.disponibilidad_id,data:{url:'/#/profile/'+row.perfil_id,disponibilidad_id:row.disponibilidad_id}});
