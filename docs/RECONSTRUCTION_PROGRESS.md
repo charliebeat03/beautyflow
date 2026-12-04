@@ -136,3 +136,13 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - La CI detectó un nombre de icono no admitido (`log-in`) en la navegación móvil de invitados. Se sustituyó por el icono `user`, que sí forma parte del conjunto tipado del proyecto. La compilación frontend y la CI integral se vuelven a ejecutar sobre el commit corregido.
 
 - Ajustada la navegación inferior del rol TESTER fuera de la portada: se reemplazó el destino `#/profile` (perfil público sin identificador, no un perfil de cuenta) por `#/favorites`, que sí corresponde a una sección existente para cuentas cliente/tester.
+
+
+## Auditoría de permisos API (4 dic 2026)
+
+- Verificados los controladores de administración: operaciones de usuarios, profesionales, suscripciones, beneficios y feature flags comprueban el rol `SUPERADMIN` en el servidor.
+- Verificados los controladores de auditoría: lectura de registros y filtros requieren `SUPERADMIN`.
+- Verificados los flujos de pagos: registrar pago requiere `PROFESIONAL`; aprobar/rechazar y consultar todos los pagos requieren `SUPERADMIN`; la consulta individual está limitada al propietario salvo superadmin.
+- Verificados los controladores tester: listado beta permite únicamente `TESTER` y `SUPERADMIN`; modificar flags requiere `SUPERADMIN`; feedback requiere `TESTER` o `SUPERADMIN`.
+- Hallazgo corregido: las rutas públicas de montaje `GET /api/v1/features` y `GET /api/v1/features/beta` no aplicaban `authMiddleware`, aunque sus controladores exigían un usuario autenticado. Se añadió el middleware a ambas rutas para que el contexto de usuario se establezca correctamente y la política de roles funcione como está diseñada.
+- Esta revisión fue estática del código; quedan pruebas HTTP de autorización con cuentas de cada rol para QA E2E. No se modificó la base de datos ni se desplegó producción.
