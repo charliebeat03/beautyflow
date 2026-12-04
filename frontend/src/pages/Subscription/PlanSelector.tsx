@@ -4,9 +4,10 @@ import {useToast} from '../../components/Toast';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
+import {calculatePlanTotalPrice} from '../../lib/planPricing';
 
-type Plan={id:string;nombre:string;descripcion?:string;precio_monthly:number;moneda?:string;duracion_dias?:number;descuento_porcentaje?:number;beneficios?:unknown};
-type Subscription={id:string;plan_id:string;plan_nombre?:string;estado:string;inicio?:string;vence?:string;precio_monthly:number;duracion_dias?:number};
+type Plan={id:string;nombre:string;descripcion?:string;precio_monthly:number;moneda?:string;periodo?:string;duracion_dias?:number;descuento_porcentaje?:number;beneficios?:unknown};
+type Subscription={id:string;plan_id:string;plan_nombre?:string;estado:string;inicio?:string;vence?:string;precio_monthly:number;moneda?:string;periodo?:string;duracion_dias?:number;descuento_porcentaje?:number};
 type Payment={id:string;suscripcion_id:string;monto:number;moneda?:string;metodo_pago?:string;referencia?:string;estado:string;creado_en?:string;fecha_pago?:string;razon_rechazo?:string};
 const rows=(value:any,keys:string[])=>{if(Array.isArray(value))return value;for(const key of keys)if(Array.isArray(value?.[key]))return value[key];return []};
 const money=(amount:any,currency='CUP')=>`${Number(amount||0).toLocaleString('es-CU',{maximumFractionDigits:2})} ${currency}`;
@@ -42,7 +43,7 @@ export default function SubscriptionManager(){
  const pendingPayment=useMemo(()=>payments.find(p=>p.suscripcion_id===current?.id&&String(p.estado).toUpperCase()==='PENDIENTE'),[payments,current]);
  const isPending=String(current?.estado||'').toUpperCase()==='PENDING_PAYMENT';
  const isActive=String(current?.estado||'').toUpperCase()==='ACTIVE';
- const currentPrice=Number(current?.precio_monthly||0);
+ const currentPrice=current?calculatePlanTotalPrice(current):0;
 
  async function choosePlan(plan:Plan){
   if(planBusy||current?.id&&String(current.estado).toUpperCase()==='PENDING_PAYMENT')return;
@@ -51,7 +52,7 @@ export default function SubscriptionManager(){
    const result=await subscribe(plan.id);
    const sub=result?.suscripcion||result?.data||result;
    setCurrent(sub);
-   show(Number(plan.precio_monthly||0)===0?'Plan gratuito activado':'Plan seleccionado. Completa el registro del pago para enviarlo a revisión.','success');
+   show(calculatePlanTotalPrice(plan)===0?'Plan gratuito activado':'Plan seleccionado. Completa el registro del pago para enviarlo a revisión.','success');
    await load();
   }catch(e:any){show(e?.message||'No se pudo seleccionar el plan','error')}
   finally{setPlanBusy('')}
@@ -92,7 +93,7 @@ export default function SubscriptionManager(){
    <p className="bf-calendar-note"><Icon name="shield" size={14}/> Tu suscripción de pago solo se activa cuando el Superadmin aprueba el pago registrado.</p>
   </section>}
   <div className="bf-plans-heading"><div><span className="bf-calendar-eyebrow">OPCIONES DISPONIBLES</span><h2>Encuentra tu próximo plan</h2><p>Los períodos largos pueden incluir descuentos definidos por administración.</p></div></div>
-  {plans.length===0?<StatePanel title="No hay planes disponibles" description="Los planes aparecerán aquí cuando estén publicados."/>:<div className="bf-plan-grid">{plans.map(plan=>{const selected=current?.plan_id===plan.id&&isActive;const price=Number(plan.precio_monthly||0);const benefits=Array.isArray(plan.beneficios)?plan.beneficios:[];return <article className={`bf-plan-card ${selected?'current':''}`} key={plan.id}>{selected&&<span className="bf-plan-current-label">PLAN ACTUAL</span>}<div className="bf-plan-card-top"><h3>{plan.nombre}</h3>{Number(plan.descuento_porcentaje||0)>0&&<span>{plan.descuento_porcentaje}% menos</span>}</div><p>{plan.descripcion||'Herramientas para organizar y hacer crecer tu negocio.'}</p><div className="bf-plan-price"><strong>{money(price,plan.moneda||'CUP')}</strong><span>{plan.duracion_dias? `por ${plan.duracion_dias} días`:'por período'}</span></div>{benefits.length>0&&<ul>{benefits.map((b,i)=><li key={i}><Icon name="check" size={14}/>{String(b)}</li>)}</ul>}<button className={`bf-button ${selected?'bf-button-secondary':'bf-button-primary'}`} disabled={Boolean(planBusy)||selected||isPending} onClick={()=>choosePlan(plan)}>{planBusy===plan.id?'Procesando…':selected?'Plan activo':isPending?'Pago pendiente':'Elegir este plan'}</button></article>})}</div>}
+  {plans.length===0?<StatePanel title="No hay planes disponibles" description="Los planes aparecerán aquí cuando estén publicados."/>:<div className="bf-plan-grid">{plans.map(plan=>{const selected=current?.plan_id===plan.id&&isActive;const price=calculatePlanTotalPrice(plan);const benefits=Array.isArray(plan.beneficios)?plan.beneficios:[];return <article className={`bf-plan-card ${selected?'current':''}`} key={plan.id}>{selected&&<span className="bf-plan-current-label">PLAN ACTUAL</span>}<div className="bf-plan-card-top"><h3>{plan.nombre}</h3>{Number(plan.descuento_porcentaje||0)>0&&<span>{plan.descuento_porcentaje}% menos</span>}</div><p>{plan.descripcion||'Herramientas para organizar y hacer crecer tu negocio.'}</p><div className="bf-plan-price"><strong>{money(price,plan.moneda||'CUP')}</strong><span>{plan.duracion_dias? `por ${plan.duracion_dias} días`:'por período'}</span></div>{benefits.length>0&&<ul>{benefits.map((b,i)=><li key={i}><Icon name="check" size={14}/>{String(b)}</li>)}</ul>}<button className={`bf-button ${selected?'bf-button-secondary':'bf-button-primary'}`} disabled={Boolean(planBusy)||selected||isPending} onClick={()=>choosePlan(plan)}>{planBusy===plan.id?'Procesando…':selected?'Plan activo':isPending?'Pago pendiente':'Elegir este plan'}</button></article>})}</div>}
   <section className="bf-payment-history"><div className="bf-section-heading"><div><h2>Historial de pagos</h2><p>Consulta el estado de tus operaciones.</p></div><span>{payments.length} registros</span></div>{payments.length===0?<div className="bf-inline-empty">Todavía no has registrado pagos.</div>:payments.map(payment=><article className="bf-payment-row" key={payment.id}><div className="bf-payment-row-icon"><Icon name="wallet" size={17}/></div><div className="bf-payment-row-main"><strong>{money(payment.monto,payment.moneda||'CUP')}</strong><span>{payment.metodo_pago||'Pago manual'}{payment.referencia? ` · ${payment.referencia}`:''}</span></div><div className="bf-payment-row-meta"><span className={`bf-payment-badge ${String(payment.estado).toLowerCase()}`}>{statusLabel(payment.estado)}</span><time>{date(payment.creado_en||payment.fecha_pago)}</time></div></article>)}</section>
   <section className="bf-subscription-history"><div className="bf-section-heading"><div><h2>Historial de suscripciones</h2><p>Planes anteriores y períodos registrados.</p></div><span>{history.length} registros</span></div>{history.length===0?<div className="bf-inline-empty">Tu historial aparecerá aquí.</div>:history.map(item=><article className="bf-subscription-row" key={item.id}><div><strong>{item.plan_nombre||'Plan'}</strong><span>{date(item.inicio)}{item.vence? ` · ${date(item.vence)}`:''}</span></div><span className="bf-payment-badge">{statusLabel(item.estado)}</span></article>)}</section>
  </div>
