@@ -169,4 +169,6 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Hallazgo corregido: el aviso interno de cancelación conservaba una barra invertida en la ruta hash. Se normalizó a `/#/reservations`.
 - Hallazgo corregido: los avisos a clientas sobre horarios liberados usaban el tipo `RESERVA_CONFIRMADA` y un campo interno `tipo`. Ahora usan el tipo de notificación definido `HORARIO_DISPONIBLE`, incluyen mensaje, perfil, disponibilidad y destino al perfil profesional; el push incluye etiqueta y enlace.
 - Añadida prueba automatizada de invariantes para idempotencia, rutas de notificación, tipo de aviso de horario disponible y bloqueo transaccional del horario.
+- Hallazgo adicional corregido: la reserva de un horario ahora exige que la hora de inicio sea futura, no solo que la hora de fin no haya pasado. Así se rechazan turnos que ya comenzaron.
+- La cancelación solo libera la disponibilidad, avisa a otras clientas y emite el evento de horario libre si el turno todavía no ha comenzado. Una cancelación tardía conserva el historial sin volver a publicar un turno pasado o en curso.
 - Estas pruebas verifican invariantes del código y no sustituyen pruebas concurrentes con PostgreSQL ni pruebas HTTP con dos cuentas reales. No se ejecutó ninguna migración ni se tocó la base de datos de producción.
