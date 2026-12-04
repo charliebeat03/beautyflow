@@ -688,3 +688,17 @@ body{overflow-x:hidden}
   bottom:calc(78px + env(safe-area-inset-bottom));
  }
 }
+
+
+/* Device push controls and live notification entry points */
+.bf-mobile-notification-link{position:relative;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;color:var(--text,#302338);background:var(--surface-2,rgba(180,80,150,.09));text-decoration:none}
+.bf-mobile-notification-link>span{position:absolute;top:-4px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#c12d9c;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bf-nav-unread{margin-left:auto;min-width:19px;padding:2px 5px;border-radius:999px;background:#c12d9c;color:#fff;font-size:10px;font-weight:800;text-align:center}
+.bf-push-manager{display:grid;gap:9px;min-width:0}
+.bf-push-manager-status{display:flex;align-items:center;gap:9px}
+.bf-push-manager-status>span{width:9px;height:9px;border-radius:50%;background:#a0a0a0;box-shadow:0 0 0 3px rgba(120,120,120,.12)}
+.bf-push-manager-status>span.is-enabled{background:#20a36b;box-shadow:0 0 0 3px rgba(32,163,107,.14)}
+.bf-push-manager-status>span.is-error{background:#d64b65;box-shadow:0 0 0 3px rgba(214,75,101,.14)}
+.bf-push-manager p{margin:0;color:var(--muted,#766a79);font-size:13px;line-height:1.55}
+.bf-push-manager-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:760px){.bf-mobile-notification-link{width:36px;height:36px}.bf-push-manager-actions .bf-button{flex:1 1 auto}}
