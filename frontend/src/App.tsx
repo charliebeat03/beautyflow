@@ -23,6 +23,7 @@ import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
+import PWAInstallPrompt from './components/PWAInstallPrompt';
 
 class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error:string|null}> {
   state={error:null as string|null};
@@ -104,6 +105,7 @@ function AppContent(){
       <main className="main-panel" id="main-content">{page}</main>
     </div>
     {!simple && route.name!=='home' && <MobileRouteNav route={route}/>}
+    <PWAInstallPrompt/>
   </div>;
 }
 
