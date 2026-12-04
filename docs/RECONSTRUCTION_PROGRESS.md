@@ -14,7 +14,7 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Nuevas rutas de catálogo y operaciones administrativas.
 
 ### Identidad y diseño
-- Nuevo símbolo vectorial BeautyFlow.
+- Nuevo símbolo vectorial BeautyFlow.\n- Rediseño del icono de marca: perfil estilizado y pétalos fluidos, gradiente magenta/morado y contraste adaptado a tamaños pequeños.\n- Actualizados favicon SVG, símbolo SVG y wordmark SVG; el manifiesto mantiene PNG raster como compatibilidad y referencia el nuevo símbolo vectorial.\n- Se generó una propuesta visual de marca; la sustitución de los PNG binarios de Android/iOS queda pendiente de incorporarse mediante commit binario seguro.
 - Nuevo wordmark vectorial.
 - Favicon actualizado.
 - Manifest PWA alineado con la nueva marca.
