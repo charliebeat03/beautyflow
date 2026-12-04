@@ -1,14 +1,15 @@
 import { query, withTransaction } from '../db/index';
 import { logAction } from './auditService';
+import { calculatePlanTotalPrice } from './planPricing';
 
 export async function createPayment(usuarioId:string,suscripcionId:string,monto:number,proveedor:string,proveedorId:string,metodoPago?:string,referencia?:string){
  const created=await withTransaction(async client=>{
-  const sub=await client.query(`SELECT s.id,s.usuario_id,s.estado,p.precio_monthly
+  const sub=await client.query(`SELECT s.id,s.usuario_id,s.estado,p.precio_monthly,p.duracion_dias,p.periodo,p.descuento_porcentaje
     FROM suscripciones s JOIN planes p ON p.id=s.plan_id
     WHERE s.id=$1 AND s.usuario_id=$2 FOR UPDATE OF s`,[suscripcionId,usuarioId]);
   if(!sub.rows[0])throw new Error('Suscripción no encontrada');
   if(sub.rows[0].estado!=='PENDING_PAYMENT')throw new Error('Esta suscripción no está pendiente de pago');
-  const expectedAmount=Number(sub.rows[0].precio_monthly);
+  const expectedAmount=calculatePlanTotalPrice(sub.rows[0]);
   const cents=(value:number)=>Math.round((value+Number.EPSILON)*100);
   if(!Number.isFinite(expectedAmount)||expectedAmount<=0)throw new Error('El plan no tiene un importe de pago válido');
   if(!Number.isFinite(monto)||monto<=0||cents(monto)!==cents(expectedAmount))throw new Error('El monto no coincide con el precio vigente del plan');
@@ -36,7 +37,7 @@ export async function approvePayment(pagoId:string,adminId:string){
   const subRef=await client.query('SELECT suscripcion_id FROM pagos WHERE id=$1 LIMIT 1',[pagoId]);
   const subscriptionId=subRef.rows[0]?.suscripcion_id;
   if(!subscriptionId)throw new Error('El pago no tiene suscripción asociada');
-  const subRes=await client.query(`SELECT s.*,p.duracion_dias,p.precio_monthly
+  const subRes=await client.query(`SELECT s.*,p.duracion_dias,p.precio_monthly,p.periodo,p.descuento_porcentaje
     FROM suscripciones s JOIN planes p ON p.id=s.plan_id
     WHERE s.id=$1 AND s.usuario_id=$2 FOR UPDATE OF s`,[subscriptionId,ownerId]);
   const sub=subRes.rows[0];
@@ -47,7 +48,7 @@ export async function approvePayment(pagoId:string,adminId:string){
   const pago=pay.rows[0];
   if(!pago)return null;
   const cents=(value:number)=>Math.round((value+Number.EPSILON)*100);
-  if(cents(Number(pago.monto))!==cents(Number(sub.precio_monthly)))throw new Error('El importe del pago no coincide con el precio del plan');
+  if(cents(Number(pago.monto))!==cents(calculatePlanTotalPrice(sub)))throw new Error('El importe del pago no coincide con el precio del plan');
 
   const active=await client.query(`SELECT id,vence FROM suscripciones
     WHERE usuario_id=$1 AND estado='ACTIVE' AND id<>$2
