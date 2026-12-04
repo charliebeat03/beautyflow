@@ -57,12 +57,12 @@ export async function renewSubscription(id:string){
   if(pending.rows[0])throw new Error('Ya tienes un pago pendiente para otra suscripción');
   const duration=Number(current.duracion_dias||30);
   const isFree=Number(current.precio_monthly||0)===0;
-  if(!isFree && current.estado==='ACTIVE' && current.vence && new Date(current.vence)>new Date()){
+  if(!isFree && current.estado==='ACTIVE' && (!current.vence || new Date(current.vence)>new Date())){
    return (await client.query(`INSERT INTO suscripciones(id,usuario_id,plan_id,estado,inicio,vence,created_at)
      VALUES(gen_random_uuid(),$1,$2,'PENDING_PAYMENT',NULL,NULL,now()) RETURNING *`,[current.usuario_id,current.plan_id])).rows[0];
   }
   if(!isFree){
-   return (await client.query(`UPDATE suscripciones SET estado='PENDING_PAYMENT' WHERE id=$1 AND estado='EXPIRED' RETURNING *`,[id])).rows[0];
+   return (await client.query(`UPDATE suscripciones SET estado='PENDING_PAYMENT' WHERE id=$1 AND estado IN ('ACTIVE','EXPIRED') RETURNING *`,[id])).rows[0];
   }
   const base=current.vence&&new Date(current.vence)>new Date()?new Date(current.vence):new Date();
   const vence=new Date(base.getTime()+duration*86400000);
