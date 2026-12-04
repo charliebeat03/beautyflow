@@ -176,3 +176,15 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Se eliminó la excepción que ignoraba los bloques `BLOQUEADO` al comprobar solapamientos: una franja nueva o editada ya no puede superponerse a un bloqueo existente y quedar reservable accidentalmente.
 - Añadidas pruebas estáticas de estas invariantes. Pendiente una prueba E2E concurrente contra PostgreSQL real de pruebas; CI usa una base de datos efímera y no producción.
 - Estas pruebas verifican invariantes del código y no sustituyen pruebas concurrentes con PostgreSQL ni pruebas HTTP con dos cuentas reales. No se ejecutó ninguna migración ni se tocó la base de datos de producción.
+
+
+## Auditoría de suscripciones y pagos manuales (4 dic 2026)
+
+- El servidor valida ahora que el importe enviado para un pago manual coincida, a dos decimales, con el precio vigente del plan; no confía en el importe enviado por el navegador.
+- La creación de pagos bloquea la suscripción y evita registrar dos pagos pendientes para el mismo período.
+- La aprobación de pagos vuelve a verificar el importe y exige que la suscripción continúe en `PENDING_PAYMENT`. También serializa las aprobaciones por usuario para evitar activaciones simultáneas de períodos distintos.
+- Si el profesional cancela una suscripción con un pago pendiente, ese pago se marca como rechazado para que no pueda activarse después por una aprobación tardía.
+- Las renovaciones de un plan de pago activo preparan un nuevo período pendiente sin quitar el acceso del período que todavía está vigente. Las renovaciones de planes vencidos conservan el flujo de pago pendiente.
+- Se restringieron las operaciones de renovación y cancelación a cuentas profesionales o superadministración.
+- La creación de suscripciones se serializa por usuario y no permite activar dos planes gratuitos simultáneos.
+- Añadidas pruebas automatizadas de invariantes de importes, duplicados, aprobación, cancelación y roles. Estas pruebas estáticas deben complementarse con pruebas HTTP y escenarios reales de pagos manuales; no se ha procesado ningún pago ni se ha cambiado información de producción.
