@@ -252,3 +252,14 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - **Siguiente trabajo:** ampliar pruebas de integración reales para el ciclo de pagos (crear, rechazar, reenviar, aprobar, cancelar y renovar), revisar consistencia de los estados de suscripción cuando existen períodos activos y solicitudes pendientes, y después continuar con QA de perfil/cargas y revisión visual responsive.
 - **Límites:** los tests de pagos existentes siguen siendo en gran parte pruebas de invariantes del código; no se han ejecutado todavía escenarios HTTP con cuentas reales ni pruebas visuales en navegador/dispositivos físicos. Las migraciones verificadas se aplicaron solo a la PostgreSQL efímera de CI.
 - La PR #1 permanece abierta en borrador. No se integró a `main`, no se desplegó producción y no se modificó la base de datos real.
+
+
+
+## Endurecimiento de concurrencia y validación en rechazos de pago (5 dic 2026)
+
+- La revisión del ciclo completo detectó que el rechazo actualizaba el pago con una consulta aislada, mientras la aprobación utilizaba una transacción con bloqueos. Una aprobación y un rechazo simultáneos podían competir por el mismo pago y dejar el resultado sujeto al orden de ejecución.
+- `rejectPayment` ahora se ejecuta en transacción y adopta el mismo orden de bloqueo que la aprobación: usuario → suscripción → pago. Antes de actualizar, vuelve a comprobar que la suscripción continúa en `PENDING_PAYMENT` y que el pago continúa en `PENDIENTE`.
+- El rechazo conserva la trazabilidad `PAYMENT_REJECTED` posterior al commit. Si el registro de auditoría falla, el cambio de estado no se presenta como revertido.
+- Añadido `rejectPaymentSchema`: el motivo es opcional, se recortan espacios, se limita a 500 caracteres y se rechazan tipos incorrectos. El controlador valida el cuerpo antes de llamar al servicio.
+- Las pruebas cubren el esquema, la condición de estado y el orden de bloqueo. La migración `010` ya impone un único plan activo por usuario y la `014` un único plan pendiente, restricciones que complementan los bloqueos transaccionales.
+- **Verificación pendiente:** la CI debe ejecutar compilación, pruebas y migraciones para este nuevo conjunto de cambios. Estas pruebas estructurales no sustituyen todavía una prueba concurrente HTTP/SQL de dos transacciones reales.
