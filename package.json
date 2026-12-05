@@ -16,7 +16,8 @@
     "build:frontend": "pnpm --dir frontend build",
     "preview:frontend": "pnpm --dir frontend preview",
     "typecheck:frontend": "pnpm --dir frontend typecheck",
-    "check": "pnpm run build:backend && pnpm run typecheck:frontend"
+    "check": "pnpm run build:backend && pnpm run typecheck:frontend",
+    "test:billing:integration": "node scripts/run-billing-integration.cjs"
   },
   "dependencies": {
     "cookie-parser": "^1.4.6",
