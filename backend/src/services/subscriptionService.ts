@@ -69,11 +69,13 @@ export async function createSubscription(usuarioId:string,planId:string){
 export async function getSubscriptionByUserId(usuarioId:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje,p.periodo FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.usuario_id=$1 ORDER BY s.created_at DESC LIMIT 1`,[usuarioId]);return res.rows[0];}
 export async function cancelSubscription(id:string,usuarioId:string){
  let cancellationApplied=false;
+ let previousState:string|null=null;
  const cancelled=await withTransaction(async client=>{
   const current=await client.query(`SELECT * FROM suscripciones WHERE id=$1 AND usuario_id=$2 FOR UPDATE`,[id,usuarioId]);
   const subscription=current.rows[0];
   if(!subscription)return null;
   if(!['ACTIVE','PENDING_PAYMENT'].includes(subscription.estado))return subscription;
+  previousState=subscription.estado;
   const updated=await client.query(`UPDATE suscripciones SET estado='CANCELLED',cancelled_at=now(),renovacion_manual=true WHERE id=$1 AND usuario_id=$2 AND estado IN ('ACTIVE','PENDING_PAYMENT') RETURNING *`,[id,usuarioId]);
   if(!updated.rows[0])return subscription;
   await client.query(`UPDATE pagos SET estado='RECHAZADO',razon_rechazo=COALESCE(razon_rechazo,'Suscripción cancelada por el profesional') WHERE suscripcion_id=$1 AND estado='PENDIENTE'`,[id]);
@@ -81,7 +83,7 @@ export async function cancelSubscription(id:string,usuarioId:string){
   return updated.rows[0];
  });
  if(cancelled&&cancellationApplied){
-  try{await logAction(usuarioId,'SUBSCRIPTION_CANCELLED',{suscripcion_id:id,plan_id:cancelled.plan_id,estado_anterior:cancelled.estado==='CANCELLED'?'ACTIVE_OR_PENDING':'UNKNOWN',estado_nuevo:'CANCELLED'});}
+  try{await logAction(usuarioId,'SUBSCRIPTION_CANCELLED',{suscripcion_id:id,plan_id:cancelled.plan_id,estado_anterior:previousState,estado_nuevo:'CANCELLED'});}
   catch(err){console.warn('Could not write subscription cancellation audit log:',err);}
  }
  return cancelled;
