@@ -67,11 +67,22 @@ export async function approvePayment(pagoId:string,adminId:string){
  }
  return approved;
 }
-export async function rejectPayment(pagoId:string,razon?:string,adminId?:string){
+export async function rejectPayment(pagoId:string,razon:string|undefined,adminId:string){
  const reason=razon?.trim()||null;
- const res=await query(`UPDATE pagos SET estado='RECHAZADO',razon_rechazo=$2 WHERE id=$1 AND estado='PENDIENTE' RETURNING *`,[pagoId,reason]);
- const rejected=res.rows[0];
- if(rejected&&adminId){
+ const rejected=await withTransaction(async client=>{
+  // Keep the same lock order as approval: user -> subscription -> payment.
+  const initial=await client.query('SELECT usuario_id,suscripcion_id FROM pagos WHERE id=$1 LIMIT 1',[pagoId]);
+  const paymentRef=initial.rows[0];
+  if(!paymentRef)return null;
+  await client.query('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE',[paymentRef.usuario_id]);
+  const sub=await client.query('SELECT id,estado FROM suscripciones WHERE id=$1 AND usuario_id=$2 FOR UPDATE',[paymentRef.suscripcion_id,paymentRef.usuario_id]);
+  if(!sub.rows[0])throw new Error('Suscripción no encontrada');
+  if(sub.rows[0].estado!=='PENDING_PAYMENT')throw new Error('La suscripción ya no está pendiente de pago');
+  const updated=await client.query(`UPDATE pagos SET estado='RECHAZADO',razon_rechazo=$2
+   WHERE id=$1 AND suscripcion_id=$3 AND estado='PENDIENTE' RETURNING *`,[pagoId,reason,paymentRef.suscripcion_id]);
+  return updated.rows[0]||null;
+ });
+ if(rejected){
   try{await logAction(adminId,'PAYMENT_REJECTED',{pago_id:pagoId,suscripcion_id:rejected.suscripcion_id,razon_rechazo:reason});}
   catch(err){console.warn('Could not write payment rejection audit log:',err);}
  }
