@@ -11,9 +11,9 @@ const adminUI = fs.readFileSync('frontend/src/pages/Admin/AdminOperations.tsx', 
 describe('superadmin subscription plan management', () => {
   it('validates plan period, duration, discount and CUP pricing inputs', () => {
     expect(planSchemaSource).toContain("z.enum(['MENSUAL','TRIMESTRAL','SEMESTRAL','ANUAL','PERSONALIZADO'])");
-    expect(planSchema).toContain('descuento_porcentaje: z.coerce.number().min(0).max(100)');
-    expect(planSchema).toContain('duracion_dias: z.coerce.number().int().min(1)');
-    expect(planSchema).toContain('La duración debe coincidir con el período seleccionado');
+    expect(planSchemaSource).toContain('descuento_porcentaje: z.coerce.number().min(0).max(100)');
+    expect(planSchemaSource).toContain('duracion_dias: z.coerce.number().int().min(1)');
+    expect(planSchemaSource).toContain('La duración debe coincidir con el período seleccionado');
   });
 
   it('rejects a blank monthly price but accepts an explicit zero-price plan', () => {
