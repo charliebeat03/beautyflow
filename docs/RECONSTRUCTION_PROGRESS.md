@@ -265,3 +265,8 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - **Verificación pendiente:** la CI debe ejecutar compilación, pruebas y migraciones para este nuevo conjunto de cambios. Estas pruebas estructurales no sustituyen todavía una prueba concurrente HTTP/SQL de dos transacciones reales.
 
 - La primera CI de esta iteración detectó que una aserción antigua esperaba la llamada directa con `razon`; al introducir la validación Zod, el controlador pasa correctamente `parsed.data.razon`. Se actualizó la aserción para comprobar tanto el esquema como el valor validado. No fue un fallo de compilación ni del servicio transaccional; la nueva CI debe confirmar el ajuste del test.
+
+
+- **Resultado final de esta iteración:** la ejecución [BeautyFlow CI #47566638514](https://github.com/charliebeat03/beautyflow/actions/runs/47566638514) terminó correctamente. Pasaron backend build/typecheck, pruebas unitarias y de seguridad estática, build de producción del frontend y todas las migraciones PostgreSQL, incluida idempotencia y ledger. El quality gate independiente [#47566638513](https://github.com/charliebeat03/beautyflow/actions/runs/47566638513) también pasó.
+- La primera ejecución de esta iteración falló únicamente porque una prueba todavía esperaba la firma anterior del controlador; la aserción se actualizó para verificar la llamada con el dato ya validado. La segunda ejecución pasó completa.
+- **Próximo paso:** revisar y completar la trazabilidad de cancelaciones y renovaciones, y preparar pruebas transaccionales reales de concurrencia con PostgreSQL para aprobación/rechazo simultáneos. Después continuar con los casos de interfaz de pagos y QA responsive.
