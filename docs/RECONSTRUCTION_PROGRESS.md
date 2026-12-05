@@ -229,3 +229,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - La CI integral encontró que la prueba de precio vacío/plan gratuito importaba `planSchema` y después declaraba otra constante con el mismo nombre para guardar el texto del archivo. En ejecución, el test terminaba llamando `safeParse` sobre el texto en lugar del esquema Zod.
 - Renombrada la variable de lectura estática a `planSchemaSource`; las comprobaciones de estructura usan ese texto y la validación funcional invoca el esquema Zod importado.
 - El fallo era del test, no del validador de producción. La nueva ejecución de CI debe confirmar la corrección; no se considera aprobada hasta verla finalizar.
+
+- La primera corrección dejó tres aserciones estructurales apuntando todavía al objeto Zod en vez del texto leído; la siguiente ejecución de CI lo detectó. Se corrigieron también esas referencias para que las cuatro comprobaciones estructurales usen `planSchemaSource`, mientras que las llamadas `safeParse` usan el esquema importado. La CI de este último commit es la verificación pendiente.
