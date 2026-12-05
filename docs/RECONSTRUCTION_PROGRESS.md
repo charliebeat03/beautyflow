@@ -281,3 +281,12 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - **Verificación pendiente:** ejecutar CI sobre los commits de esta iteración. Las pruebas actuales comprueban invariantes del código; aún no simulan concurrencia real de transacciones PostgreSQL ni flujos HTTP con cuentas reales.
 - **Resultado de CI de esta iteración:** [BeautyFlow CI #47568414263](https://github.com/charliebeat03/beautyflow/actions/runs/47568414263) y [frontend quality gate #47568414271](https://github.com/charliebeat03/beautyflow/actions/runs/47568414271) terminaron correctamente sobre el commit `213fa29128272a350b866f6885dc4302e0ab0f88`. Pasaron backend build/typecheck, pruebas unitarias y de seguridad estática, build frontend, migraciones PostgreSQL, idempotencia y ledger de migraciones.
 - La CI ejecuta PostgreSQL 16 efímero para migraciones, pero los tests del ciclo de pagos/suscripciones siguen siendo principalmente estructurales. No se debe interpretar este resultado como prueba de concurrencia transaccional real ni como QA visual/device QA.
+
+## Protección de renovaciones pendientes al cancelar (5 dic 2026)
+
+- Una segunda revisión del flujo encontró un caso importante: cuando una suscripción de pago seguía activa y su renovación ya había creado otra suscripción `PENDING_PAYMENT`, cancelar únicamente la suscripción activa dejaba viva la renovación pendiente. Una aprobación posterior podía reactivar el acceso aunque la persona hubiera cancelado.
+- La cancelación ahora bloquea primero al usuario y después las filas de suscripción en orden estable, siguiendo el orden de bloqueo usuario → suscripción → pago que utiliza la aprobación/rechazo.
+- Si se cancela la suscripción activa, también se cancelan las renovaciones pendientes del mismo usuario y se rechazan sus pagos pendientes dentro de la misma transacción. Si se cancela directamente una renovación pendiente, no se cancela el plan activo que todavía está vigente.
+- Se genera un evento `SUBSCRIPTION_CANCELLED` por cada suscripción afectada, identificando la suscripción principal que inició la cancelación y el estado anterior de cada registro.
+- Añadida prueba de invariantes para este escenario y para la coordinación de bloqueos. Esta comprobación sigue siendo estructural; falta probar aprobación/cancelación concurrentes con transacciones PostgreSQL reales.
+- **Verificación pendiente:** CI del commit que contiene este ajuste. La CI anterior (#47568414263) validó la iteración de auditoría anterior, no este cambio adicional.
