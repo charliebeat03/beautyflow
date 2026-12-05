@@ -86,7 +86,7 @@ export async function rejectPaymentHandler(req: Request, res: Response) {
   const { razon } = req.body;
 
   try {
-    const payment = await paymentService.rejectPayment(id, razon);
+    const payment = await paymentService.rejectPayment(id, razon, user.id);
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     res.json(payment);
   } catch (err: any) {
