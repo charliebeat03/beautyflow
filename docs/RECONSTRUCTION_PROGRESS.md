@@ -263,3 +263,5 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Añadido `rejectPaymentSchema`: el motivo es opcional, se recortan espacios, se limita a 500 caracteres y se rechazan tipos incorrectos. El controlador valida el cuerpo antes de llamar al servicio.
 - Las pruebas cubren el esquema, la condición de estado y el orden de bloqueo. La migración `010` ya impone un único plan activo por usuario y la `014` un único plan pendiente, restricciones que complementan los bloqueos transaccionales.
 - **Verificación pendiente:** la CI debe ejecutar compilación, pruebas y migraciones para este nuevo conjunto de cambios. Estas pruebas estructurales no sustituyen todavía una prueba concurrente HTTP/SQL de dos transacciones reales.
+
+- La primera CI de esta iteración detectó que una aserción antigua esperaba la llamada directa con `razon`; al introducir la validación Zod, el controlador pasa correctamente `parsed.data.razon`. Se actualizó la aserción para comprobar tanto el esquema como el valor validado. No fue un fallo de compilación ni del servicio transaccional; la nueva CI debe confirmar el ajuste del test.
