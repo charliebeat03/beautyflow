@@ -240,3 +240,15 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Ahora el rechazo registra `PAYMENT_REJECTED` con el identificador del pago, la suscripción asociada, el administrador que realizó la acción y el motivo normalizado (o nulo si no se indicó).
 - El registro de auditoría se intenta después de confirmar el cambio de estado y su fallo no revierte ni falsea el rechazo, siguiendo el patrón existente de aprobación.
 - Añadida prueba automatizada de la trazabilidad del actor y del motivo. La CI integral anterior pasó; este nuevo cambio debe completar su propia CI antes de considerarse validado.
+
+
+
+## Punto de continuación (5 dic 2026)
+
+- La ejecución integral asociada al commit anterior terminó correctamente: [BeautyFlow CI #47563058139](https://github.com/charliebeat03/beautyflow/actions/runs/47563058139). Pasaron compilación backend, typecheck frontend, pruebas unitarias/estáticas, build frontend, aplicación de todas las migraciones PostgreSQL, comprobación de idempotencia y verificación de registro de migraciones.
+- También pasó el quality gate independiente del frontend: [#47563058168](https://github.com/charliebeat03/beautyflow/actions/runs/47563058168).
+- La CI detectó y permitió corregir dos problemas del propio test de planes: una variable de lectura de archivo ocultaba el esquema Zod y tres aserciones seguían apuntando al objeto incorrecto. La prueba ahora valida estructura desde el texto fuente y comportamiento mediante `planSchema.safeParse`.
+- Se añadió trazabilidad de rechazos de pagos manuales: evento `PAYMENT_REJECTED`, actor administrador, pago, suscripción y motivo. Esta revisión ya pasó los dos workflows indicados.
+- **Siguiente trabajo:** ampliar pruebas de integración reales para el ciclo de pagos (crear, rechazar, reenviar, aprobar, cancelar y renovar), revisar consistencia de los estados de suscripción cuando existen períodos activos y solicitudes pendientes, y después continuar con QA de perfil/cargas y revisión visual responsive.
+- **Límites:** los tests de pagos existentes siguen siendo en gran parte pruebas de invariantes del código; no se han ejecutado todavía escenarios HTTP con cuentas reales ni pruebas visuales en navegador/dispositivos físicos. Las migraciones verificadas se aplicaron solo a la PostgreSQL efímera de CI.
+- La PR #1 permanece abierta en borrador. No se integró a `main`, no se desplegó producción y no se modificó la base de datos real.
