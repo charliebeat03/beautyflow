@@ -270,3 +270,12 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - **Resultado final de esta iteración:** la ejecución [BeautyFlow CI #47566638514](https://github.com/charliebeat03/beautyflow/actions/runs/47566638514) terminó correctamente. Pasaron backend build/typecheck, pruebas unitarias y de seguridad estática, build de producción del frontend y todas las migraciones PostgreSQL, incluida idempotencia y ledger. El quality gate independiente [#47566638513](https://github.com/charliebeat03/beautyflow/actions/runs/47566638513) también pasó.
 - La primera ejecución de esta iteración falló únicamente porque una prueba todavía esperaba la firma anterior del controlador; la aserción se actualizó para verificar la llamada con el dato ya validado. La segunda ejecución pasó completa.
 - **Próximo paso:** revisar y completar la trazabilidad de cancelaciones y renovaciones, y preparar pruebas transaccionales reales de concurrencia con PostgreSQL para aprobación/rechazo simultáneos. Después continuar con los casos de interfaz de pagos y QA responsive.
+
+## Trazabilidad del ciclo de suscripciones (5 dic 2026)
+
+- La auditoría del ciclo comercial detectó que la aprobación y el rechazo de pagos ya generaban eventos, pero la cancelación y la renovación de suscripciones no dejaban un registro equivalente.
+- `cancelSubscription` conserva su transacción y sus bloqueos; después del commit registra `SUBSCRIPTION_CANCELLED` con la suscripción, el plan, el estado anterior y el nuevo estado. Las cancelaciones repetidas o de estados que no admiten cancelación no generan eventos duplicados.
+- `renewSubscription` registra `SUBSCRIPTION_RENEWAL_REQUESTED` cuando la renovación queda pendiente de pago y `SUBSCRIPTION_RENEWED` cuando un plan gratuito se renueva inmediatamente. Se incluyen la suscripción resultante, la suscripción de origen, el plan, el estado y el vencimiento.
+- Los registros de auditoría se intentan después de confirmar la operación. Un fallo de auditoría queda en logs y no simula que la transacción comercial haya sido revertida.
+- Añadidas pruebas de invariantes para los eventos, la distinción entre renovación pagada y gratuita y la idempotencia del registro de cancelación.
+- **Verificación pendiente:** ejecutar CI sobre los commits de esta iteración. Las pruebas actuales comprueban invariantes del código; aún no simulan concurrencia real de transacciones PostgreSQL ni flujos HTTP con cuentas reales.
