@@ -231,3 +231,12 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - El fallo era del test, no del validador de producción. La nueva ejecución de CI debe confirmar la corrección; no se considera aprobada hasta verla finalizar.
 
 - La primera corrección dejó tres aserciones estructurales apuntando todavía al objeto Zod en vez del texto leído; la siguiente ejecución de CI lo detectó. Se corrigieron también esas referencias para que las cuatro comprobaciones estructurales usen `planSchemaSource`, mientras que las llamadas `safeParse` usan el esquema importado. La CI de este último commit es la verificación pendiente.
+
+
+
+## Auditoría de rechazos de pagos manuales (5 dic 2026)
+
+- La revisión del ciclo administrativo encontró que la aprobación de pagos ya registraba `PAYMENT_APPROVED`, pero el rechazo solo actualizaba el estado del pago y no dejaba rastro en `audit_logs`.
+- Ahora el rechazo registra `PAYMENT_REJECTED` con el identificador del pago, la suscripción asociada, el administrador que realizó la acción y el motivo normalizado (o nulo si no se indicó).
+- El registro de auditoría se intenta después de confirmar el cambio de estado y su fallo no revierte ni falsea el rechazo, siguiendo el patrón existente de aprobación.
+- Añadida prueba automatizada de la trazabilidad del actor y del motivo. La CI integral anterior pasó; este nuevo cambio debe completar su propia CI antes de considerarse validado.
