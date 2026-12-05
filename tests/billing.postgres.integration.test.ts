@@ -1,7 +1,7 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import pool from '../../backend/src/db';
-import { approvePayment, createPayment, rejectPayment } from '../../backend/src/services/paymentService';
-import { cancelSubscription } from '../../backend/src/services/subscriptionService';
+import pool from '../backend/src/db';
+import { approvePayment, createPayment, rejectPayment } from '../backend/src/services/paymentService';
+import { cancelSubscription } from '../backend/src/services/subscriptionService';
 
 const integrationDescribe = process.env.RUN_POSTGRES_INTEGRATION === 'true' ? describe : describe.skip;
 const createdUsers: string[] = [];
@@ -49,23 +49,22 @@ async function makePayment(userId: string, subscriptionId: string) {
   return result.rows[0].id as string;
 }
 
-afterEach(async () => {
-  if (createdUsers.length) {
-    await pool.query('DELETE FROM audit_logs WHERE actor_id=ANY($1::uuid[])', [createdUsers]);
-    await pool.query('DELETE FROM usuarios WHERE id=ANY($1::uuid[])', [createdUsers]);
-    createdUsers.length = 0;
-  }
-  if (createdPlans.length) {
-    await pool.query('DELETE FROM planes WHERE id=ANY($1::uuid[])', [createdPlans]);
-    createdPlans.length = 0;
-  }
-});
-
-afterAll(async () => {
-  await pool.end();
-});
-
 integrationDescribe('billing lifecycle against PostgreSQL', () => {
+  afterEach(async () => {
+    if (createdUsers.length) {
+      await pool.query('DELETE FROM audit_logs WHERE actor_id=ANY($1::uuid[])', [createdUsers]);
+      await pool.query('DELETE FROM usuarios WHERE id=ANY($1::uuid[])', [createdUsers]);
+      createdUsers.length = 0;
+    }
+    if (createdPlans.length) {
+      await pool.query('DELETE FROM planes WHERE id=ANY($1::uuid[])', [createdPlans]);
+      createdPlans.length = 0;
+    }
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
   it('serializes simultaneous approval and rejection of the same payment', async () => {
     const userId = await makeUser('approve-reject-owner');
     const adminId = await makeUser('approve-reject-admin');
