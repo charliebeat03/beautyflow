@@ -1,6 +1,78 @@
-import React,{useEffect,useState} from 'react';import Icon from '../../components/Icon';import {getMe,getMyProfile,saveProfile,createProfessionalRequest,getMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar} from '../../api';import {useToast} from '../../components/Toast';
-export default function ProfileEdit(){const[id,setId]=useState<string|null>(null),[nombre,setNombre]=useState(''),[descripcion,setDescripcion]=useState(''),[whatsapp,setWhatsapp]=useState(''),[categoria,setCategoria]=useState(''),[provincia,setProvincia]=useState(''),[municipio,setMunicipio]=useState(''),[provincias,setProvincias]=useState<any[]>([]),[municipios,setMunicipios]=useState<any[]>([]),[categorias,setCategorias]=useState<any[]>([]),[loading,setLoading]=useState(true),[cover,setCover]=useState(''),[avatar,setAvatar]=useState(''),[requestStatus,setRequestStatus]=useState<string|null>(null);const{show}=useToast();
- useEffect(()=>{(async()=>{try{const [me,ps,cs]=await Promise.all([getMe(),getProvincias(),getCategorias()]);setProvincias(Array.isArray(ps)?ps:[]);setCategorias(Array.isArray(cs)?cs:[]);const pid=me?.data?.user?.perfil_id;if(pid){const r=await getMyProfile();const p=r?.data||r;setId(pid);setNombre(p.nombre_negocio||'');setDescripcion(p.descripcion||'');setWhatsapp(p.whatsapp||'');setCover(p.foto_portada||'');setAvatar(me?.data?.user?.foto_perfil||'');setCategoria(p.categoria_id||'');if(p.provincia_id)setProvincia(p.provincia_id);if(p.municipio_id)setMunicipio(p.municipio_id)}else{const q=await getMyProfessionalRequest().catch(()=>null);setRequestStatus(q?.data?.estado||null)}}catch(e:any){show(e.message,'error')}finally{setLoading(false)}})()},[]);
- useEffect(()=>{if(!provincia){setMunicipios([]);return}getMunicipios(provincia).then((r:any)=>setMunicipios(Array.isArray(r)?r:r.municipios||[])).catch(e=>show(e.message,'error'))},[provincia]);
- async function submit(e:React.FormEvent){e.preventDefault();if(!nombre.trim()){show('El nombre del negocio es obligatorio','error');return}try{if(!id){await createProfessionalRequest({nombre_negocio:nombre.trim(),descripcion,whatsapp,categoria_id:categoria||undefined,municipio_id:municipio||undefined});setRequestStatus('PENDIENTE');show('Solicitud enviada para aprobación','success')}else{await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion,whatsapp,categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});if(avatar)await updateMyAvatar(avatar);show('Perfil guardado correctamente','success')}}catch(e:any){show(e.message,'error')}}
- if(loading)return <div className="page-card">Cargando perfil...</div>;return <div><div className="section-heading"><div><h2 style={{fontSize:20}}>{id?'Ajustes del perfil':'Solicitar acceso profesional'}</h2><span className="muted" style={{fontSize:10}}>Mantén tu información pública clara y actualizada.</span></div></div><form className="page-card" onSubmit={submit}><div className="form-grid"><div className="field"><label>Nombre del negocio</label><input value={nombre} onChange={e=>setNombre(e.target.value)} required maxLength={120}/></div><div className="field"><label>Categoría</label><select value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Selecciona una categoría</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></div><div className="field"><label>Provincia</label><select value={provincia} onChange={e=>{setProvincia(e.target.value);setMunicipio('')}}><option value="">Selecciona una provincia</option>{provincias.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}</select></div><div className="field"><label>Municipio</label><select value={municipio} disabled={!provincia} onChange={e=>setMunicipio(e.target.value)}><option value="">Selecciona un municipio</option>{municipios.map(m=><option key={m.id} value={m.id}>{m.nombre}</option>)}</select></div><div className="field"><label>WhatsApp</label><input value={whatsapp} onChange={e=>setWhatsapp(e.target.value)} placeholder="Ej. 5350000000" maxLength={30}/></div><div className="field"><label>Foto de portada</label><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const r=await uploadImage(f);setCover(r.url.startsWith('http')?r.url:`${import.meta.env.VITE_API_BASE||'http://localhost:3000'}${r.url}`);show('Portada subida','success')}catch(err:any){show(err.message,'error')}}}/></div><div className="field"><label>Foto de perfil</label><input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const f=e.target.files?.[0];if(!f)return;try{const r=await uploadImage(f);setAvatar(r.url.startsWith('http')?r.url:`${import.meta.env.VITE_API_BASE||'http://localhost:3000'}${r.url}`);show('Foto de perfil subida','success')}catch(err:any){show(err.message,'error')}}}/></div><div className="field" style={{gridColumn:'1/-1'}}><label>Descripción</label><textarea value={descripcion} onChange={e=>setDescripcion(e.target.value)} maxLength={1000} placeholder="Cuéntale a tus clientes qué haces y qué te diferencia."/></div></div><div className="actions"><a className="outline-btn" href="#/profile" style={{padding:'10px 13px',textDecoration:'none'}}>Cancelar</a><button className="primary-btn" type="submit"><Icon name="check" size={14}/>{id?'Guardar cambios':'Enviar solicitud'}</button></div>{requestStatus&&<p className="muted" style={{fontSize:10}}>Estado de solicitud: <strong>{requestStatus}</strong></p>}</form></div>}
+import React,{useEffect,useState} from 'react';
+import {getMe,getMyProfile,saveProfile,createProfessionalRequest,getMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar} from '../../api';
+import {useToast} from '../../components/Toast';
+import Icon from '../../components/Icon';
+import PageHeader from '../../components/ui/PageHeader';
+import StatePanel from '../../components/ui/StatePanel';
+import hero from '../../assets/hero/hero-home.webp';
+import defaultUser from '../../assets/defaults/default-user.jpg';
+
+const API_BASE=(import.meta.env.VITE_API_BASE||'http://localhost:3000').replace(/\/$/,'');
+function imageUrl(value:string){return value?(value.startsWith('http')?value:`${API_BASE}${value.startsWith('/')?'':'/'}${value}`):''}
+export default function ProfileEdit(){
+ const [id,setId]=useState<string|null>(null);
+ const [nombre,setNombre]=useState(''),[descripcion,setDescripcion]=useState(''),[whatsapp,setWhatsapp]=useState('');
+ const [categoria,setCategoria]=useState(''),[provincia,setProvincia]=useState(''),[municipio,setMunicipio]=useState('');
+ const [provincias,setProvincias]=useState<any[]>([]),[municipios,setMunicipios]=useState<any[]>([]),[categorias,setCategorias]=useState<any[]>([]);
+ const [loading,setLoading]=useState(true),[loadError,setLoadError]=useState('');
+ const [cover,setCover]=useState(''),[avatar,setAvatar]=useState('');
+ const [coverBusy,setCoverBusy]=useState(false),[avatarBusy,setAvatarBusy]=useState(false),[saving,setSaving]=useState(false);
+ const [requestStatus,setRequestStatus]=useState<string|null>(null);
+ const {show}=useToast();
+
+ useEffect(()=>{let active=true;(async()=>{setLoading(true);setLoadError('');try{
+  const [me,ps,cs]=await Promise.all([getMe(),getProvincias(),getCategorias()]);
+  if(!active)return;
+  setProvincias(Array.isArray(ps)?ps:ps?.provincias||[]);
+  setCategorias(Array.isArray(cs)?cs:cs?.categorias||[]);
+  setAvatar(me?.data?.user?.foto_perfil||'');
+  const pid=me?.data?.user?.perfil_id;
+  if(pid){const r=await getMyProfile();if(!active)return;const p=r?.data||r;setId(pid);setNombre(p.nombre_negocio||'');setDescripcion(p.descripcion||'');setWhatsapp(p.whatsapp||'');setCover(p.foto_portada||'');setCategoria(p.categoria_id||'');setProvincia(p.provincia_id||'');setMunicipio(p.municipio_id||'')}
+  else{const q=await getMyProfessionalRequest().catch(()=>null);if(!active)return;setRequestStatus(q?.data?.estado||q?.estado||null)}
+ }catch(e:any){if(active)setLoadError(e?.message||'No se pudo cargar tu información')}finally{if(active)setLoading(false)}})();return()=>{active=false}},[]);
+ useEffect(()=>{if(!provincia){setMunicipios([]);return}let active=true;getMunicipios(provincia).then((r:any)=>{if(active)setMunicipios(Array.isArray(r)?r:r?.municipios||[])}).catch((e:any)=>{if(active)show(e?.message||'No se pudieron cargar los municipios','error')});return()=>{active=false}},[provincia]);
+
+ async function upload(file:File,kind:'cover'|'avatar'){
+  const valid=['image/jpeg','image/png','image/webp'];
+  if(!valid.includes(file.type)){show('Usa una imagen JPG, PNG o WebP.','error');return}
+  if(file.size>5*1024*1024){show('La imagen no puede superar 5 MB.','error');return}
+  const setBusy=kind==='cover'?setCoverBusy:setAvatarBusy;setBusy(true);
+  try{const result=await uploadImage(file);const url=imageUrl(result?.url||'');if(!url)throw new Error('El servidor no devolvió la dirección de la imagen');if(kind==='cover')setCover(url);else setAvatar(url);show(kind==='cover'?'Portada actualizada':'Foto de perfil actualizada','success')}
+  catch(e:any){show(e?.message||'No se pudo subir la imagen','error')}
+  finally{setBusy(false)}
+ }
+ async function submit(e:React.FormEvent){
+  e.preventDefault();if(!nombre.trim()){show('El nombre del negocio es obligatorio','error');return}
+  if(whatsapp.trim()&&!/^[+\d\s()-]{6,30}$/.test(whatsapp.trim())){show('Revisa el número de WhatsApp.','error');return}
+  setSaving(true);
+  try{
+   if(!id){await createProfessionalRequest({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined});setRequestStatus('PENDIENTE');show('Solicitud enviada para aprobación','success')}
+   else{await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});if(avatar)await updateMyAvatar(avatar);show('Perfil guardado correctamente','success')}
+  }catch(e:any){show(e?.message||'No se pudieron guardar los cambios','error')}
+  finally{setSaving(false)}
+ }
+ if(loading)return <div className="bf-page"><PageHeader eyebrow="MI ESTUDIO" title="Mi perfil profesional"/><StatePanel kind="loading" title="Cargando tu perfil"/></div>;
+ if(loadError)return <div className="bf-page"><PageHeader eyebrow="MI ESTUDIO" title="Mi perfil profesional"/><StatePanel kind="error" title="No se pudo cargar el perfil" description={loadError} actionLabel="Volver a intentar" onAction={()=>window.location.reload()}/></div>;
+ return <div className="bf-page bf-profile-edit-page">
+  <PageHeader eyebrow="MI ESTUDIO" title={id?'Editar perfil profesional':'Solicitar perfil profesional'} description="Cuida la primera impresión: esta información ayuda a tus clientas a conocerte y encontrarte." action={id?{label:"Ver perfil público",href:'#/profile',variant:'secondary'}:undefined}/>
+  {!id&&requestStatus&&<div className="bf-profile-request-status"><span className="bf-profile-status-dot"/><div><strong>Solicitud {requestStatus.toLowerCase()}</strong><p>Tu solicitud ya está registrada. Puedes revisar o completar la información mientras se procesa.</p></div></div>}
+  <form onSubmit={submit} className="bf-profile-edit-form">
+   <section className="bf-profile-edit-card">
+    <div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">IDENTIDAD VISUAL</span><h2>Las imágenes de tu estudio</h2><p>Usa fotografías claras y actuales. JPG, PNG o WebP, máximo 5 MB cada una.</p></div></div>
+    <div className="bf-profile-image-preview"><div className="bf-profile-cover-preview"><img src={imageUrl(cover)||hero} alt="Vista previa de portada"/><label className="bf-image-change-button">{coverBusy?'Subiendo…':'Cambiar portada'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={coverBusy} onChange={e=>{const file=e.target.files?.[0];if(file)upload(file,'cover');e.currentTarget.value=''}}/></label></div><div className="bf-profile-avatar-preview"><img src={imageUrl(avatar)||defaultUser} alt="Vista previa de foto de perfil"/><label className="bf-avatar-change-button" aria-label="Cambiar foto de perfil"><Icon name="image" size={14}/><input type="file" accept="image/jpeg,image/png,image/webp" disabled={avatarBusy} onChange={e=>{const file=e.target.files?.[0];if(file)upload(file,'avatar');e.currentTarget.value=''}}/></label></div></div>
+   </section>
+   <section className="bf-profile-edit-card">
+    <div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">INFORMACIÓN PÚBLICA</span><h2>Cuéntales quién eres</h2><p>Los datos marcados son necesarios para publicar tu perfil.</p></div></div>
+    <div className="bf-profile-form-grid">
+     <label className="bf-profile-field bf-profile-field-wide">Nombre del negocio<input value={nombre} onChange={e=>setNombre(e.target.value)} required maxLength={120} placeholder="Ej. Yeli Nails Studio"/></label>
+     <label className="bf-profile-field">Especialidad<select value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Selecciona una categoría</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
+     <label className="bf-profile-field">WhatsApp<input value={whatsapp} onChange={e=>setWhatsapp(e.target.value)} placeholder="Ej. +53 5000 0000" maxLength={30} inputMode="tel"/></label>
+     <label className="bf-profile-field">Provincia<select value={provincia} onChange={e=>{setProvincia(e.target.value);setMunicipio('')}}><option value="">Selecciona una provincia</option>{provincias.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}</select></label>
+     <label className="bf-profile-field">Municipio<select value={municipio} disabled={!provincia} onChange={e=>setMunicipio(e.target.value)}><option value="">Selecciona un municipio</option>{municipios.map(m=><option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
+     <label className="bf-profile-field bf-profile-field-wide">Descripción<textarea value={descripcion} onChange={e=>setDescripcion(e.target.value)} maxLength={1000} rows={5} placeholder="Cuéntales qué servicios ofreces, cómo trabajas y qué hace especial tu estudio."/><span>{descripcion.length}/1000 caracteres</span></label>
+    </div>
+   </section>
+   <div className="bf-profile-edit-actions"><a className="bf-button bf-button-secondary" href="#/">Cancelar</a><button className="bf-button bf-button-primary" disabled={saving||coverBusy||avatarBusy}>{saving?'Guardando…':id?'Guardar cambios':'Enviar solicitud'}</button></div>
+  </form>
+ </div>;
+}
