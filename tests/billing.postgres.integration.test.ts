@@ -143,4 +143,38 @@ integrationDescribe('billing lifecycle against PostgreSQL', () => {
       expect(row.renovacion_estado).toBe('ACTIVE');
     }
   }, 20000);
+  it('allows a fresh payment submission after the previous attempt was rejected', async () => {
+    const userId = await makeUser('retry-after-rejection');
+    const adminId = await makeUser('retry-after-rejection-admin');
+    const planId = await makePlan();
+    const subscriptionId = await makeSubscription(userId, planId, 'PENDING_PAYMENT');
+    const firstPaymentId = await makePayment(userId, subscriptionId);
+
+    await rejectPayment(firstPaymentId, 'Referencia ilegible', adminId);
+    const retry = await createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-retry');
+
+    const states = await pool.query(
+      'SELECT estado FROM pagos WHERE suscripcion_id=$1 ORDER BY creado_en,id',
+      [subscriptionId]
+    );
+    expect(retry.id).not.toBe(firstPaymentId);
+    expect(states.rows.map((row:any) => row.estado).sort()).toEqual(['PENDIENTE', 'RECHAZADO']);
+  }, 20000);
+
+  it('does not duplicate cancellation audit events when cancellation is repeated', async () => {
+    const userId = await makeUser('repeat-cancellation');
+    const planId = await makePlan();
+    const subscriptionId = await makeSubscription(userId, planId, 'ACTIVE');
+
+    await cancelSubscription(subscriptionId, userId);
+    await cancelSubscription(subscriptionId, userId);
+
+    const events = await pool.query(
+      `SELECT count(*)::int total FROM audit_logs
+       WHERE actor_id=$1 AND accion='SUBSCRIPTION_CANCELLED' AND meta->>'suscripcion_id'=$2`,
+      [userId, subscriptionId]
+    );
+    expect(events.rows[0].total).toBe(1);
+  }, 20000);
+
 });
