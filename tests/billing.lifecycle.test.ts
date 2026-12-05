@@ -82,4 +82,18 @@ describe('subscription and manual payment invariants', () => {
     expect(paymentController).toContain('paymentService.rejectPayment(id, parsed.data.razon, user.id)');
     expect(paymentController).toContain('rejectPaymentSchema.safeParse(req.body ?? {})');
   });
+  it('records subscription cancellation only when the transaction changes its state', () => {
+    expect(subscriptionService).toContain("let cancellationApplied=false");
+    expect(subscriptionService).toContain("if(cancelled&&cancellationApplied)");
+    expect(subscriptionService).toContain("logAction(usuarioId,'SUBSCRIPTION_CANCELLED'");
+    expect(subscriptionService).toContain("estado_anterior:previousState,estado_nuevo:'CANCELLED'");
+    expect(subscriptionService).toContain("estado='RECHAZADO',razon_rechazo=COALESCE");
+  });
+
+  it('records paid renewal requests and immediate free-plan renewals separately', () => {
+    expect(subscriptionService).toContain("renewed.estado==='PENDING_PAYMENT'?'SUBSCRIPTION_RENEWAL_REQUESTED':'SUBSCRIPTION_RENEWED'");
+    expect(subscriptionService).toContain("logAction(initial.usuario_id,action");
+    expect(subscriptionService).toContain('suscripcion_origen_id:id');
+  });
+
 });
