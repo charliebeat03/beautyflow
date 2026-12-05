@@ -79,6 +79,7 @@ describe('subscription and manual payment invariants', () => {
     const paymentController = fs.readFileSync('backend/src/controllers/paymentController.ts', 'utf8');
     expect(paymentService).toContain("logAction(adminId,'PAYMENT_REJECTED'");
     expect(paymentService).toContain('razon_rechazo:reason');
-    expect(paymentController).toContain('paymentService.rejectPayment(id, razon, user.id)');
+    expect(paymentController).toContain('paymentService.rejectPayment(id, parsed.data.razon, user.id)');
+    expect(paymentController).toContain('rejectPaymentSchema.safeParse(req.body ?? {})');
   });
 });
