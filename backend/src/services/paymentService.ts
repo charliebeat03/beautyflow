@@ -67,6 +67,15 @@ export async function approvePayment(pagoId:string,adminId:string){
  }
  return approved;
 }
-export async function rejectPayment(pagoId:string,razon?:string){const res=await query(`UPDATE pagos SET estado='RECHAZADO',razon_rechazo=$2 WHERE id=$1 AND estado='PENDIENTE' RETURNING *`,[pagoId,razon||null]);return res.rows[0];}
+export async function rejectPayment(pagoId:string,razon?:string,adminId?:string){
+ const reason=razon?.trim()||null;
+ const res=await query(`UPDATE pagos SET estado='RECHAZADO',razon_rechazo=$2 WHERE id=$1 AND estado='PENDIENTE' RETURNING *`,[pagoId,reason]);
+ const rejected=res.rows[0];
+ if(rejected&&adminId){
+  try{await logAction(adminId,'PAYMENT_REJECTED',{pago_id:pagoId,suscripcion_id:rejected.suscripcion_id,razon_rechazo:reason});}
+  catch(err){console.warn('Could not write payment rejection audit log:',err);}
+ }
+ return rejected;
+}
 export async function refundPayment(pagoId:string){const res=await query(`UPDATE pagos SET estado='REEMBOLSADO' WHERE id=$1 AND estado='APROBADO' RETURNING *`,[pagoId]);return res.rows[0];}
 export async function getPaymentStats(){const res=await query(`SELECT COUNT(*) total_payments,COUNT(*) FILTER(WHERE estado='APROBADO') approved_payments,COUNT(*) FILTER(WHERE estado='PENDIENTE') pending_payments,COUNT(*) FILTER(WHERE estado='RECHAZADO') rejected_payments,COALESCE(SUM(monto) FILTER(WHERE estado='APROBADO'),0) total_approved FROM pagos`);return res.rows[0];}
