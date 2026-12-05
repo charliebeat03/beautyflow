@@ -112,4 +112,9 @@ describe('subscription and manual payment invariants', () => {
     expect(planSelector).toContain('pendingPayment?<div className="bf-payment-pending"');
   });
 
+  it('labels the payment reference as text rather than suggesting an unsupported file upload', () => {
+    expect(planSelector).toContain('Referencia de pago (opcional)');
+    expect(planSelector).not.toContain('Referencia o comprobante (opcional)');
+  });
+
 });
