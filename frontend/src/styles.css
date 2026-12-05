@@ -635,6 +635,7 @@ body{overflow-x:hidden}
 .bf-admin-payment-meta span{padding:5px 8px;border-radius:99px;background:var(--surface);color:var(--muted);font-size:9px}
 .bf-admin-payment-actions{display:flex;gap:7px;margin-top:13px}
 .bf-admin-payment-actions .bf-button{font-size:10px;padding:8px 11px}
+.bf-payment-rejected-notice{margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--warning) 42%,var(--line));border-radius:12px;background:var(--surface-2)}.bf-payment-rejected-notice strong{display:block;font-size:12px}.bf-payment-rejected-notice p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.5}
 .bf-admin-payment-confirm-note{margin:0;color:var(--muted);font-size:10px;line-height:1.55}
 .bf-admin-reject-form{display:flex;flex-direction:column;gap:10px;margin-top:13px}
 .bf-admin-reject-form label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:700}
