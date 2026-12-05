@@ -52,6 +52,15 @@ describe('subscription and manual payment invariants', () => {
     expect(subscriptionController).toContain("user.rol_nombre !== 'PROFESIONAL' && user.rol_nombre !== 'SUPERADMIN'");
   });
 
+  it('serializes rejection with approval using the same user-subscription-payment lock order', () => {
+    expect(paymentService).toContain('export async function rejectPayment(pagoId:string,razon:string|undefined,adminId:string)');
+    expect(paymentService).toContain('const rejected=await withTransaction(async client=>');
+    expect(paymentService).toContain('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE');
+    expect(paymentService).toContain('SELECT id,estado FROM suscripciones WHERE id=$1 AND usuario_id=$2 FOR UPDATE');
+    expect(paymentService).toContain("AND estado='PENDIENTE' RETURNING *");
+    expect(paymentService).toContain("if(sub.rows[0].estado!=='PENDING_PAYMENT')");
+  });
+
   it('records the administrator and rejection reason in the audit trail', () => {
     const paymentController = fs.readFileSync('backend/src/controllers/paymentController.ts', 'utf8');
     expect(paymentService).toContain("logAction(adminId,'PAYMENT_REJECTED'");
