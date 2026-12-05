@@ -105,4 +105,11 @@ describe('subscription and manual payment invariants', () => {
     expect(subscriptionService).toContain("SELECT id FROM usuarios WHERE id=$1 FOR UPDATE");
   });
 
+  it('explains a rejected payment and exposes the retry path while subscription remains pending', () => {
+    expect(planSelector).toContain("const rejectedPayment=useMemo");
+    expect(planSelector).toContain('El pago anterior fue rechazado');
+    expect(planSelector).toContain('Puedes corregir la referencia y registrar un nuevo pago');
+    expect(planSelector).toContain('pendingPayment?<div className="bf-payment-pending"');
+  });
+
 });
