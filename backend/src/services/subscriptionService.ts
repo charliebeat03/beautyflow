@@ -1,5 +1,6 @@
 import { query, withTransaction } from '../db/index';
 import { calculatePlanTotalPrice } from './planPricing';
+import { logAction } from './auditService';
 
 export async function listPlans() {
   const res = await query('SELECT * FROM planes WHERE activo = true ORDER BY precio_monthly ASC, duracion_dias ASC');
@@ -67,22 +68,30 @@ export async function createSubscription(usuarioId:string,planId:string){
 }
 export async function getSubscriptionByUserId(usuarioId:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje,p.periodo FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.usuario_id=$1 ORDER BY s.created_at DESC LIMIT 1`,[usuarioId]);return res.rows[0];}
 export async function cancelSubscription(id:string,usuarioId:string){
- return withTransaction(async client=>{
+ let cancellationApplied=false;
+ const cancelled=await withTransaction(async client=>{
   const current=await client.query(`SELECT * FROM suscripciones WHERE id=$1 AND usuario_id=$2 FOR UPDATE`,[id,usuarioId]);
   const subscription=current.rows[0];
   if(!subscription)return null;
   if(!['ACTIVE','PENDING_PAYMENT'].includes(subscription.estado))return subscription;
   const updated=await client.query(`UPDATE suscripciones SET estado='CANCELLED',cancelled_at=now(),renovacion_manual=true WHERE id=$1 AND usuario_id=$2 AND estado IN ('ACTIVE','PENDING_PAYMENT') RETURNING *`,[id,usuarioId]);
+  if(!updated.rows[0])return subscription;
   await client.query(`UPDATE pagos SET estado='RECHAZADO',razon_rechazo=COALESCE(razon_rechazo,'Suscripción cancelada por el profesional') WHERE suscripcion_id=$1 AND estado='PENDIENTE'`,[id]);
-  return updated.rows[0]||subscription;
+  cancellationApplied=true;
+  return updated.rows[0];
  });
+ if(cancelled&&cancellationApplied){
+  try{await logAction(usuarioId,'SUBSCRIPTION_CANCELLED',{suscripcion_id:id,plan_id:cancelled.plan_id,estado_anterior:cancelled.estado==='CANCELLED'?'ACTIVE_OR_PENDING':'UNKNOWN',estado_nuevo:'CANCELLED'});}
+  catch(err){console.warn('Could not write subscription cancellation audit log:',err);}
+ }
+ return cancelled;
 }
 export async function history(usuarioId:string){const r=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.duracion_dias FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.usuario_id=$1 ORDER BY s.created_at DESC`,[usuarioId]);return r.rows;}
 export async function updateSubscriptionStatus(id:string,estado:string){const res=await query('UPDATE suscripciones SET estado=$1 WHERE id=$2 RETURNING *',[estado,id]);return res.rows[0];}
 export async function renewSubscription(id:string){
  const initial=await getSubscriptionById(id);
  if(!initial)return null;
- return withTransaction(async client=>{
+ const renewed=await withTransaction(async client=>{
   await client.query('SELECT id FROM usuarios WHERE id=$1 FOR UPDATE',[initial.usuario_id]);
   const currentResult=await client.query(`SELECT s.*,p.precio_monthly,p.duracion_dias,p.periodo,p.descuento_porcentaje
     FROM suscripciones s JOIN planes p ON p.id=s.plan_id
@@ -105,6 +114,12 @@ export async function renewSubscription(id:string){
   const vence=new Date(base.getTime()+duration*86400000);
   return (await client.query(`UPDATE suscripciones SET estado='ACTIVE',inicio=COALESCE(inicio,now()),vence=$1 WHERE id=$2 AND estado IN ('ACTIVE','EXPIRED') RETURNING *`,[vence,id])).rows[0];
  });
+ if(renewed){
+  const action=renewed.estado==='PENDING_PAYMENT'?'SUBSCRIPTION_RENEWAL_REQUESTED':'SUBSCRIPTION_RENEWED';
+  try{await logAction(initial.usuario_id,action,{suscripcion_id:renewed.id,suscripcion_origen_id:id,plan_id:renewed.plan_id,estado_nuevo:renewed.estado,vence:renewed.vence||null});}
+  catch(err){console.warn('Could not write subscription renewal audit log:',err);}
+ }
+ return renewed;
 }
 export async function getSubscriptionById(id:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje,p.periodo FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.id=$1 LIMIT 1`,[id]);return res.rows[0];}
 export async function expireActiveSubscriptions(){const res=await query(`UPDATE suscripciones SET estado='EXPIRED' WHERE estado='ACTIVE' AND vence IS NOT NULL AND vence<=now() RETURNING id,usuario_id`);return res.rows;}
