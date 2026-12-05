@@ -51,4 +51,11 @@ describe('subscription and manual payment invariants', () => {
     expect(subscriptionController).toContain("user.rol_nombre!=='PROFESIONAL'&&user.rol_nombre!=='SUPERADMIN'");
     expect(subscriptionController).toContain("user.rol_nombre !== 'PROFESIONAL' && user.rol_nombre !== 'SUPERADMIN'");
   });
+
+  it('records the administrator and rejection reason in the audit trail', () => {
+    const paymentController = fs.readFileSync('backend/src/controllers/paymentController.ts', 'utf8');
+    expect(paymentService).toContain("logAction(adminId,'PAYMENT_REJECTED'");
+    expect(paymentService).toContain('razon_rechazo:reason');
+    expect(paymentController).toContain('paymentService.rejectPayment(id, razon, user.id)');
+  });
 });
