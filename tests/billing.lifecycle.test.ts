@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
+import { rejectPaymentSchema } from '../backend/src/schemas/payment.schema';
 
 const paymentService = fs.readFileSync('backend/src/services/paymentService.ts', 'utf8');
 const subscriptionService = fs.readFileSync('backend/src/services/subscriptionService.ts', 'utf8');
@@ -59,6 +60,19 @@ describe('subscription and manual payment invariants', () => {
     expect(paymentService).toContain('SELECT id,estado FROM suscripciones WHERE id=$1 AND usuario_id=$2 FOR UPDATE');
     expect(paymentService).toContain("AND estado='PENDIENTE' RETURNING *");
     expect(paymentService).toContain("if(sub.rows[0].estado!=='PENDING_PAYMENT')");
+  });
+
+  it('validates and normalizes the optional rejection reason', () => {
+    expect(rejectPaymentSchema.safeParse({}).success).toBe(true);
+    expect(rejectPaymentSchema.safeParse({ razon: '  No se pudo verificar  ' }).data?.razon).toBe('No se pudo verificar');
+    expect(rejectPaymentSchema.safeParse({ razon: 'x'.repeat(501) }).success).toBe(false);
+    expect(rejectPaymentSchema.safeParse({ razon: 42 }).success).toBe(false);
+  });
+
+  it('rejects a payment only while its subscription remains pending', () => {
+    expect(paymentService).toContain("if(sub.rows[0].estado!=='PENDING_PAYMENT')");
+    expect(paymentService).toContain("WHERE id=$1 AND suscripcion_id=$3 AND estado='PENDIENTE' RETURNING *");
+    expect(paymentService).toContain('await client.query(\'SELECT id FROM usuarios WHERE id=$1 FOR UPDATE\',[paymentRef.usuario_id])');
   });
 
   it('records the administrator and rejection reason in the audit trail', () => {
