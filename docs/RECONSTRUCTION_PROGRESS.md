@@ -222,3 +222,10 @@ PR borrador: https://github.com/charliebeat03/beautyflow/pull/1
 - Se añadió una prueba estática para asegurar que los tres puntos mantienen esa conversión.
 - La distribución del aviso de horario liberado ahora separa la notificación interna del envío push por destinatario. Un fallo de un canal o de un cliente no interrumpe los avisos a los demás.
 - La solución asume que los horarios de BeautyFlow corresponden a Cuba; si se habilitan profesionales en otros países, habrá que guardar una zona horaria por perfil y usarla en estas operaciones.
+
+
+## Corrección de prueba de esquema de planes (5 dic 2026)
+
+- La CI integral encontró que la prueba de precio vacío/plan gratuito importaba `planSchema` y después declaraba otra constante con el mismo nombre para guardar el texto del archivo. En ejecución, el test terminaba llamando `safeParse` sobre el texto en lugar del esquema Zod.
+- Renombrada la variable de lectura estática a `planSchemaSource`; las comprobaciones de estructura usan ese texto y la validación funcional invoca el esquema Zod importado.
+- El fallo era del test, no del validador de producción. La nueva ejecución de CI debe confirmar la corrección; no se considera aprobada hasta verla finalizar.
