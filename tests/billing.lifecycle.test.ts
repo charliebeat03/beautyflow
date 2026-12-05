@@ -40,7 +40,7 @@ describe('subscription and manual payment invariants', () => {
 
   it('invalidates pending payments when the owner cancels a subscription', () => {
     expect(subscriptionService).toContain("estado='RECHAZADO',razon_rechazo=COALESCE");
-    expect(subscriptionService).toContain("WHERE suscripcion_id=$1 AND estado='PENDIENTE'");
+    expect(subscriptionService).toContain("WHERE suscripcion_id=ANY($1::uuid[]) AND estado='PENDIENTE'");
   });
 
   it('keeps an active paid subscription active while preparing its next paid period', () => {
@@ -83,10 +83,11 @@ describe('subscription and manual payment invariants', () => {
     expect(paymentController).toContain('rejectPaymentSchema.safeParse(req.body ?? {})');
   });
   it('records subscription cancellation only when the transaction changes its state', () => {
-    expect(subscriptionService).toContain("let cancellationApplied=false");
-    expect(subscriptionService).toContain("if(cancelled&&cancellationApplied)");
+    expect(subscriptionService).toContain("const cancelledRows=await withTransaction(async client=>");
+    expect(subscriptionService).toContain("if(cancelledRows===null)return null;");
+    expect(subscriptionService).toContain("if(!updated.rows.length)return []");
     expect(subscriptionService).toContain("logAction(usuarioId,'SUBSCRIPTION_CANCELLED'");
-    expect(subscriptionService).toContain("estado_anterior:previousState,estado_nuevo:'CANCELLED'");
+    expect(subscriptionService).toContain("estado_anterior:cancelled.estado_anterior");
     expect(subscriptionService).toContain("estado='RECHAZADO',razon_rechazo=COALESCE");
   });
 
