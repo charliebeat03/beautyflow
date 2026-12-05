@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import { planSchema } from '../backend/src/schemas/plan.schema';
 
-const planSchema = fs.readFileSync('backend/src/schemas/plan.schema.ts', 'utf8');
+const planSchemaSource = fs.readFileSync('backend/src/schemas/plan.schema.ts', 'utf8');
 const subscriptionService = fs.readFileSync('backend/src/services/subscriptionService.ts', 'utf8');
 const adminController = fs.readFileSync('backend/src/controllers/adminController.ts', 'utf8');
 const adminRoutes = fs.readFileSync('backend/src/routes/admin.ts', 'utf8');
@@ -10,7 +10,7 @@ const adminUI = fs.readFileSync('frontend/src/pages/Admin/AdminOperations.tsx', 
 
 describe('superadmin subscription plan management', () => {
   it('validates plan period, duration, discount and CUP pricing inputs', () => {
-    expect(planSchema).toContain("z.enum(['MENSUAL','TRIMESTRAL','SEMESTRAL','ANUAL','PERSONALIZADO'])");
+    expect(planSchemaSource).toContain("z.enum(['MENSUAL','TRIMESTRAL','SEMESTRAL','ANUAL','PERSONALIZADO'])");
     expect(planSchema).toContain('descuento_porcentaje: z.coerce.number().min(0).max(100)');
     expect(planSchema).toContain('duracion_dias: z.coerce.number().int().min(1)');
     expect(planSchema).toContain('La duración debe coincidir con el período seleccionado');
