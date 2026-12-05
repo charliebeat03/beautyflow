@@ -96,4 +96,12 @@ describe('subscription and manual payment invariants', () => {
     expect(subscriptionService).toContain('suscripcion_origen_id:id');
   });
 
+  it('cancels a queued renewal when the active subscription is cancelled', () => {
+    expect(subscriptionService).toContain("WHERE usuario_id=$1 AND (id=$2 OR estado='PENDING_PAYMENT')");
+    expect(subscriptionService).toContain("target.estado==='ACTIVE'");
+    expect(subscriptionService).toContain("suscripcion_principal_id:id");
+    expect(subscriptionService).toContain("WHERE suscripcion_id=ANY($1::uuid[]) AND estado='PENDIENTE'");
+    expect(subscriptionService).toContain("SELECT id FROM usuarios WHERE id=$1 FOR UPDATE");
+  });
+
 });
