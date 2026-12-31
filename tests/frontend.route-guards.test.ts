@@ -3,6 +3,9 @@ import fs from 'fs';
 
 const app = fs.readFileSync('frontend/src/App.tsx', 'utf8');
 const styles = fs.readFileSync('frontend/src/styles.css', 'utf8');
+const layouts = fs.readFileSync('frontend/src/layouts/AppLayouts.tsx', 'utf8');
+const home = fs.readFileSync('frontend/src/pages/Home.tsx', 'utf8');
+const profile = fs.readFileSync('frontend/src/pages/Profile/ProfileView.tsx', 'utf8');
 
 describe('frontend route access policy', () => {
   it('waits for session resolution before rendering protected routes', () => {
@@ -15,6 +18,19 @@ describe('frontend route access policy', () => {
     expect(app).toContain("role === 'PROFESIONAL'");
     expect(app).toContain("route.name === 'admin' || route.name === 'audit'");
     expect(app).toContain("role === 'SUPERADMIN'");
+  });
+
+  it('separates a client account from public professional profiles', () => {
+    expect(app).toContain("route.name === 'profile' && !route.id && !route.slug");
+    expect(app).toContain('<ClientAccount/>');
+    expect(profile).toContain('precio_estimado');
+    expect(profile).not.toContain('precio_referencia');
+  });
+
+  it('preserves the tester client journey in mobile navigation', () => {
+    expect(layouts).toContain("['reservations','Reservas','#/reservations']");
+    expect(home).toContain('href="#/reservations"');
+    expect(home).toContain('href="#/favorites"');
   });
 
   it('uses restrained Liquid Glass, ambient gradients and reduced-motion fallbacks', () => {\n    expect(styles).toContain('backdrop-filter:blur(20px) saturate(145%)');\n    expect(styles).toContain('radial-gradient(ellipse at 8% 0%');\n    expect(styles).toContain('@media(prefers-reduced-motion:reduce)');\n  });\n\n  it('does not grant testers administrator permissions', () => {
