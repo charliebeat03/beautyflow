@@ -4,6 +4,7 @@ import fs from 'fs';
 const migration=fs.readFileSync('migrations/023-saas-operations-and-notification-idempotency.sql','utf8');
 const service=fs.readFileSync('backend/src/services/notificationsService.ts','utf8');
 const socket=fs.readFileSync('backend/src/index.ts','utf8');
+const clientSocket=fs.readFileSync('frontend/src/lib/socket.ts','utf8');
 const reservations=fs.readFileSync('backend/src/services/reservationService.ts','utf8');
 const billing=fs.readFileSync('backend/src/services/paymentService.ts','utf8');
 const lifecycle=fs.readFileSync('backend/src/services/subscriptionService.ts','utf8');
@@ -20,6 +21,8 @@ describe('notification delivery and idempotency',()=>{
  it('authenticates user sockets before joining their private notification room',()=>{
   expect(socket).toContain('socket.data as any).user');
   expect(socket).toContain('socket.join(`user_${connectedUser.id}`)');
+  expect(socket).toContain('credentials: true');
+  expect(clientSocket).toContain('withCredentials: true');
  });
  it('centralizes reservation push delivery and uses stable event keys',()=>{
   expect(reservations).toContain('reservation:${created.id}:professional');
