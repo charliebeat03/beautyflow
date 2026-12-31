@@ -401,3 +401,82 @@ No intenta reemplazar WhatsApp.
 Estado:
 
 Aprobada.
+
+
+---
+
+# DECISIÓN 021
+
+## Arquitectura objetivo y stack
+
+Decisión:
+
+Mantener monolito modular, React/Vite, Express/TypeScript y PostgreSQL. Mantener `pg` y SQL parametrizado hasta que exista una razón medible para introducir un ORM. Mantener Socket.IO como canal realtime del MVP y no duplicarlo con otro servicio realtime sin necesidad.
+
+Motivo:
+
+Aprovechar el trabajo existente y reducir complejidad, peso y coste.
+
+Estado:
+
+Aprobada el 31-12-2026.
+
+Referencia: `docs/TARGET_ARCHITECTURE.md`.
+
+---
+
+# DECISIÓN 022
+
+## Tenant root del MVP
+
+Decisión:
+
+Utilizar `perfiles_profesionales.id` como ámbito del negocio en el modelo actual. Obtener `perfil_id` desde la identidad autenticada y validar ownership en cada operación. Si el producto evoluciona a negocios con múltiples miembros o sucursales, introducir una entidad `negocios` y membresías explícitas.
+
+Motivo:
+
+El esquema actual ya relaciona los recursos profesionales mediante `perfil_id` y limita el MVP a un perfil por usuario.
+
+Estado:
+
+Aprobada como modelo de MVP; su implementación y endurecimiento se validarán en fases 2 y 12.
+
+---
+
+# DECISIÓN 023
+
+## Sistema visual y motion
+
+Decisión:
+
+Adoptar dirección Editorial Beauty-Tech / Soft Premium con Liquid Glass selectivo, superficies base legibles, gradientes ambientales, iluminación sutil y motion design funcional. Todos los efectos deben tener fallback y respetar reduced motion.
+
+Motivo:
+
+Diferenciar el producto sin perjudicar accesibilidad, rendimiento ni usabilidad.
+
+Estado:
+
+Aprobada como dirección visual el 31-12-2026.
+
+Referencia: `docs/DESIGN_SYSTEM_DIRECTION.md`.
+
+---
+
+# DECISIÓN 024
+
+## Plan maestro de transformación
+
+Decisión:
+
+Ejecutar exactamente 17 fases distribuidas en cuatro etapas: 0–3, 4–7, 8–11 y 12–16. Integrar cada etapa en `main`, verificarla después del merge y esperar autorización antes de iniciar la siguiente.
+
+Motivo:
+
+Control de calidad, trazabilidad y evitar que ramas secundarias se conviertan en versiones paralelas del producto.
+
+Estado:
+
+Aprobada por el propietario el 31-12-2026.
+
+Referencia: `docs/MASTER_TRANSFORMATION_PLAN.md`.
