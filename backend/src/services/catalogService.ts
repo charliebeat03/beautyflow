@@ -83,3 +83,8 @@ export async function findCatalogById(id: string) {
 export async function listCatalogImageUrls(catalogoId:string,perfilId:string){
  const r=await query(`SELECT ci.url,p.usuario_id FROM catalogo_imagenes ci JOIN catalogo c ON c.id=ci.catalogo_id JOIN perfiles_profesionales p ON p.id=c.perfil_id WHERE ci.catalogo_id=$1 AND c.perfil_id=$2`,[catalogoId,perfilId]);return r.rows;
 }
+
+export async function listCatalogImageUrls(catalogoId:string){
+ const r=await query(`SELECT ci.url,p.usuario_id AS owner_id FROM catalogo_imagenes ci JOIN catalogo c ON c.id=ci.catalogo_id JOIN perfiles_profesionales p ON p.id=c.perfil_id WHERE c.id=$1`,[catalogoId]);
+ return r.rows;
+}
