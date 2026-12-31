@@ -1,7 +1,14 @@
 import { Request, Response } from 'express';
+import {randomUUID} from 'crypto';
+import {runWithDbContext} from '../db/context';
 import { registerSchema, loginSchema } from '../schemas/auth.schema';
 import * as authService from '../services/authService';
-import { signAccessToken, signRefreshToken, verifyRefreshToken, getTokenExpiryIso } from '../lib/jwt';
+import {
+  signAccessToken,
+  signRefreshToken,
+  verifyRefreshToken,
+  getTokenExpiryIso
+} from '../lib/jwt';
 import { getCookieOptions } from '../lib/cookies';
 import { comparePassword } from '../lib/password';
 import { deleteStoredImage } from './mediaController';
@@ -12,64 +19,80 @@ function safeUser(user: any) {
   return rest;
 }
 
-export async function register(req: Request, res: Response) {
-  const parse = registerSchema.safeParse(req.body);
-  if (!parse.success) return res.status(400).json({ success: false, message: parse.error.message });
+function clearAuthCookies(res: Response) {
+  const options = getCookieOptions();
+  const clearOptions = {
+    httpOnly: true,
+    secure: options.secure,
+    sameSite: options.sameSite,
+    path: '/'
+  };
+  res.clearCookie('accessToken', clearOptions as any);
+  res.clearCookie('refreshToken', clearOptions as any);
+}
 
-  const { nombre, apellido, email, telefono, password } = parse.data;
+export async function register(req: Request, res: Response) {
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, message: parsed.error.message });
+  }
+
+  const { nombre, apellido, email, telefono, password } = parsed.data;
   const existing = await authService.findUserByEmail(email);
   if (existing) return res.status(409).json({ success: false, message: 'Email already registered' });
 
-  // default role: CLIENTE
   const role = await authService.findRoleByName('CLIENTE');
+  const userId=randomUUID();
   let user;
   try {
-    user = await authService.createUser({ nombre, apellido, email, telefono, password, rol_id: role?.id || null });
-  } catch (err: any) {
-    if (err?.code === '23505') return res.status(409).json({ success: false, message: 'Email already registered' });
-    throw err;
+    user = await runWithDbContext({userId,role:'CLIENTE'},()=>authService.createUser({
+      id:userId,nombre, apellido, email, telefono, password, rol_id: role?.id || null
+    }));
+  } catch (error: any) {
+    if (error?.code === '23505') {
+      return res.status(409).json({ success: false, message: 'Email already registered' });
+    }
+    throw error;
   }
 
   const payload = { sub: user.id, email: user.email, role: role?.nombre || 'CLIENTE' };
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken(payload);
+  await runWithDbContext({userId:user.id,role:'CLIENTE'},()=>authService.saveRefreshToken(user.id, refreshToken, getTokenExpiryIso(refreshToken)));
 
-  // store refresh token (use decode to read expiry)
-  const expiresAt = getTokenExpiryIso(refreshToken);
-  await authService.saveRefreshToken(user.id, refreshToken, expiresAt);
-
-  // set cookies
   const cookieOptions = getCookieOptions();
   res.cookie('accessToken', accessToken, cookieOptions as any);
   res.cookie('refreshToken', refreshToken, cookieOptions as any);
-
   return res.status(201).json({ success: true, data: { user: safeUser(user) } });
 }
 
 export async function login(req: Request, res: Response) {
-  const parse = loginSchema.safeParse(req.body);
-  if (!parse.success) return res.status(400).json({ success: false, message: parse.error.message });
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ success: false, message: parsed.error.message });
+  }
 
-  const { email, password } = parse.data;
+  const { email, password } = parsed.data;
   const user = await authService.findUserByEmail(email);
   if (!user) return res.status(401).json({ success: false, message: 'Invalid credentials' });
 
-  const ok = await comparePassword(password, user.password_hash || '');
-  if (!ok) return res.status(401).json({ success: false, message: 'Invalid credentials' });
+  const passwordMatches = await comparePassword(password, user.password_hash || '');
+  if (!passwordMatches) return res.status(401).json({ success: false, message: 'Invalid credentials' });
+  if (user.activo === false || user.deleted_at) {
+    return res.status(403).json({ success: false, message: 'Account inactive' });
+  }
 
-  const role = user.rol_id ? await authService.findRoleById(user.rol_id) : await authService.findRoleByName('CLIENTE');
+  const role = user.rol_id
+    ? await authService.findRoleById(user.rol_id)
+    : await authService.findRoleByName('CLIENTE');
   const payload = { sub: user.id, email: user.email, role: role?.nombre || 'CLIENTE' };
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken(payload);
+  await runWithDbContext({userId:user.id,role:role?.nombre||'CLIENTE'},()=>authService.saveRefreshToken(user.id, refreshToken, getTokenExpiryIso(refreshToken)));
 
-  // save refresh token (use decode to read expiry)
-  const expiresAtLogin = getTokenExpiryIso(refreshToken);
-  await authService.saveRefreshToken(user.id, refreshToken, expiresAtLogin);
-
-  const cookieOptionsLogin = getCookieOptions();
-  res.cookie('accessToken', accessToken, cookieOptionsLogin as any);
-  res.cookie('refreshToken', refreshToken, cookieOptionsLogin as any);
-
+  const cookieOptions = getCookieOptions();
+  res.cookie('accessToken', accessToken, cookieOptions as any);
+  res.cookie('refreshToken', refreshToken, cookieOptions as any);
   return res.json({ success: true, data: { user: safeUser(user) } });
 }
 
@@ -78,45 +101,64 @@ export async function refresh(req: Request, res: Response) {
   if (!token) return res.status(401).json({ success: false, message: 'No refresh token' });
 
   try {
-    const payload = verifyRefreshToken(token);
-    const stored = await authService.findRefreshToken(token);
-    if (!stored) return res.status(401).json({ success: false, message: 'Invalid refresh token' });
+    const payload = verifyRefreshToken(String(token));
+    const stored = await runWithDbContext({userId:String(payload.sub),role:String(payload.role||'')},()=>authService.findRefreshToken(String(token)));
+    if (!stored || stored.usuario_id !== payload.sub) {
+      return res.status(401).json({ success: false, message: 'Invalid refresh token' });
+    }
 
-    const newAccess = signAccessToken({ sub: payload.sub, email: payload.email, role: payload.role });
-    const newRefresh = signRefreshToken({ sub: payload.sub, email: payload.email, role: payload.role });
+    const newAccess = signAccessToken({
+      sub: payload.sub, email: payload.email, role: payload.role
+    });
+    const newRefresh = signRefreshToken({
+      sub: payload.sub, email: payload.email, role: payload.role
+    });
+    const rotated = await runWithDbContext({userId:String(payload.sub),role:String(payload.role||'')},()=>authService.rotateRefreshToken(
+      String(payload.sub), String(token), newRefresh, getTokenExpiryIso(newRefresh)
+    ));
 
-    // rotate tokens: delete old, store new
-    await authService.deleteRefreshToken(token);
-    const expiresNew = getTokenExpiryIso(newRefresh);
-    await authService.saveRefreshToken(payload.sub, newRefresh, expiresNew);
+    if (!rotated) {
+      return res.status(401).json({ success: false, message: 'Refresh token already used' });
+    }
 
-    const cookieOptionsRef = getCookieOptions();
-    res.cookie('accessToken', newAccess, cookieOptionsRef as any);
-    res.cookie('refreshToken', newRefresh, cookieOptionsRef as any);
-
+    const cookieOptions = getCookieOptions();
+    res.cookie('accessToken', newAccess, cookieOptions as any);
+    res.cookie('refreshToken', newRefresh, cookieOptions as any);
     return res.json({ success: true });
-  } catch (err) {
+  } catch {
     return res.status(401).json({ success: false, message: 'Invalid refresh token' });
   }
 }
 
 export async function logout(req: Request, res: Response) {
   const token = req.cookies?.refreshToken || req.body?.refreshToken || req.headers['x-refresh-token'];
-  if (token) {
-    await authService.deleteRefreshToken(token as string);
-  }
-  res.clearCookie('accessToken');
-  res.clearCookie('refreshToken');
+  if (token) { try { const payload=verifyRefreshToken(String(token)); await runWithDbContext({userId:String(payload.sub),role:String(payload.role||'')},()=>authService.deleteRefreshToken(String(token))); } catch { /* expired or invalid tokens are simply cleared */ } }
+  clearAuthCookies(res);
   return res.json({ success: true });
 }
 
-export async function updateMyAvatar(req: Request,res: Response){
- const user=req.user;if(!user)return res.status(401).json({message:'Not authenticated'});const url=String(req.body?.url||'');try{new URL(url)}catch{return res.status(400).json({message:'URL inválida'})}const previous=user.foto_perfil;const r=await authService.updateUserAvatar(user.id,url);if(previous&&previous!==url){try{await deleteStoredImage(previous,user.id)}catch(err){console.warn('Could not remove previous avatar image:',err)}}return res.json({success:true,data:r});
+export async function updateMyAvatar(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ message: 'Not authenticated' });
+
+  const url = String(req.body?.url || '');
+  try { new URL(url); } catch { return res.status(400).json({ message: 'URL inválida' }); }
+
+  const previous = user.foto_perfil;
+  const result = await authService.updateUserAvatar(user.id, url);
+  if (previous && previous !== url) {
+    try { await deleteStoredImage(previous, user.id); }
+    catch (error) { console.warn('Could not remove previous avatar image:', error); }
+  }
+  return res.json({ success: true, data: result });
 }
 
-export async function deleteAccount(req: Request,res: Response){
- const user=req.user;if(!user)return res.status(401).json({success:false,message:'Not authenticated'});
- await authService.softDeleteUser(user.id);res.clearCookie('accessToken');res.clearCookie('refreshToken');return res.json({success:true});
+export async function deleteAccount(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  await authService.softDeleteUser(user.id);
+  clearAuthCookies(res);
+  return res.json({ success: true });
 }
 
 export async function me(req: Request, res: Response) {

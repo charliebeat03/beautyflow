@@ -1,5 +1,6 @@
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import pool from '../backend/src/db';
+import {runWithDbContext} from '../backend/src/db/context';
 import { approvePayment, createPayment, rejectPayment } from '../backend/src/services/paymentService';
 import { cancelSubscription } from '../backend/src/services/subscriptionService';
 
@@ -73,8 +74,8 @@ integrationDescribe('billing lifecycle against PostgreSQL', () => {
     const paymentId = await makePayment(userId, subscriptionId);
 
     const outcomes = await Promise.allSettled([
-      approvePayment(paymentId, adminId),
-      rejectPayment(paymentId, 'Verificación de integración', adminId)
+      runWithDbContext({userId:adminId,role:'SUPERADMIN'},()=>approvePayment(paymentId, adminId)),
+      runWithDbContext({userId:adminId,role:'SUPERADMIN'},()=>rejectPayment(paymentId, 'Verificación de integración', adminId))
     ]);
 
     expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);
@@ -97,8 +98,8 @@ integrationDescribe('billing lifecycle against PostgreSQL', () => {
     const subscriptionId = await makeSubscription(userId, planId, 'PENDING_PAYMENT');
 
     const outcomes = await Promise.allSettled([
-      createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-a'),
-      createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-b')
+      runWithDbContext({userId,role:'CLIENTE'},()=>createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-a')),
+      runWithDbContext({userId,role:'CLIENTE'},()=>createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-b'))
     ]);
 
     expect(outcomes.filter(result => result.status === 'fulfilled')).toHaveLength(1);
@@ -118,8 +119,8 @@ integrationDescribe('billing lifecycle against PostgreSQL', () => {
     const paymentId = await makePayment(userId, renewalId);
 
     await Promise.allSettled([
-      cancelSubscription(activeId, userId),
-      approvePayment(paymentId, adminId)
+      runWithDbContext({userId,role:'PROFESIONAL'},()=>cancelSubscription(activeId, userId)),
+      runWithDbContext({userId:adminId,role:'SUPERADMIN'},()=>approvePayment(paymentId, adminId))
     ]);
 
     const state = await pool.query(
@@ -150,8 +151,8 @@ integrationDescribe('billing lifecycle against PostgreSQL', () => {
     const subscriptionId = await makeSubscription(userId, planId, 'PENDING_PAYMENT');
     const firstPaymentId = await makePayment(userId, subscriptionId);
 
-    await rejectPayment(firstPaymentId, 'Referencia ilegible', adminId);
-    const retry = await createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-retry');
+    await runWithDbContext({userId:adminId,role:'SUPERADMIN'},()=>rejectPayment(firstPaymentId, 'Referencia ilegible', adminId));
+    const retry = await runWithDbContext({userId,role:'CLIENTE'},()=>createPayment(userId, subscriptionId, 100, 'MANUAL', 'integration-retry'));
 
     const states = await pool.query(
       'SELECT estado FROM pagos WHERE suscripcion_id=$1 ORDER BY creado_en,id',
@@ -166,8 +167,8 @@ integrationDescribe('billing lifecycle against PostgreSQL', () => {
     const planId = await makePlan();
     const subscriptionId = await makeSubscription(userId, planId, 'ACTIVE');
 
-    await cancelSubscription(subscriptionId, userId);
-    await cancelSubscription(subscriptionId, userId);
+    await runWithDbContext({userId,role:'PROFESIONAL'},()=>cancelSubscription(subscriptionId, userId));
+    await runWithDbContext({userId,role:'PROFESIONAL'},()=>cancelSubscription(subscriptionId, userId));
 
     const events = await pool.query(
       `SELECT count(*)::int total FROM audit_logs
