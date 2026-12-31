@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import ProfileView from './pages/Profile/ProfileView';
+import ClientAccount from './pages/Profile/ClientAccount';
 import ProfileEdit from './pages/Profile/ProfileEdit';
 import ServiceDetail from './pages/Service/ServiceDetail';
 import ServicesManager from './pages/Service/ServicesManager';
@@ -49,9 +50,13 @@ function parseHash(): Route {
   return {name:p[0],id:p[1]};
 }
 
-const PUBLIC_ROUTES = new Set(['home','login','register','directory','profile','service']);
+const PUBLIC_ROUTES = new Set(['home','login','register','directory','service']);
+function isPublicRoute(route: Route): boolean {
+  return PUBLIC_ROUTES.has(route.name) || (route.name === 'profile' && Boolean(route.id || route.slug));
+}
 function canAccessRoute(route: Route, role: string | null): boolean {
-  if (PUBLIC_ROUTES.has(route.name)) return true;
+  if (isPublicRoute(route)) return true;
+  if (route.name === 'profile' && !route.id && !route.slug) return ['CLIENTE','TESTER','PROFESIONAL'].includes(role || '');
   if (!role) return false;
   if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN';
   if (route.name === 'beta') return role === 'TESTER' || role === 'SUPERADMIN';
@@ -84,7 +89,7 @@ function AppContent(){
     return()=>{alive=false};
   },[]);
 
-  const protectedRoute = !PUBLIC_ROUTES.has(route.name);
+  const protectedRoute = !isPublicRoute(route);
   const allowed = canAccessRoute(route, role);
 
   useEffect(()=>{
@@ -100,7 +105,7 @@ function AppContent(){
   const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='register'?<Register/>:
-    route.name==='profile'?<ProfileView slug={route.slug} id={route.id}/>:
+    route.name==='profile'?(route.id||route.slug||role==='PROFESIONAL'?<ProfileView slug={route.slug} id={route.id}/>:<ClientAccount/>):
     route.name==='profile.edit'?<ProfileEdit/>:
     route.name==='service'?<ServiceDetail id={route.id}/>:
     route.name==='services'?<ServicesManager/>:
@@ -119,7 +124,7 @@ function AppContent(){
 
   const simple=['login','register'].includes(route.name);
   if(simple) return <AuthLayout>{page}</AuthLayout>;
-  const publicRoute=['home','directory','profile','service'].includes(route.name);
+  const publicRoute=isPublicRoute(route) || route.name==='home';
   if(publicRoute) return <PublicLayout route={route} role={role}>{page}</PublicLayout>;
   if(role==='SUPERADMIN') return <AdminLayout route={route} role={role}>{page}</AdminLayout>;
   if(role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role}>{page}</ProfessionalLayout>;
