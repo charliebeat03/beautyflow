@@ -7,6 +7,8 @@ const layouts = fs.readFileSync('frontend/src/layouts/AppLayouts.tsx', 'utf8');
 const home = fs.readFileSync('frontend/src/pages/Home.tsx', 'utf8');
 const profile = fs.readFileSync('frontend/src/pages/Profile/ProfileView.tsx', 'utf8');
 const nav = fs.readFileSync('frontend/src/components/Nav.tsx', 'utf8');
+const authMiddleware = fs.readFileSync('backend/src/middleware/auth.ts', 'utf8');
+const clientAccount = fs.readFileSync('frontend/src/pages/Profile/ClientAccount.tsx', 'utf8');
 
 describe('frontend route access policy', () => {
   it('waits for session resolution before rendering protected routes', () => {
@@ -26,6 +28,13 @@ describe('frontend route access policy', () => {
     expect(app).toContain('<ClientAccount/>');
     expect(profile).toContain('precio_estimado');
     expect(profile).not.toContain('precio_referencia');
+  });
+
+  it('loads only the account fields required by the client account page', () => {
+    expect(authMiddleware).toContain('u.email_verificado, u.created_at');
+    expect(clientAccount).toContain('user.email_verificado');
+    expect(clientAccount).toContain('user.created_at');
+    expect(clientAccount).not.toContain('password_hash');
   });
 
   it('does not advertise reservation creation to testers without a base-role model', () => {
