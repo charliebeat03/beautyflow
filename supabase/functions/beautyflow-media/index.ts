@@ -12,8 +12,11 @@ Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method==="GET"){
   const secretKeys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
-  const configured=Boolean(secretKeys.default&&Deno.env.get("SUPABASE_URL"));
-  return json({healthy:configured,bucket,signature:"ECDSA-P256"},configured?200:503);
+  const supabaseUrl=Deno.env.get("SUPABASE_URL");
+  if(!secretKeys.default||!supabaseUrl)return json({healthy:false,error:"Storage service is not configured"},503);
+  const admin=createClient(supabaseUrl,secretKeys.default,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {error}=await admin.storage.getBucket(bucket);
+  return json({healthy:!error,bucket,signature:"ECDSA-P256",...(error?{error:error.message}:{})},error?503:200);
  }
  if(!["POST","DELETE"].includes(req.method))return json({error:"Method not allowed"},405);
  const path=req.headers.get("x-beautyflow-object-path")||"";
