@@ -64,7 +64,7 @@ function canAccessRoute(route: Route, role: string | null): boolean {
     return role === 'PROFESIONAL';
   }
   if (route.name === 'favorites') return role === 'CLIENTE' || role === 'TESTER';
-  if (route.name === 'reservations') return role === 'CLIENTE' || role === 'TESTER' || role === 'PROFESIONAL';
+  if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL';
   if (route.name === 'notifications') return role === 'CLIENTE' || role === 'TESTER' || role === 'PROFESIONAL';
   return false;
 }
@@ -105,7 +105,7 @@ function AppContent(){
   const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='register'?<Register/>:
-    route.name==='profile'?(route.id||route.slug||role==='PROFESIONAL'?<ProfileView slug={route.slug} id={route.id}/>:<ClientAccount/>):
+    route.name==='profile'?(route.id||route.slug||role==='PROFESIONAL'?<ProfileView slug={route.slug} id={route.id}/>:<ClientAccount role={role}/>):
     route.name==='profile.edit'?<ProfileEdit/>:
     route.name==='service'?<ServiceDetail id={route.id}/>:
     route.name==='services'?<ServicesManager/>:
