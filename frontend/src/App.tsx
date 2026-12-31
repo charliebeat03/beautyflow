@@ -140,7 +140,7 @@ function AppContent(){
     route.name==='subscription'?<SubscriptionManager/>:
     route.name==='admin'&&route.id==='dashboard'?<AdminDashboard/>:
     route.name==='admin'&&route.id==='testers'?<TestersManagement/>:
-    route.name==='admin'?<AdminOperations section={route.id}>:
+    route.name==='admin'?<AdminOperations section={route.id}/>:
     route.name==='beta'?<BetaFeatures/>:
     route.name==='audit'?<AuditLogs/>:<Home/>;
 
