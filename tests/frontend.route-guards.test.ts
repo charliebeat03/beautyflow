@@ -9,6 +9,8 @@ const profile = fs.readFileSync('frontend/src/pages/Profile/ProfileView.tsx', 'u
 const nav = fs.readFileSync('frontend/src/components/Nav.tsx', 'utf8');
 const authMiddleware = fs.readFileSync('backend/src/middleware/auth.ts', 'utf8');
 const clientAccount = fs.readFileSync('frontend/src/pages/Profile/ClientAccount.tsx', 'utf8');
+const api = fs.readFileSync('frontend/src/api.ts', 'utf8');
+const registerPage = fs.readFileSync('frontend/src/pages/Auth/Register.tsx', 'utf8');
 
 describe('frontend route access policy', () => {
   it('waits for session resolution before rendering protected routes', () => {
@@ -28,6 +30,12 @@ describe('frontend route access policy', () => {
     expect(app).toContain('<ClientAccount/>');
     expect(profile).toContain('precio_estimado');
     expect(profile).not.toContain('precio_referencia');
+  });
+
+  it('refreshes role state after login, registration and logout', () => {
+    expect(api).toContain("new Event('beautyflow:session-changed')");
+    expect(app).toContain("window.addEventListener('beautyflow:session-changed',loadSession)");
+    expect(registerPage).toContain("window.location.hash = '#/'");
   });
 
   it('loads only the account fields required by the client account page', () => {
