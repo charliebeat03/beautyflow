@@ -27,9 +27,11 @@ describe('frontend route access policy', () => {
     expect(profile).not.toContain('precio_referencia');
   });
 
-  it('preserves the tester client journey in mobile navigation', () => {
-    expect(layouts).toContain("['reservations','Reservas','#/reservations']");
-    expect(home).toContain('href="#/reservations"');
+  it('does not advertise reservation creation to testers without a base-role model', () => {
+    expect(app).toContain("if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL'");
+    expect(layouts).toContain("['notifications','Avisos','#/notifications']");
+    expect(layouts).not.toContain("['reservations','Reservas','#/reservations']");
+    expect(home).toContain('href="#/notifications"');
     expect(home).toContain('href="#/favorites"');
   });
 
