@@ -2,7 +2,7 @@
 
 **Versión:** 1.0  
 **Aprobación:** aprobada por el propietario del proyecto el 31 de diciembre de 2026  
-**Estado:** Etapa 1 (fases 0–3) completada e integrada en main; implementación funcional aún no iniciada  
+**Estado:** Etapa 1 (fases 0–3) completada e integrada en main; Etapa 2 (fases 4–7) autorizada y en ejecución  
 **Repositorio:** `charliebeat03/beautyflow`  
 **Rama de planificación:** `planning/stage-1-master-plan`  
 **Base de auditoría del código:** `redesign/ui-reconstruction` — commit `eb076b644677cfdba5341e7ca3d20354faf0cd19`  
@@ -285,7 +285,7 @@ Administra usuarios, profesionales, planes, suscripciones, pagos, beneficios, fe
 
 ## 8. Registro de aprobación
 
-El propietario aprobó el plan de 17 fases y autorizó comenzar la Etapa 1 (fases 0–3), con autonomía para decisiones técnicas dentro de los criterios establecidos. No se autoriza comenzar la Etapa 2 sin un nuevo consentimiento.
+El propietario aprobó el plan de 17 fases y autorizó la Etapa 1 (fases 0–3). El 31 de diciembre de 2026 autorizó expresamente la Etapa 2 (fases 4–7) y otorgó autonomía para corregir los pendientes que correspondan a esta etapa. La privacidad del repositorio queda a cargo del propietario.
 
 
 ## 9. Actualización de infraestructura — 31 de diciembre de 2026
