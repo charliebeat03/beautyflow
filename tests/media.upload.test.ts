@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 
 const mediaController=fs.readFileSync('backend/src/controllers/mediaController.ts','utf8');
+const api=fs.readFileSync('frontend/src/api.ts','utf8');
 
 describe('image upload validation and durable storage',()=>{
  it('checks JPEG, PNG and WebP signatures instead of trusting MIME alone',()=>{
@@ -21,6 +22,12 @@ describe('image upload validation and durable storage',()=>{
   expect(mediaController).toContain("dsaEncoding:'ieee-p1363'");
   expect(mediaController).toContain('x-beautyflow-signature');
   expect(mediaController).not.toContain('multer.diskStorage');
+ });
+ it('resizes large images and converts them to WebP before upload when supported',()=>{
+  expect(api).toContain('optimizeImageForUpload');
+  expect(api).toContain('1600/longest');
+  expect(api).toContain("canvas.toBlob(resolve,'image/webp',0.82)");
+  expect(api).toContain('bitmap?.close()');
  });
  it('does not silently fall back to ephemeral local uploads',()=>{
   expect(mediaController).toContain('SUPABASE_STORAGE_FUNCTION_URL');
