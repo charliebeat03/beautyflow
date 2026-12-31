@@ -16,7 +16,7 @@ export const createCatalogSchema = z.object({
 
 export const updateCatalogSchema = z.object({
   titulo: title,
-  descripcion,
+  descripcion: description,
   precio_estimado: z.coerce.number().nonnegative().max(100000000).nullable()
 });
 
