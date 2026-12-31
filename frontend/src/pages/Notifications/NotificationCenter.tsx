@@ -5,7 +5,7 @@ import {getNotifications,getUnreadCount,markNotificationAsRead,markAllNotificati
 import {useToast} from '../../components/Toast';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
-import {getSocket} from '../../lib/socket';
+import {initSocket} from '../../lib/socket';
 
 type Notification={id:string;tipo:string;payload?:any;leido?:boolean;leida?:boolean;created_at:string};
 const isRead=(n:Notification)=>Boolean(n.leido??n.leida??false);
@@ -28,7 +28,7 @@ export default function NotificationCenter(){
   catch(e:any){if(!silent)setError(e?.message||'No se pudieron cargar las notificaciones')}
   finally{if(!silent)setLoading(false)}
  },[]);
- useEffect(()=>{void load();const refresh=()=>{if(document.visibilityState==='visible')void load(true)};const timer=window.setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);const socket=getSocket();const onNotification=()=>{void load(true)};socket?.on('notification:new',onNotification);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh);socket?.off('notification:new',onNotification)}},[load]);
+ useEffect(()=>{void load();const refresh=()=>{if(document.visibilityState==='visible')void load(true)};const timer=window.setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);const socket=initSocket();const onNotification=()=>{void load(true)};const onConnect=()=>{void load(true)};socket.on('notification:new',onNotification);socket.on('connect',onConnect);return()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',refresh);socket.off('notification:new',onNotification);socket.off('connect',onConnect)}},[load]);
  const visible=useMemo(()=>filter==='unread'?items.filter(n=>!isRead(n)):items,[items,filter]);
  async function markRead(item:Notification){if(isRead(item))return;setBusy(item.id);try{await markNotificationAsRead(item.id);setItems(prev=>prev.map(n=>n.id===item.id?{...n,leido:true,leida:true}:n));setUnread(v=>Math.max(0,v-1))}catch(e:any){show(e?.message||'No se pudo marcar como leída','error')}finally{setBusy('')}}
  async function markAll(){if(!unread)return;setBusy('all');try{await markAllNotificationsAsRead();setItems(prev=>prev.map(n=>({...n,leido:true,leida:true})));setUnread(0);show('Todas las notificaciones están leídas','success')}catch(e:any){show(e?.message||'No se pudieron actualizar','error')}finally{setBusy('')}}
