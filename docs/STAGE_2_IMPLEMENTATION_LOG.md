@@ -2,7 +2,7 @@
 
 **Etapa:** 2 — Experiencias principales  
 **Fases:** 4–7  
-**Estado:** en ejecución; no cerrar hasta que CI, migraciones, integración y smoke checks post-merge terminen.  
+**Estado:** CI completa y satisfactoria; pendiente merge y verificación post-merge/deploy.  
 **Rama de trabajo:** `stage-2/experiences-and-security`
 
 ## Integración de la reconstrucción existente
@@ -23,6 +23,7 @@ La PR contenía trabajo ya desarrollado en iteraciones anteriores: layouts por r
 - Se añadieron guards visuales por rol con identificadores reales del esquema: `CLIENTE`, `PROFESIONAL`, `TESTER`, `SUPERADMIN`.
 - Los guards no sustituyen la autorización del backend; los endpoints siguen siendo la barrera de seguridad.
 - Se añadieron estados de comprobación de sesión y fallback visual.
+- Login, registro y logout notifican cambios de sesión; la app vuelve a consultar el usuario/rol sin recargar y desconecta Socket.IO al dejar de ser profesional.
 - Se añadieron iluminación ambiental tipo aurora/mesh, Liquid Glass limitado a superficies flotantes y fallback para navegadores sin `backdrop-filter`.
 - Se respeta `prefers-reduced-motion` para animaciones y transiciones.
 - Se mantienen layouts separados de visitante, cliente, profesional y administración.
@@ -43,6 +44,7 @@ La PR contenía trabajo ya desarrollado en iteraciones anteriores: layouts por r
 - Tester mantiene acceso a beta, directorio, favoritos y avisos. La reserva no se anuncia en su navegación hasta que la fase 8 defina un rol base, porque el backend actual solo permite crear reservas a `CLIENTE`.
 - La creación de reservas continúa validándose en PostgreSQL y conserva bloqueos/concurrencia existentes.
 - Los avisos se generan desde flujos internos del servidor. Se retiró el wrapper frontend que insinuaba que el cliente podía crear notificaciones arbitrarias; no se añadió un endpoint POST público.
+- La cuenta personal y Favoritos fueron reconstruidos con el sistema visual compartido, estados de carga/error/vacío y navegación responsive.
 - No hay cuentas de clientes ni reservas reales en la base para una prueba end-to-end con dos usuarios.
 
 ## Fase 7 — Estudio profesional
@@ -89,9 +91,11 @@ El advisor puede seguir mostrando el aviso informativo “RLS enabled, no policy
 
 ## Verificación pendiente para cerrar la etapa
 
-- Ejecutar CI sobre esta rama mediante PR: typecheck, build, suite Vitest, migraciones desde cero, segunda ejecución idempotente e integración PostgreSQL.
-- Corregir cualquier fallo de CI antes del merge.
+- CI de PR #3 ejecutada sobre SHA `a6977cbde6eec7f6854687e97d1c7fefca852e48`: **success**.
+  - `BeautyFlow CI` run `52908848851`: backend build, frontend typecheck, suite unitaria/seguridad, build de producción, migraciones desde cero, segunda ejecución idempotente, pruebas de concurrencia PostgreSQL y registro de migraciones: todo correcto.
+  - `BeautyFlow frontend quality gate` run `52908848909`: typecheck y build de producción: correcto.
+- El primer CI detectó y se corrigió un error de nombre en el schema de actualización del catálogo; el SHA final ya pasó ambas suites.
 - Revisar el diff completo y actualizar el contrato API canónico.
-- Integrar en `main`, verificar SHA, checks y despliegues.
+- Integrar PR #3 en `main`, verificar SHA, checks y despliegues.
 - Ejecutar smoke checks de frontend/API disponibles.
 - No marcar pruebas manuales en Android/iOS como realizadas sin dispositivos y cuentas reales.
