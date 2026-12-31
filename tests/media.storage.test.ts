@@ -22,6 +22,8 @@ describe('persistent media storage',()=>{
   expect(controller).toContain('matchesImageSignature(req.file.buffer');
   expect(controller).toContain('crypto.sign');
   expect(controller).toContain('SUPABASE_STORAGE_SIGNING_KEY');
+  expect(controller).toContain('checkPersistentStorage');
+  expect(controller).toContain("dsaEncoding:'ieee-p1363'");
   expect(controller).not.toContain('diskStorage');
  });
  it('does not expose a local uploads directory as a public static mount',()=>{
