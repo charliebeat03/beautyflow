@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import fs from 'fs';
 const testerMigration=fs.readFileSync('migrations/023-saas-operations-and-notification-idempotency.sql','utf8');
-const storageMigration=fs.readFileSync('migrations/024-supabase-storage-media-bucket.sql','utf8');
+const storageMigration=fs.readFileSync('migrations/024-beautyflow-media-storage.sql','utf8');
 const auth=fs.readFileSync('backend/src/middleware/auth.ts','utf8');
 const testerService=fs.readFileSync('backend/src/services/testersService.ts','utf8');
 const testerController=fs.readFileSync('backend/src/controllers/testersController.ts','utf8');
@@ -43,7 +43,7 @@ describe('SaaS stage 3 security and lifecycle',()=>{
   expect(subscriptions).toContain("'SUSCRIPCION_VENCIDA'");
  });
  it('stores new images in a server-side secret-key integration and validates binary signatures',()=>{
-  expect(storageMigration).toContain("'beautyflow-public-media'");
+  expect(storageMigration).toContain("'beautyflow-media'");
   expect(storageMigration).toContain('file_size_limit');
   expect(media).toContain('SUPABASE_STORAGE_SIGNING_KEY');
   expect(media).toContain('multer.memoryStorage()');
