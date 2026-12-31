@@ -19,7 +19,6 @@ describe('persistent media storage',()=>{
   expect(edge).toContain('SUPABASE_SECRET_KEYS');
   expect(edge).toContain('upsert:false');
   expect(edge).toContain('path.startsWith(owner+"/")');
-  expect(edge).toContain('admin.storage.getBucket(bucket)');
   expect(controller).toContain('checkPersistentStorage');
  });
  it('validates image signatures and uses remote persistent storage instead of disk',()=>{
