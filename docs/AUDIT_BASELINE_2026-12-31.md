@@ -264,3 +264,40 @@ Base real: `/api/v1`.
 La auditoría documental y de código está completa como baseline de planificación. Los elementos bloqueados por la restauración de Supabase deben verificarse cuando el proyecto alcance `ACTIVE_HEALTHY`. La ausencia de esa verificación no se convierte en una afirmación de éxito.
 
 La etapa de implementación no comienza en este documento.
+
+
+## 14. Verificación viva de Supabase tras la restauración
+
+**Actualización posterior al corte inicial:** el proyecto `beautyflow` alcanzó `ACTIVE_HEALTHY` después de solicitar restore. Se verificó con `get_project` y se ejecutaron únicamente consultas de lectura.
+
+### Resultado
+- Proyecto restaurado y estado `ACTIVE_HEALTHY`.
+- PostgreSQL 17.12.
+- 25 tablas en esquema `public` detectadas por `list_tables(verbose=true)`.
+- Las 25 tablas tienen RLS habilitado.
+- Ninguna tabla tiene `FORCE ROW LEVEL SECURITY`.
+- `pg_policies` devuelve 0 políticas en `public`.
+- `schema_migrations` contiene 22 entradas: migraciones 001–021 más 007b.
+- Conteos comprobados: `roles=4`, `planes=3`, `usuarios=0`, `perfiles_profesionales=0`, `schema_migrations=22`. No hay cuentas ni perfiles de usuario existentes en estas tablas.
+- La consulta de roles de Postgres reportó `postgres` y `service_role` con BYPASSRLS; `anon` y `authenticated` no tienen BYPASSRLS. La sesión MCP utilizada reportó `current_user=postgres`. Esto no demuestra cuál rol usa el servicio Render; el rol efectivo de `DATABASE_URL` de Render sigue sin verificarse.
+- `information_schema.role_table_grants` reportó privilegios DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE y UPDATE para `anon` y `authenticated` sobre las 25 tablas públicas. Al no existir políticas RLS, las consultas de filas bajo esos roles quedan bloqueadas por RLS, pero los grants son excesivos y deben reducirse explícitamente.
+- No se realizaron escrituras, migraciones, cambios de permisos ni cambios de esquema.
+
+### Advisors/Issues de Supabase
+La consulta de issues devolvió cinco grupos:
+
+| Hallazgo | Cantidad | Severidad |
+|---|---:|---|
+| Índices duplicados | 2 pares | Warning |
+| Extensión `btree_gist` en esquema public | 1 | Warning |
+| RLS habilitado sin políticas | 25 tablas | Info |
+| Claves foráneas sin índice de cobertura | 19 | Info |
+| Índices no utilizados | 34 | Info |
+
+Los índices no utilizados no deben eliminarse automáticamente: la base tiene muy poca actividad/ningún usuario y las estadísticas pueden no representar uso real. Los índices duplicados sí deben analizarse y consolidarse en una migración futura, comprobando que no sean necesarios por nombre/constraint.
+
+### Consecuencia de seguridad
+El modelo actual combina RLS habilitado sin políticas, grants amplios para `anon`/`authenticated` y una conexión directa del backend mediante `pg`. Debe verificarse el rol efectivo de Render y decidir un modelo de mínimo privilegio. No se debe activar una política genérica ni añadir `FORCE RLS` sin probar primero las transacciones y el pool de conexiones. La solución se diseña en Fase 2 y se implementa/valida en Fase 12.
+
+### Consecuencia operativa
+Supabase ya no está bloqueando la auditoría de esquema. La base contiene los seeds esperados y no contiene usuarios/perfiles, por lo que no hay datos de clientes que deban preservarse durante el trabajo posterior según los conteos consultados.
