@@ -356,7 +356,7 @@ Las secciones 13–14 conservan la fotografía histórica tomada antes de restau
 - Proyecto Supabase `beautyflow`: `ACTIVE_HEALTHY`.
 - 25 tablas públicas y RLS activo en las 25.
 - Ninguna política en `public`. Esto es deliberado: BeautyFlow no usa Supabase Auth ni la Data API desde el navegador. Los accesos de aplicación pasan por Express con JWT propio y conexión PostgreSQL privada.
-- `anon` y `authenticated` no tienen USAGE en `public`, ni privilegios de tablas/secuencias. Las consultas directas de esos roles quedan bloqueadas antes de evaluar filas.
+- `anon` y `authenticated` no tienen USAGE en `public`, ni privilegios de tablas/secuencias. Las consultas directas de esos roles quedan bloqueadas antes de evaluar filas. `authenticator` conserva solo USAGE de esquema para la introspección interna de PostgREST y no tiene SELECT sobre `usuarios`.
 - `service_role` conserva CRUD de tablas y USAGE/SELECT de secuencias, sin TRUNCATE, REFERENCES ni TRIGGER. Debe seguir siendo un secreto de servidor y no publicarse en el cliente.
 - Los privilegios por defecto de tablas/secuencias en `public` quedaron endurecidos para objetos futuros.
 - La extensión `btree_gist` ahora reside en `extensions`.
@@ -373,6 +373,8 @@ Las secciones 13–14 conservan la fotografía histórica tomada antes de restau
 | Políticas públicas | 0 |
 | `anon` USAGE en `public` | false |
 | `authenticated` USAGE en `public` | false |
+| `authenticator` USAGE en `public` | true |
+| `authenticator` SELECT en `usuarios` | false |
 | `anon` SELECT en `usuarios` | false |
 | `authenticated` SELECT en `reservas` | false |
 | `service_role` SELECT en `usuarios` | true |
