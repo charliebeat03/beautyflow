@@ -73,3 +73,17 @@ export async function deleteStoredImage(url:string,ownerId:string){
  if(!response.ok)throw new Error('No se pudo eliminar la imagen del almacenamiento persistente.');
  return true;
 }
+
+export async function checkPersistentStorage(){
+ const config=storageConfig();if(!config)return {configured:false,healthy:false};
+ const ownerId='00000000-0000-0000-0000-000000000000';
+ const objectPath=ownerId+'/health-'+crypto.randomUUID()+'.png';
+ const probe=Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+ try{
+  const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,ownerId,probe,config.privateKey,'image/png'),body:probe});
+  const data:any=await response.json().catch(()=>({}));
+  if(!response.ok||!data.url)return {configured:true,healthy:false,status:response.status,error:data?.detail||data?.error||'Storage probe failed'};
+  try{await deleteStoredImage(data.url,ownerId);}catch(error){console.warn('Storage health probe cleanup failed:',error);}
+  return {configured:true,healthy:true};
+ }catch(error:any){return {configured:true,healthy:false,error:error?.message||'Storage probe request failed'};}
+}
