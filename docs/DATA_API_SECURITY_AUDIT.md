@@ -299,7 +299,7 @@ Esta matriz es un baseline funcional; cada ruta debe mapearse a permisos concret
 - Parámetros UUID inválidos y límites de paginación extremos.
 - Acceso directo a Storage/Data API desde anon/authenticated.
 
-## 13. Bloqueos de validación
+## 13. Bloqueos de validación (fotografía histórica previa a la restauración)
 
 La restauración de Supabase fue solicitada, pero el estado seguía `COMING_UP` en la última lectura. Antes de cerrar la verificación del esquema vivo:
 1. Esperar `ACTIVE_HEALTHY`.
@@ -310,7 +310,7 @@ La restauración de Supabase fue solicitada, pero el estado seguía `COMING_UP` 
 6. Obtener advisors security/performance/health.
 
 
-## 14. Validación viva posterior a la restauración
+## 14. Validación viva posterior a la restauración (baseline previo al hardening de Etapa 2)
 
 Supabase alcanzó `ACTIVE_HEALTHY` y se verificó mediante consultas de solo lectura.
 
