@@ -21,13 +21,13 @@ REVOKE USAGE ON SCHEMA public FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA public TO postgres, service_role;
 -- PostgREST introspects the schema through authenticator before SET ROLE. It receives
 -- schema visibility only; anon/authenticated still have no schema/table access.
-DO $
+DO $grant_auth$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticator') THEN
     GRANT USAGE ON SCHEMA public TO authenticator;
   END IF;
 END
-$;
+$grant_auth$;
 
 REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon, authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
