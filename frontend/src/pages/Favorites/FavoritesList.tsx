@@ -1,136 +1,100 @@
 import React, { useEffect, useState } from 'react';
-import Header from '../../components/Header';
-import Card from '../../components/Card';
-import Avatar from '../../components/Avatar';
-import { useTheme } from '../../hooks/useTheme';
+import Icon from '../../components/Icon';
 import { getMyFavorites, removeFavorite } from '../../api';
+import { useToast } from '../../components/Toast';
+import PageHeader from '../../components/ui/PageHeader';
+import StatePanel from '../../components/ui/StatePanel';
+import hero from '../../assets/hero/hero-home.webp';
 
 interface Favorite {
   id: string;
   perfil_id: string;
-  usuario_id: string;
   created_at: string;
   nombre_negocio: string;
-  descripcion: string;
+  descripcion?: string;
   ubicacion?: string;
   municipio_nombre?: string;
   provincia_nombre?: string;
   foto_portada?: string;
   slug?: string;
+  categoria_nombre?: string;
 }
 
 export default function FavoritesList() {
   const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [loading, setLoading] = useState(true);
-  const { theme } = useTheme();
+  const [error, setError] = useState('');
+  const [removing, setRemoving] = useState('');
+  const { show } = useToast();
 
-  useEffect(() => {
-    loadFavorites();
-  }, []);
-
-  const loadFavorites = async () => {
+  async function loadFavorites() {
+    setLoading(true);
+    setError('');
     try {
       const data = await getMyFavorites();
-      setFavorites(Array.isArray(data) ? data : data.favoritos || []);
-    } catch (err) {
-      console.error('Error loading favorites:', err);
+      setFavorites(Array.isArray(data) ? data : data?.favoritos || []);
+    } catch (reason: any) {
+      setError(reason?.message || 'No se pudieron cargar tus favoritos.');
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const handleRemoveFavorite = async (favoriteId: string, perfilId: string) => {
+  useEffect(() => { loadFavorites(); }, []);
+
+  async function handleRemoveFavorite(favorite: Favorite) {
+    setRemoving(favorite.id);
     try {
-      await removeFavorite(perfilId);
-      setFavorites(favorites.filter(f => f.id !== favoriteId));
-    } catch (err) {
-      console.error('Error removing favorite:', err);
+      await removeFavorite(favorite.perfil_id);
+      setFavorites(current => current.filter(item => item.id !== favorite.id));
+      show('Profesional eliminado de tus favoritos.', 'success');
+    } catch (reason: any) {
+      show(reason?.message || 'No se pudo eliminar el favorito.', 'error');
+    } finally {
+      setRemoving('');
     }
-  };
+  }
 
   return (
-    <div>
-      <Header
-        title="Mis Favoritos"
-        subtitle="Profesionales guardados"
+    <div className="bf-page bf-favorites-page">
+      <PageHeader
+        eyebrow="TU COLECCIÓN"
+        title="Mis favoritos"
+        description="Tus profesionales guardados, listos para cuando quieras reservar."
+        action={{ label: 'Explorar profesionales', href: '#/directory', variant: 'secondary' }}
       />
-
-      {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px 0' }}>
-          <p>Cargando...</p>
-        </div>
-      ) : favorites.length === 0 ? (
-        <Card>
-          <p style={{ textAlign: 'center', color: theme.colors.textSecondary }}>
-            No tienes profesionales guardados aún
-          </p>
-        </Card>
-      ) : (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-            gap: 16
-          }}
-        >
-          {favorites.map(favorite => (
-            <Card key={favorite.id} hoverable>
-              <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-                <Avatar
-                  src={favorite.foto_portada}
-                  initials={(favorite.nombre_negocio || 'N/A')[0]}
-                  size="lg"
-                />
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ margin: '0 0 4px 0', fontSize: 16, fontWeight: 600 }}>
-                    {favorite.nombre_negocio}
-                  </h3>
-                  <p style={{ margin: 0, fontSize: 12, color: theme.colors.textSecondary }}>
-                    {[favorite.municipio_nombre, favorite.provincia_nombre].filter(Boolean).join(', ') || favorite.ubicacion || 'Ubicación no indicada'}
-                  </p>
+      {loading ? <StatePanel kind="loading" title="Cargando tus favoritos" /> :
+        error ? <StatePanel kind="error" title="No pudimos abrir tus favoritos" description={error} actionLabel="Reintentar" onAction={loadFavorites} /> :
+        favorites.length === 0 ? <StatePanel title="Tu lista está esperando su primer favorito" description="Explora BeautyFlow y guarda los estudios que te gustaría visitar." actionLabel="Descubrir profesionales" onAction={() => { window.location.hash = '#/directory'; }} /> :
+        <div className="bf-favorites-grid">
+          {favorites.map(favorite => {
+            const profileUrl = favorite.slug ? '#/pro/' + encodeURIComponent(favorite.slug) : '#/profile/' + favorite.perfil_id;
+            const location = [favorite.municipio_nombre, favorite.provincia_nombre].filter(Boolean).join(', ') || favorite.ubicacion || 'Ubicación no indicada';
+            return (
+              <article className="bf-favorite-card" key={favorite.id}>
+                <a className="bf-favorite-image" href={profileUrl}>
+                  <img src={favorite.foto_portada || hero} alt={favorite.nombre_negocio || 'Profesional de belleza'} loading="lazy" />
+                  <span><Icon name="heart" size={15}/></span>
+                </a>
+                <div className="bf-favorite-body">
+                  <div className="bf-favorite-meta">
+                    <span>{favorite.categoria_nombre || 'Belleza y bienestar'}</span>
+                    <span><Icon name="mapPin" size={12}/>{location}</span>
+                  </div>
+                  <h2><a href={profileUrl}>{favorite.nombre_negocio || 'Profesional de belleza'}</a></h2>
+                  <p>{favorite.descripcion || 'Descubre sus servicios, trabajos y disponibilidad.'}</p>
+                  <div className="bf-favorite-actions">
+                    <a className="bf-button bf-button-primary" href={profileUrl}>Ver perfil <Icon name="arrowUpRight" size={14}/></a>
+                    <button className="bf-button bf-button-secondary" disabled={removing === favorite.id} onClick={() => handleRemoveFavorite(favorite)} aria-label={'Quitar ' + favorite.nombre_negocio + ' de favoritos'}>
+                      <Icon name="heartOff" size={14}/>{removing === favorite.id ? 'Quitando…' : 'Quitar'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-              <p style={{ margin: '0 0 12px 0', fontSize: 14, color: theme.colors.textSecondary }}>
-                {favorite.descripcion}
-              </p>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button
-                  onClick={() => { window.location.hash = favorite.slug ? `#/pro/${encodeURIComponent(favorite.slug)}` : `#/profile/${favorite.perfil_id}`; }}
-                  style={{
-                    flex: 1,
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    border: `1px solid ${theme.colors.border}`,
-                    backgroundColor: 'transparent',
-                    color: theme.colors.textPrimary,
-                    fontSize: 12,
-                    cursor: 'pointer',
-                    transition: `all ${theme.transition}`
-                  }}
-                >
-                  Ver Perfil
-                </button>
-                <button
-                  onClick={() => handleRemoveFavorite(favorite.id, favorite.perfil_id)}
-                  style={{
-                    flex: 1,
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    border: 'none',
-                    backgroundColor: theme.colors.error,
-                    color: 'white',
-                    fontSize: 12,
-                    cursor: 'pointer',
-                    transition: `all ${theme.transition}`
-                  }}
-                >
-                  Remover
-                </button>
-              </div>
-            </Card>
-          ))}
+              </article>
+            );
+          })}
         </div>
-      )}
+      }
     </div>
   );
 }
