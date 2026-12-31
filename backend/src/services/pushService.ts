@@ -1,4 +1,5 @@
 import { query } from '../db/index';
+import {runWithDbContext} from '../db/context';
 
 // Generate VAPID keys (run once and store in .env)
 // Command: node -e "const webpush = require('web-push'); const vapidKeys = webpush.generateVAPIDKeys(); console.log(JSON.stringify(vapidKeys));"
@@ -51,7 +52,7 @@ export async function sendPushNotification(userId: string, title: string, option
       vapidPublicKey,
       vapidPrivateKey
     );
-    const subscriptions = await getPushSubscriptions(userId);
+    const subscriptions = await runWithDbContext({userId},()=>getPushSubscriptions(userId));
     if (!subscriptions.length) return result;
 
     const payload = JSON.stringify({
@@ -71,7 +72,7 @@ export async function sendPushNotification(userId: string, title: string, option
       } catch (err: any) {
         result.failed += 1;
         if (err?.statusCode === 404 || err?.statusCode === 410) {
-          await unsubscribeFromPush(userId, item.subscription.endpoint);
+          await runWithDbContext({userId},()=>unsubscribeFromPush(userId, item.subscription.endpoint));
           result.removed += 1;
         } else {
           console.warn('Push delivery failed for subscription:', err?.statusCode || err?.message || err);
