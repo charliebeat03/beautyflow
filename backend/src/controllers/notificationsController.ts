@@ -5,8 +5,10 @@ export async function createNotificationHandler(req: Request, res: Response) {
   const user = req.user;
   if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
 
+  if(user.rol_nombre!=='SUPERADMIN')return res.status(403).json({error:'Only superadmin can create manual notifications'});
   const { tipo, payload } = req.body;
-  if (!tipo || !payload) return res.status(400).json({ error: 'tipo and payload required' });
+  const allowedTypes=new Set(['NUEVA_RESERVA','RESERVA_CANCELADA','RESERVA_CONFIRMADA','MENSAJE','SISTEMA','HORARIO_DISPONIBLE','PAGO_REGISTRADO','PAGO_APROBADO','PAGO_RECHAZADO','SUSCRIPCION_POR_VENCER','SUSCRIPCION_VENCIDA']);
+  if (typeof tipo!=='string'||!allowedTypes.has(tipo)||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload),'utf8')>5000) return res.status(400).json({ error: 'Notification payload is invalid' });
 
   try {
     const notification = await notificationsService.createNotification(user.id, tipo, payload);
