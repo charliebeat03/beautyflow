@@ -84,9 +84,9 @@ export default function FavoritesList() {
                   <h2><a href={profileUrl}>{favorite.nombre_negocio || 'Profesional de belleza'}</a></h2>
                   <p>{favorite.descripcion || 'Descubre sus servicios, trabajos y disponibilidad.'}</p>
                   <div className="bf-favorite-actions">
-                    <a className="bf-button bf-button-primary" href={profileUrl}>Ver perfil <Icon name="arrowUpRight" size={14}/></a>
+                    <a className="bf-button bf-button-primary" href={profileUrl}>Ver perfil <Icon name="chevronRight" size={14}/></a>
                     <button className="bf-button bf-button-secondary" disabled={removing === favorite.id} onClick={() => handleRemoveFavorite(favorite)} aria-label={'Quitar ' + favorite.nombre_negocio + ' de favoritos'}>
-                      <Icon name="heartOff" size={14}/>{removing === favorite.id ? 'Quitando…' : 'Quitar'}
+                      <Icon name="heart" size={14}/>{removing === favorite.id ? 'Quitando…' : 'Quitar'}
                     </button>
                   </div>
                 </div>
