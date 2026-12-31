@@ -305,7 +305,7 @@ La Etapa 2 quedó completada e integrada mediante PR #3, commit `bd8369081107113
 
 El propietario autorizó la Etapa 3 (fases 8–11) el 31 de diciembre de 2026 y concedió autonomía equivalente a la etapa anterior. La Etapa 3 quedó completada mediante PR #4, merge commit `1a2025a113c912144bbbe0d735c8347dbfd00313`, y desplegada en Render. Su bitácora es [STAGE_3_IMPLEMENTATION_LOG.md](./STAGE_3_IMPLEMENTATION_LOG.md) y el cierre formal está en [STAGE_3_COMPLETION.md](./STAGE_3_COMPLETION.md).
 
-La Etapa 4 (fases 12–16) no se ha iniciado y requiere autorización expresa. La validación manual de Push en dispositivos Android/iOS y con suscripciones reales queda registrada como QA de dispositivo pendiente dentro de la fase 15; no se presenta como prueba ejecutada. La privacidad del repositorio continúa reservada al propietario.
+La Etapa 4 (fases 12–16) está completada, integrada y desplegada. La validación manual de Push en dispositivos Android/iOS, lector de pantalla y benchmark con carga representativa quedan como comprobaciones operativas posteriores; no se presentan como pruebas ejecutadas. Ver el [informe de cierre de Etapa 4](./STAGE_4_IMPLEMENTATION_REPORT.md). La privacidad del repositorio continúa reservada al propietario.
 
 
 
@@ -321,7 +321,7 @@ Validación de integración:
 - El backend confirmó al arrancar que VAPID está configurado y que la integración de Supabase Storage superó una carga y eliminación firmadas de prueba.
 - Supabase Storage Edge Function `beautyflow-media`: activa, versión 11.
 
-El detalle técnico y las limitaciones de pruebas reales están en [STAGE_3_COMPLETION.md](./STAGE_3_COMPLETION.md). No se afirma una validación física de Push en dispositivos Android/iOS; esa matriz queda en la fase 15. La Etapa 4 no se inicia sin autorización expresa.
+El detalle técnico de la Etapa 3 está en [STAGE_3_COMPLETION.md](./STAGE_3_COMPLETION.md). La Etapa 4 se completó posteriormente; su cierre y limitaciones de QA física están en [STAGE_4_IMPLEMENTATION_REPORT.md](./STAGE_4_IMPLEMENTATION_REPORT.md).
 
 
 ## 13. Cierre de Etapa 4 — 31 de diciembre de 2026
