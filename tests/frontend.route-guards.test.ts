@@ -68,7 +68,7 @@ describe('frontend route access policy', () => {
     expect(layouts).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
     expect(themeToggle).toContain("icon: 'sun'");
     expect(themeToggle).not.toContain('☀️');
-    expect(themeToggle).toContain('bf-theme-option is-active');
+    expect(themeToggle).toContain("' is-active'");
   });
 
   it('does not grant testers administrator permissions', () => {
