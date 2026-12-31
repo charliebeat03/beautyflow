@@ -141,7 +141,7 @@ export default function PushNotificationManager() {
         <strong>{state === 'enabled' ? 'Avisos del dispositivo activados' : state === 'denied' ? 'Permiso bloqueado' : state === 'error' ? 'No se pudo comprobar' : 'Avisos del dispositivo desactivados'}</strong>
       </div>
       <p>{state === 'enabled'
-        ? 'Este dispositivo está registrado. La manicurista recibirá avisos cuando entren nuevas reservas.'
+        ? 'Este dispositivo está registrado para recibir avisos de reservas y cambios en BeautyFlow.'
         : state === 'denied'
           ? 'Permite las notificaciones desde los ajustes del navegador o del dispositivo y vuelve a intentarlo.'
           : 'Activa los avisos para recibir nuevas reservas y cambios aunque BeautyFlow no esté abierto.'}</p>
