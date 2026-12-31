@@ -34,7 +34,7 @@ export async function createUser(data: {
     `INSERT INTO usuarios
       (id, rol_id, nombre, apellido, email, telefono, password_hash, created_at, updated_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, now(), now())
-     RETURNING *`,
+     RETURNING id,rol_id,nombre,apellido,email,telefono,foto_perfil,activo,email_verificado,created_at,updated_at,deleted_at`,
     [data.id, data.rol_id, data.nombre, data.apellido || null, data.email, data.telefono || null, password_hash]
   );
   return result.rows[0];
