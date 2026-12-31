@@ -57,3 +57,5 @@
 - Rama: `stage-4/quality-launch`
 - La integración en `main` y el despliegue final quedan condicionados a CI verde y a comprobar que Render inicia con `current_user=beautyflow_runtime`, `rolbypassrls=false`.
 - La privacidad del repositorio continúa reservada al propietario.
+
+<!-- final-ci-validation -->
