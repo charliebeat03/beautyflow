@@ -4,6 +4,7 @@ import * as authService from '../services/authService';
 import { signAccessToken, signRefreshToken, verifyRefreshToken, getTokenExpiryIso } from '../lib/jwt';
 import { getCookieOptions } from '../lib/cookies';
 import { comparePassword } from '../lib/password';
+import { deleteStoredImage } from './mediaController';
 
 function safeUser(user: any) {
   if (!user) return null;
@@ -110,7 +111,7 @@ export async function logout(req: Request, res: Response) {
 }
 
 export async function updateMyAvatar(req: Request,res: Response){
- const user=req.user;if(!user)return res.status(401).json({message:'Not authenticated'});const url=String(req.body?.url||'');try{new URL(url)}catch{return res.status(400).json({message:'URL inválida'})}const r=await authService.updateUserAvatar(user.id,url);return res.json({success:true,data:r});
+ const user=req.user;if(!user)return res.status(401).json({message:'Not authenticated'});const url=String(req.body?.url||'');try{new URL(url)}catch{return res.status(400).json({message:'URL inválida'})}const previous=user.foto_perfil;const r=await authService.updateUserAvatar(user.id,url);if(previous&&previous!==url){try{await deleteStoredImage(previous,user.id)}catch(err){console.warn('Could not remove previous avatar image:',err)}}return res.json({success:true,data:r});
 }
 
 export async function deleteAccount(req: Request,res: Response){
