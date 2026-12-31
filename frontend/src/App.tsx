@@ -25,6 +25,7 @@ import AdminOperations from './pages/Admin/AdminOperations';
 import TestersManagement from './pages/Admin/TestersManagement';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
+import { initSocket, disconnectSocket } from './lib/socket';
 import { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
 
 class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error:string|null}> {
@@ -89,12 +90,10 @@ function AppContent(){
         const nextRole=r?.data?.user?.rol_nombre||null;
         setRole(nextRole);
         setIsTester(Boolean(r?.data?.user?.es_tester));
-        if(nextRole) import('./lib/socket').then(({initSocket})=>{
-          if(!alive || current!==generation) return;
+        if(nextRole){
           const socket=initSocket();
           if(nextRole==='PROFESIONAL') socket.emit('join_professional',r.data.user.id);
-        });
-        else import('./lib/socket').then(({disconnectSocket})=>{if(alive && current===generation) disconnectSocket();});
+        }else disconnectSocket();
       }).catch(()=>{
         if(alive && current===generation){setRole(null);setIsTester(false);}
       }).finally(()=>{
