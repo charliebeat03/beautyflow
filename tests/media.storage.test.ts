@@ -5,6 +5,8 @@ const migration=fs.readFileSync('migrations/024-beautyflow-media-storage.sql','u
 const edge=fs.readFileSync('supabase/functions/beautyflow-media/index.ts','utf8');
 const controller=fs.readFileSync('backend/src/controllers/mediaController.ts','utf8');
 const app=fs.readFileSync('backend/src/app.ts','utf8');
+const routes=fs.readFileSync('backend/src/routes/media.ts','utf8');
+const limiter=fs.readFileSync('backend/src/middleware/rateLimit.ts','utf8');
 
 describe('persistent media storage',()=>{
  it('provisions a public-read bucket with strict image types and a 3 MB cap',()=>{
@@ -22,7 +24,14 @@ describe('persistent media storage',()=>{
   expect(controller).toContain('matchesImageSignature(req.file.buffer');
   expect(controller).toContain('crypto.sign');
   expect(controller).toContain('SUPABASE_STORAGE_SIGNING_KEY');
+  expect(controller).toContain("ownerId,contentType||'',digest");
+  expect(edge).toContain('owner,mime,hex(new Uint8Array(digest))');
   expect(controller).not.toContain('diskStorage');
+ });
+ it('rate limits authenticated image uploads per account',()=>{
+  expect(routes).toContain('authMiddleware,mediaLimiter,uploadImage.single');
+  expect(limiter).toContain('max: 12');
+  expect(limiter).toContain('req.user?.id');
  });
  it('does not expose a local uploads directory as a public static mount',()=>{
   expect(app).not.toContain("app.use('/uploads'");
