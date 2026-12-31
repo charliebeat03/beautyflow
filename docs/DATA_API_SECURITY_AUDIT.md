@@ -308,3 +308,38 @@ La restauración de Supabase fue solicitada, pero el estado seguía `COMING_UP` 
 4. Comparar con migraciones 001–021.
 5. Ejecutar solo consultas de lectura durante auditoría.
 6. Obtener advisors security/performance/health.
+
+
+## 14. Validación viva posterior a la restauración
+
+Supabase alcanzó `ACTIVE_HEALTHY` y se verificó mediante consultas de solo lectura.
+
+### Esquema y datos
+- 25 tablas públicas detectadas.
+- RLS habilitado en las 25 tablas.
+- `FORCE ROW LEVEL SECURITY` deshabilitado en las 25.
+- Cero políticas en `pg_policies` para `public`.
+- Ledger con 22 entradas: 001–021 y 007b.
+- `roles`: 4 filas.
+- `planes`: 3 filas.
+- `usuarios`: 0 filas.
+- `perfiles_profesionales`: 0 filas.
+- No se realizaron escrituras ni cambios de esquema.
+
+### Roles y grants
+- La sesión MCP consultada se ejecutó como `postgres`.
+- En `pg_roles`, `postgres` y `service_role` tienen `BYPASSRLS=true`; `anon` y `authenticated` tienen `BYPASSRLS=false).
+- Se detectaron grants de DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE y UPDATE para `anon` y `authenticated` en las 25 tablas públicas.
+- Sin políticas, RLS bloquea las filas para los roles ordinarios, pero el conjunto de grants es innecesariamente amplio. Debe revocarse acceso de Data API por defecto y otorgar solo los permisos necesarios, siempre con políticas RLS específicas si se habilita acceso directo.
+- No se ha podido confirmar el rol exacto usado por el backend Render, porque no se inspeccionaron valores de secretos ni se dispone de un endpoint seguro que informe el rol de conexión. No asumir que Render utiliza el mismo `postgres` de la sesión MCP.
+
+### Advisors
+- 2 pares de índices duplicados.
+- 1 extensión `btree_gist` instalada en `public`.
+- 25 tablas con RLS habilitado sin políticas.
+- 19 claves foráneas sin índice de cobertura.
+- 34 índices marcados como no utilizados. Debido a que la base no tiene usuarios ni actividad significativa, no eliminarlos sin medición posterior.
+
+### Decisión de seguridad
+La fase 2 debe diseñar el modelo final de mínimo privilegio. La fase 12 debe implementarlo y probarlo. No se crearán políticas basadas en `auth.uid()` sin migrar la autenticación propia a Supabase Auth, ni se añadirá `FORCE RLS` de forma aislada. Si se utiliza contexto de usuario por variable de sesión, deberá establecerse dentro de cada transacción y probarse contra reutilización de conexiones del pool.
+
