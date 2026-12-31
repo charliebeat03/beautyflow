@@ -29,10 +29,13 @@ describe('frontend route access policy', () => {
 
   it('does not advertise reservation creation to testers without a base-role model', () => {
     expect(app).toContain("if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL'");
-    expect(layouts).toContain("['notifications','Avisos','#/notifications']");
-    expect(layouts).not.toContain("['reservations','Reservas','#/reservations']");
-    expect(home).toContain('href="#/notifications"');
-    expect(home).toContain('href="#/favorites"');
+    const testerLayout = layouts.slice(layouts.indexOf("role==='TESTER'"), layouts.indexOf(": role==='PROFESIONAL'"));
+    const testerHome = home.slice(home.indexOf("{role==='TESTER' ?"), home.indexOf(" : role ?"));
+    expect(testerLayout).toContain("['notifications','Avisos','#/notifications']");
+    expect(testerLayout).not.toContain("['reservations','Reservas','#/reservations']");
+    expect(testerHome).toContain('href="#/notifications"');
+    expect(testerHome).toContain('href="#/favorites"');
+    expect(testerHome).not.toContain('href="#/reservations"');
   });
 
   it('uses restrained Liquid Glass, ambient gradients and reduced-motion fallbacks', () => {\n    expect(styles).toContain('backdrop-filter:blur(20px) saturate(145%)');\n    expect(styles).toContain('radial-gradient(ellipse at 8% 0%');\n    expect(styles).toContain('@media(prefers-reduced-motion:reduce)');\n  });\n\n  it('does not grant testers administrator permissions', () => {
