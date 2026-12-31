@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as catalogSvc from '../services/catalogService';
+import { deleteStoredImage } from './mediaController';
 import { createCatalogSchema, updateCatalogSchema, catalogImageSchema } from '../schemas/catalog.schema';
 import { deleteStoredImage } from './mediaController';
 
@@ -108,6 +109,8 @@ export async function deleteCatalogImageHandler(req: Request, res: Response) {
   if (!image) return res.status(404).json({ error: 'Catalog image not found' });
   if (!canManageProfile(user, image.perfil_id)) return res.status(403).json({ error: 'forbidden' });
   try{await deleteStoredImage(image.url,image.usuario_id)}catch(err:any){return res.status(502).json({error:err?.message||'No se pudo eliminar la imagen'});}
+  try { if(image.url) await deleteStoredImage(image.url,image.owner_id); }
+  catch(error){ console.error('Catalog image storage deletion failed:',error); return res.status(502).json({error:'No se pudo eliminar la imagen del almacenamiento'}); }
   const deleted = await catalogSvc.deleteCatalogImage(image.id, image.perfil_id);
   if (!deleted) return res.status(404).json({ error: 'Catalog image not found' });
   return res.json({ success: true, id: deleted.id });
