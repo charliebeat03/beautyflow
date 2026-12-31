@@ -295,3 +295,13 @@ El proyecto Supabase `beautyflow` fue restaurado y su estado actual verificado c
 El repositorio continúa público. El conector disponible no permite modificar la visibilidad; el propietario indicó que realizará el cambio manualmente antes del uso real de la aplicación.
 
 La Etapa 1 no modifica datos, políticas, grants ni migraciones. Los hallazgos de Supabase se resolverán mediante diseño aprobado y pruebas en las fases 2 y 12.
+
+
+## 10. Autorización de Etapa 2 — 31 de diciembre de 2026
+
+El propietario autorizó expresamente comenzar la Etapa 2 (fases 4–7) y concedió autonomía para decidir e implementar las correcciones pendientes que correspondan a esta etapa, incluida la corrección del acceso a Supabase. La privacidad del repositorio queda reservada al propietario y no se modifica.
+
+La Etapa 2 se encuentra en ejecución. Su bitácora viva es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md). La integración histórica de reconstrucción UI se auditó y fusionó como PR #1; el trabajo adicional de guards, catálogo, hardening de base de datos y QA continúa en la rama de etapa 2.
+
+La autorización no adelanta la ejecución de las etapas 3 y 4. Los trabajos de superadministración/pagos/notificaciones/Storage/PWA que ya estaban en la PR histórica se conservan como trabajo previo; sus criterios de aceptación no se dan por certificados por el mero merge.
+
