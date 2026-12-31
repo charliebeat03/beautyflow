@@ -12,7 +12,7 @@ El plan vigente es **[MASTER_TRANSFORMATION_PLAN.md](./MASTER_TRANSFORMATION_PLA
 |---|---:|---|
 | 1. Diagnóstico, arquitectura y diseño | 0–3 | Auditoría, arquitectura, modelo de datos/API/seguridad y sistema UX/UI |
 | 2. Experiencias principales | 4–7 | Fundaciones frontend, público/autenticación, cliente/reservas y estudio profesional |
-| 3. Capacidades SaaS | 8–11 | <b>Completada</b>: Superadmin/testers, pagos/suscripciones, notificaciones/tiempo real y Storage/PWA |
+| 3. Capacidades SaaS | 8–11 | **Completada**: Superadmin/testers, pagos/suscripciones, notificaciones/tiempo real y Storage/PWA |
 | 4. Calidad y lanzamiento | 12–16 | **Pendiente de autorización**: seguridad multi-negocio, rendimiento, accesibilidad, pruebas y preparación comercial |
 
 ## Estados de fase
