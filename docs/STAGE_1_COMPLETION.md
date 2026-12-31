@@ -112,3 +112,9 @@ Se especificaron:
 - Supabase continúa `ACTIVE_HEALTHY`.
 
 **Etapa 1 cerrada. No iniciar Etapa 2 sin autorización expresa del propietario.**
+
+
+## Addendum posterior al cierre — 31 de diciembre de 2026
+
+Tras el cierre de la Etapa 1, el propietario autorizó la Etapa 2. La PR histórica #1 de reconstrucción fue auditada e integrada en `main` (commit `8e56464cbe3806f58eb4ec1f0ee0014a752e77ca`). Durante la Etapa 2 se aplicó la migración 022 para cerrar el acceso Data API de roles ordinarios y corregir índices/extensión. El detalle y las verificaciones están en [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md) y [DATA_API_SECURITY_AUDIT.md](./DATA_API_SECURITY_AUDIT.md).
+
