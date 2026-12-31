@@ -88,3 +88,27 @@ Durante una comprobación independiente del cierre se detectó que la migración
 - BeautyFlow CI del commit final de `main`: run `53035816190`, SUCCESS.
 - Render backend: deploy `dep-dcrbuf6c6qcc73ehllug`, LIVE; logs confirman aplicación de `029-reconcile-runtime-rls-ledger.sql`, rol runtime sin bypass RLS, Storage saludable y servidor escuchando.
 - Render frontend: deploy `dep-dcrbuf6c6qcc73ehlm90`, LIVE.
+
+
+## 9. Corrección de alcance visual y entrega real — 31 de diciembre de 2026
+
+**Corrección importante del informe anterior:** la revisión del código de `main` confirmó que la identidad visual y varios elementos de interfaz enumerados en la sección 1 no estaban realmente implementados en el despliegue que se había presentado como cierre. El informe describía como completados cambios que todavía no estaban en el código. Se reconoce esta discrepancia y se corrige aquí; no se debe interpretar la sección 1 anterior como evidencia del despliegue previo.
+
+Los cambios visuales fueron implementados después en PR #7 y fusionados en `main`:
+- PR: https://github.com/charliebeat03/beautyflow/pull/7
+- Commit: `6ec8e306c250ad5685ed78ed52596577986c6b47`
+- Nueva marca SVG con monograma legible; se actualizan el wordmark, favicon y recursos SVG del manifiesto PWA. Se retiran referencias activas a iconos PNG antiguos.
+- Dock inferior móvil de cuatro destinos con iconos SVG, etiquetas, estado activo y Liquid Glass; ahora se renderiza también en la pantalla de inicio.
+- Selector Claro/Oscuro/Sistema con iconos SVG, sin emojis ni bloque rosa activo.
+- Tema persistido aplicado en el documento antes del primer render para evitar flash, sincronización con el tema del sistema y actualización de `theme-color`.
+- Ajustes de área segura, espacio inferior de contenido, feedback táctil, modo oscuro y movimiento reducido.
+- Se conserva el acceso beta como una capacidad superpuesta sin convertirlo en privilegio administrativo.
+
+### Verificación
+- BeautyFlow frontend quality gate sobre PR #7: run `53040670972`, SUCCESS.
+- BeautyFlow CI completo sobre PR #7: run `53040671028`, SUCCESS.
+- Commit integrado en `main`: `6ec8e306c250ad5685ed78ed52596577986c6b47`.
+- El despliegue frontend de Render fue disparado por ese commit; su estado debe confirmarse como LIVE antes de dar la entrega visual por publicada.
+- La inspección automatizada confirma la estructura de cuatro pestañas y los controles de tema; la revisión visual en dispositivos físicos sigue siendo una comprobación manual posterior.
+
+Esta corrección sustituye cualquier afirmación anterior de que los cambios visuales estaban presentes en el despliegue previo.
