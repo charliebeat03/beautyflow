@@ -2,7 +2,7 @@
 
 **Versión:** 1.0  
 **Aprobación:** aprobada por el propietario del proyecto el 31 de diciembre de 2026  
-**Estado:** Etapa 1 (fases 0–3) completada e integrada en main; implementación funcional aún no iniciada  
+**Estado:** Etapa 1 (fases 0–3) completada e integrada en main; Etapa 2 (fases 4–7) autorizada y en ejecución  
 **Repositorio:** `charliebeat03/beautyflow`  
 **Rama de planificación:** `planning/stage-1-master-plan`  
 **Base de auditoría del código:** `redesign/ui-reconstruction` — commit `eb076b644677cfdba5341e7ca3d20354faf0cd19`  
@@ -285,7 +285,7 @@ Administra usuarios, profesionales, planes, suscripciones, pagos, beneficios, fe
 
 ## 8. Registro de aprobación
 
-El propietario aprobó el plan de 17 fases y autorizó comenzar la Etapa 1 (fases 0–3), con autonomía para decisiones técnicas dentro de los criterios establecidos. No se autoriza comenzar la Etapa 2 sin un nuevo consentimiento.
+El propietario aprobó el plan de 17 fases y autorizó la Etapa 1 (fases 0–3). El 31 de diciembre de 2026 autorizó expresamente la Etapa 2 (fases 4–7) y otorgó autonomía para corregir los pendientes que correspondan a esta etapa. La privacidad del repositorio queda a cargo del propietario.
 
 
 ## 9. Actualización de infraestructura — 31 de diciembre de 2026
@@ -295,3 +295,13 @@ El proyecto Supabase `beautyflow` fue restaurado y su estado actual verificado c
 El repositorio continúa público. El conector disponible no permite modificar la visibilidad; el propietario indicó que realizará el cambio manualmente antes del uso real de la aplicación.
 
 La Etapa 1 no modifica datos, políticas, grants ni migraciones. Los hallazgos de Supabase se resolverán mediante diseño aprobado y pruebas en las fases 2 y 12.
+
+
+## 10. Autorización de Etapa 2 — 31 de diciembre de 2026
+
+El propietario autorizó expresamente comenzar la Etapa 2 (fases 4–7) y concedió autonomía para decidir e implementar las correcciones pendientes que correspondan a esta etapa, incluida la corrección del acceso a Supabase. La privacidad del repositorio queda reservada al propietario y no se modifica.
+
+La Etapa 2 se encuentra en ejecución. Su bitácora viva es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md). La integración histórica de reconstrucción UI se auditó y fusionó como PR #1; el trabajo adicional de guards, catálogo, hardening de base de datos y QA continúa en la rama de etapa 2.
+
+La autorización no adelanta la ejecución de las etapas 3 y 4. Los trabajos de superadministración/pagos/notificaciones/Storage/PWA que ya estaban en la PR histórica se conservan como trabajo previo; sus criterios de aceptación no se dan por certificados por el mero merge.
+

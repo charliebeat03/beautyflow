@@ -36,7 +36,7 @@ export default function Register() {
       const result = await register(nombre, email, password)
       if (result.success) {
         show('Cuenta creada correctamente', 'success')
-        window.location.hash = '#/login'
+        window.location.hash = '#/'
       } else {
         setError(result.message || 'Error al registrarse')
       }

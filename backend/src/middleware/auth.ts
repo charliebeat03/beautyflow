@@ -13,7 +13,7 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
 
     const userRes = await query(
       `SELECT u.id, u.rol_id, r.nombre as rol_nombre, u.nombre, u.apellido, u.email,
-              u.telefono, u.foto_perfil, u.activo, pp.id AS perfil_id
+              u.telefono, u.foto_perfil, u.activo, u.email_verificado, u.created_at, pp.id AS perfil_id
        FROM usuarios u
        LEFT JOIN roles r ON u.rol_id = r.id
        LEFT JOIN perfiles_profesionales pp ON pp.usuario_id = u.id

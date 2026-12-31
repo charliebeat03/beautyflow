@@ -128,9 +128,13 @@ Base path: `/api/v1`.
 - `DELETE /availability/:id`
 
 ### Catálogo
-- `POST /catalog`
-- `POST /catalog/:catalogoId/images`
-- `GET /catalog/perfil/:perfilId`
+- `POST /catalog` (auth + professional access + profile ownership)
+- `GET /catalog/mine` (auth + professional access; includes unpublished owner items)
+- `POST /catalog/:catalogoId/images` (auth + ownership)
+- `PUT /catalog/:catalogoId` (auth + professional access + ownership)
+- `DELETE /catalog/:catalogoId` (auth + professional access + ownership)
+- `DELETE /catalog/images/:imageId` (auth + professional access + image/profile ownership)
+- `GET /catalog/perfil/:perfilId` (public; only visible/published profiles)
 
 ### Reservas
 - `POST /reservations`
@@ -218,9 +222,9 @@ Base path: `/api/v1`.
 | Hallazgo | Estado actual | Resultado requerido |
 |---|---|---|
 | `docs/api_spec.md` | Rutas históricas distintas de Express | Regenerar y mantener contrato real |
-| Catálogo update/delete | Frontend exporta llamadas, router no registra mutaciones | Implementar rutas seguras o retirar UI/API client hasta fase correspondiente |
-| Borrar imagen catálogo | Cliente llama endpoint inexistente | Definir ownership y ruta real |
-| Crear notificación desde cliente | API client expone POST, router no registra POST | Mantener creación interna; retirar wrapper no usado o diseñar endpoint seguro específico |
+| Catálogo update/delete | Resuelto en Etapa 2: rutas PUT/DELETE protegidas por ownership |
+| Borrar imagen catálogo | Resuelto en Etapa 2: DELETE con ownership del perfil padre |
+| Crear notificación desde cliente | Resuelto en Etapa 2: retirado wrapper frontend; creación exclusivamente desde flujos internos del servidor; no existe POST público |
 | Auditoría | Rutas y controladores con guards internos | Formalizar contrato y límites de paginación |
 | Solicitudes profesionales | Rutas existentes, documentación insuficiente | Documentar flujo cliente → aprobación admin → perfil |
 | Respuestas | Formatos mezclan `success/data`, arrays directos y objetos | Normalizar gradualmente sin romper consumidores |
@@ -299,7 +303,7 @@ Esta matriz es un baseline funcional; cada ruta debe mapearse a permisos concret
 - Parámetros UUID inválidos y límites de paginación extremos.
 - Acceso directo a Storage/Data API desde anon/authenticated.
 
-## 13. Bloqueos de validación
+## 13. Bloqueos de validación (fotografía histórica previa a la restauración)
 
 La restauración de Supabase fue solicitada, pero el estado seguía `COMING_UP` en la última lectura. Antes de cerrar la verificación del esquema vivo:
 1. Esperar `ACTIVE_HEALTHY`.
@@ -310,7 +314,7 @@ La restauración de Supabase fue solicitada, pero el estado seguía `COMING_UP` 
 6. Obtener advisors security/performance/health.
 
 
-## 14. Validación viva posterior a la restauración
+## 14. Validación viva posterior a la restauración (baseline previo al hardening de Etapa 2)
 
 Supabase alcanzó `ACTIVE_HEALTHY` y se verificó mediante consultas de solo lectura.
 
@@ -342,4 +346,49 @@ Supabase alcanzó `ACTIVE_HEALTHY` y se verificó mediante consultas de solo lec
 
 ### Decisión de seguridad
 La fase 2 debe diseñar el modelo final de mínimo privilegio. La fase 12 debe implementarlo y probarlo. No se crearán políticas basadas en `auth.uid()` sin migrar la autenticación propia a Supabase Auth, ni se añadirá `FORCE RLS` de forma aislada. Si se utiliza contexto de usuario por variable de sesión, deberá establecerse dentro de cada transacción y probarse contra reutilización de conexiones del pool.
+
+
+
+## 15. Correcciones aplicadas durante la Etapa 2 — 31 de diciembre de 2026
+
+Las secciones 13–14 conservan la fotografía histórica tomada antes de restaurar y endurecer el proyecto. El estado vigente después de la migración 022 es:
+
+- Proyecto Supabase `beautyflow`: `ACTIVE_HEALTHY`.
+- 25 tablas públicas y RLS activo en las 25.
+- Ninguna política en `public`. Esto es deliberado: BeautyFlow no usa Supabase Auth ni la Data API desde el navegador. Los accesos de aplicación pasan por Express con JWT propio y conexión PostgreSQL privada.
+- `anon` y `authenticated` no tienen USAGE en `public`, ni privilegios de tablas/secuencias. Las consultas directas de esos roles quedan bloqueadas antes de evaluar filas. `authenticator` conserva solo USAGE de esquema para la introspección interna de PostgREST y no tiene SELECT sobre `usuarios`.
+- `service_role` conserva CRUD de tablas y USAGE/SELECT de secuencias, sin TRUNCATE, REFERENCES ni TRIGGER. Debe seguir siendo un secreto de servidor y no publicarse en el cliente.
+- Los privilegios por defecto de tablas/secuencias en `public` quedaron endurecidos para objetos futuros.
+- La extensión `btree_gist` ahora reside en `extensions`.
+- Se eliminaron `uq_categorias_nombre` y `uq_professional_request_pending`, conservando los índices únicos equivalentes que siguen respaldando las restricciones/semántica.
+- Se añadieron índices para las 19 claves foráneas antes reportadas como no indexadas.
+- El advisor de rendimiento dejó de reportar índices duplicados y claves foráneas sin índice; ahora informa 53 índices no utilizados. No se eliminan porque el proyecto sigue sin usuarios ni carga representativa.
+
+### Verificación SQL posterior a la migración
+
+| Comprobación | Resultado |
+|---|---|
+| RLS habilitado | 25/25 |
+| FORCE RLS | 0/25 |
+| Políticas públicas | 0 |
+| `anon` USAGE en `public` | false |
+| `authenticated` USAGE en `public` | false |
+| `authenticator` USAGE en `public` | true |
+| `authenticator` SELECT en `usuarios` | false |
+| `anon` SELECT en `usuarios` | false |
+| `authenticated` SELECT en `reservas` | false |
+| `service_role` SELECT en `usuarios` | true |
+| `service_role` TRUNCATE en `usuarios` | false |
+| Índices de cobertura añadidos | 19/19 |
+| Índices duplicados retirados | 2/2 |
+| Esquema de `btree_gist` | `extensions` |
+| Ledger de migración 022 | registrado |
+
+### Límite de seguridad que permanece
+
+RLS sin políticas es una denegación por defecto para roles ordinarios, no aislamiento multi-tenant para una conexión privilegiada. La consulta a `pg_stat_activity` no mostró una sesión identificable de Render durante la comprobación, por lo que no se afirma cuál es el rol efectivo de `DATABASE_URL`. No se inspeccionaron valores secretos.
+
+La fase 12 debe cerrar este punto: verificar el rol de conexión real, decidir si se crea un rol de aplicación `NOBYPASSRLS`, establecer el contexto de usuario/tenant dentro de cada transacción y probar que el pool no reutiliza contexto entre usuarios. No se crean políticas con `auth.uid()` mientras la autenticación siga siendo propia.
+
+La migración reproducible está en `migrations/022-data-api-grants-and-index-hardening.sql`. Se ejecutó contra Supabase y se verificó con consultas posteriores. La compatibilidad de la migración desde cero y su idempotencia quedó validada por CI en PR #3, SHA `a6977cbde6eec7f6854687e97d1c7fefca852e48`: migraciones desde cero, segunda ejecución idempotente y verificación del ledger terminaron correctamente.
 

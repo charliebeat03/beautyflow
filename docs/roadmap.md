@@ -2,7 +2,7 @@
 
 **Versión:** 2.0  
 **Aprobado:** 31 de diciembre de 2026  
-**Estado:** Etapa 1 (fases 0–3) completada e integrada en main; Etapa 2 pendiente de autorización.
+**Estado:** Etapa 1 completada e integrada en `main`; Etapa 2 (fases 4–7) autorizada y en ejecución. Ver [registro de implementación](./STAGE_2_IMPLEMENTATION_LOG.md).
 
 El plan vigente es **[MASTER_TRANSFORMATION_PLAN.md](./MASTER_TRANSFORMATION_PLAN.md)**. Este documento reemplaza el roadmap histórico de MVP por iteraciones como instrumento de ejecución.
 

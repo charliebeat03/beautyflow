@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import ProfileView from './pages/Profile/ProfileView';
+import ClientAccount from './pages/Profile/ClientAccount';
 import ProfileEdit from './pages/Profile/ProfileEdit';
 import ServiceDetail from './pages/Service/ServiceDetail';
 import ServicesManager from './pages/Service/ServicesManager';
@@ -49,27 +50,81 @@ function parseHash(): Route {
   return {name:p[0],id:p[1]};
 }
 
+const PUBLIC_ROUTES = new Set(['home','login','register','directory','service']);
+function isPublicRoute(route: Route): boolean {
+  return PUBLIC_ROUTES.has(route.name) || (route.name === 'profile' && Boolean(route.id || route.slug));
+}
+function canAccessRoute(route: Route, role: string | null): boolean {
+  if (isPublicRoute(route)) return true;
+  if (route.name === 'profile' && !route.id && !route.slug) return ['CLIENTE','TESTER','PROFESIONAL'].includes(role || '');
+  if (!role) return false;
+  if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN';
+  if (route.name === 'beta') return role === 'TESTER' || role === 'SUPERADMIN';
+  if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
+    return role === 'PROFESIONAL';
+  }
+  if (route.name === 'favorites') return role === 'CLIENTE' || role === 'TESTER';
+  if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL';
+  if (route.name === 'notifications') return role === 'CLIENTE' || role === 'TESTER' || role === 'PROFESIONAL';
+  return false;
+}
+
 function AppContent(){
   const [route,setRoute]=useState<Route>(parseHash);
   const [role,setRole]=useState<string|null>(null);
+  const [sessionLoading,setSessionLoading]=useState(true);
+
   useEffect(()=>{const h=()=>setRoute(parseHash()); window.addEventListener('hashchange',h); return()=>window.removeEventListener('hashchange',h)},[]);
+
   useEffect(()=>{
     let alive=true;
-    getMe().then((r:any)=>{
-      if(!alive) return;
-      const role=r?.data?.user?.rol_nombre||null;
-      setRole(role);
-      if(role==='PROFESIONAL' || role==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
-        const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
+    let generation=0;
+    const loadSession=()=>{
+      const current=++generation;
+      setSessionLoading(true);
+      getMe().then((r:any)=>{
+        if(!alive || current!==generation) return;
+        const nextRole=r?.data?.user?.rol_nombre||null;
+        setRole(nextRole);
+        if(nextRole==='PROFESIONAL') import('./lib/socket').then(({initSocket})=>{
+          if(!alive || current!==generation) return;
+          const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
+        });
+        else import('./lib/socket').then(({disconnectSocket})=>{
+          if(alive && current===generation) disconnectSocket();
+        });
+      }).catch(()=>{
+        if(alive && current===generation) setRole(null);
+      }).finally(()=>{
+        if(alive && current===generation) setSessionLoading(false);
       });
-    }).catch(()=>{});
-    return()=>{alive=false};
+    };
+    loadSession();
+    window.addEventListener('beautyflow:session-changed',loadSession);
+    return()=>{
+      alive=false;
+      generation++;
+      window.removeEventListener('beautyflow:session-changed',loadSession);
+    };
   },[]);
+
+  const protectedRoute = !isPublicRoute(route);
+  const allowed = canAccessRoute(route, role);
+
+  useEffect(()=>{
+    if(sessionLoading || !protectedRoute || allowed) return;
+    window.location.hash = role === 'SUPERADMIN' ? '#/admin/dashboard' : role ? '#/' : '#/login';
+  },[sessionLoading,protectedRoute,allowed,role,route.name]);
+
+  if(protectedRoute && sessionLoading) {
+    return <AuthLayout><main className="bf-page bf-session-check" role="status" aria-live="polite"><span className="bf-eyebrow">BEAUTYFLOW</span><h1>Comprobando tu sesión</h1><p>Estamos preparando tu espacio seguro.</p><div className="bf-loading-line" aria-hidden="true"/></main></AuthLayout>;
+  }
+  if(protectedRoute && !allowed) return <AuthLayout><main className="bf-page bf-session-check" role="status"><h1>Redirigiendo a tu espacio…</h1></main></AuthLayout>;
 
   const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='register'?<Register/>:
-    route.name==='profile'?<ProfileView slug={route.slug} id={route.id}/>:
+    route.name==='profile'?(route.id||route.slug||role==='PROFESIONAL'?<ProfileView slug={route.slug} id={route.id}/>:<ClientAccount role={role}/>):
     route.name==='profile.edit'?<ProfileEdit/>:
     route.name==='service'?<ServiceDetail id={route.id}/>:
     route.name==='services'?<ServicesManager/>:
@@ -88,7 +143,7 @@ function AppContent(){
 
   const simple=['login','register'].includes(route.name);
   if(simple) return <AuthLayout>{page}</AuthLayout>;
-  const publicRoute=['home','directory','profile','service'].includes(route.name);
+  const publicRoute=isPublicRoute(route) || route.name==='home';
   if(publicRoute) return <PublicLayout route={route} role={role}>{page}</PublicLayout>;
   if(role==='SUPERADMIN') return <AdminLayout route={route} role={role}>{page}</AdminLayout>;
   if(role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role}>{page}</ProfessionalLayout>;

@@ -23,13 +23,28 @@ export const post = (endpoint: string, body?: unknown) => apiCall('POST', endpoi
 export const patch = (endpoint: string, body?: unknown) => apiCall('PATCH', endpoint, body);
 export const del = (endpoint: string) => apiCall('DELETE', endpoint);
 
-export async function register(nombre: string, email: string, password: string) { return post('/api/v1/auth/register', { nombre, email, password }); }
-export async function login(email: string, password: string) { return post('/api/v1/auth/login', { email, password }); }
-export async function logout() { return post('/api/v1/auth/logout'); }
+function notifySessionChanged() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('beautyflow:session-changed'));
+}
+export async function register(nombre: string, email: string, password: string) {
+  const result = await post('/api/v1/auth/register', { nombre, email, password });
+  if (result?.success) notifySessionChanged();
+  return result;
+}
+export async function login(email: string, password: string) {
+  const result = await post('/api/v1/auth/login', { email, password });
+  if (result?.success) notifySessionChanged();
+  return result;
+}
+export async function logout() {
+  const result = await post('/api/v1/auth/logout');
+  notifySessionChanged();
+  return result;
+}
 export async function refreshToken() { return post('/api/v1/auth/refresh'); }
 export async function getMe() { return get('/api/v1/auth/me'); }
 export async function updateMyAvatar(url:string){return apiCall('PUT','/api/v1/auth/me/avatar',{url});}
-export async function deleteAccount(){return del('/api/v1/auth/account');}
+export async function deleteAccount(){const result=await del('/api/v1/auth/account');notifySessionChanged();return result;}
 
 export async function createProfessionalProfile(payload: unknown) { return post('/api/v1/professional-profile', payload); }
 export async function getMyProfile(){return get('/api/v1/professional-profile/me');}
@@ -48,6 +63,7 @@ export async function updateAvailability(id:string,payload:unknown){return apiCa
 export async function deleteAvailability(id:string){return del(`/api/v1/availability/${id}`);}
 
 export async function getCatalogByProfile(perfilId: string) { return get(`/api/v1/catalog/perfil/${perfilId}`); }
+export async function getMyCatalog() { return get('/api/v1/catalog/mine'); }
 export async function createCatalogItem(payload: unknown) { return post('/api/v1/catalog', payload); }
 export async function updateCatalogItem(id:string,payload:unknown){return apiCall('PUT',`/api/v1/catalog/${id}`,payload);}
 export async function deleteCatalogItem(id:string){return del(`/api/v1/catalog/${id}`);}
@@ -78,7 +94,6 @@ export async function getUnreadCount() { return get('/api/v1/notifications/unrea
 export async function markNotificationAsRead(id: string) { return patch(`/api/v1/notifications/${id}/read`); }
 export async function markAllNotificationsAsRead() { return patch('/api/v1/notifications/read/all'); }
 export async function deleteNotification(id: string) { return del(`/api/v1/notifications/${id}`); }
-export async function createNotification(tipo: string, payload: unknown) { return post('/api/v1/notifications', { tipo, payload }); }
 
 export async function getProvincias() { return get('/api/v1/directory/provincias'); }
 export async function getMunicipios(provinciaId: string) { return get(`/api/v1/directory/municipios/${provinciaId}`); }
