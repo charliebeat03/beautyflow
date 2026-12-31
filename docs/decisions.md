@@ -2,9 +2,11 @@
 
 # BeautyFlow - Architectural & Business Decisions
 
-Versión 1.1
+Versión 1.0
 
-Este documento registra decisiones importantes del proyecto. El programa vigente de transformación está en [MASTER_TRANSFORMATION_PLAN.md](./MASTER_TRANSFORMATION_PLAN.md).
+Este documento registra decisiones importantes del proyecto.
+
+Su objetivo es evitar cambios innecesarios y mantener consistencia.
 
 ---
 
@@ -73,11 +75,11 @@ Aprobada.
 
 Decisión:
 
-WhatsApp será el principal canal externo de comunicación.
+WhatsApp será el canal principal de comunicación.
 
 Motivo:
 
-Complementar el comportamiento habitual de profesionales y clientes.
+Es la herramienta más utilizada por las profesionales y clientes en Cuba.
 
 Estado:
 
@@ -109,7 +111,7 @@ Aprobada.
 
 Decisión:
 
-Las profesionales deben registrarse y obtener la habilitación profesional correspondiente.
+Las profesionales deben registrarse obligatoriamente.
 
 Motivo:
 
@@ -131,7 +133,7 @@ Pagos gestionados manualmente durante MVP y Beta.
 
 Motivo:
 
-Adaptación al mercado inicial.
+Realidad del mercado cubano.
 
 Estado:
 
@@ -186,7 +188,10 @@ Aprobada.
 
 Decisión:
 
-Las funciones beta serán visibles únicamente para TESTER y SUPERADMIN según el permiso de cada flag.
+Las funciones beta serán visibles únicamente para:
+
+* TESTER
+* SUPERADMIN
 
 Motivo:
 
@@ -204,7 +209,7 @@ Aprobada.
 
 Decisión:
 
-PostgreSQL es la fuente de verdad.
+La base de datos es la fuente de verdad.
 
 Motivo:
 
@@ -222,11 +227,14 @@ Aprobada.
 
 Decisión:
 
-Al cancelar una cita se libera el horario si todavía corresponde, pero no se reordenan otras reservas.
+Al cancelar una cita:
+
+* Se libera el horario.
+* No se reordenan otras reservas.
 
 Motivo:
 
-Respetar horarios existentes.
+Respetar horarios de clientes existentes.
 
 Estado:
 
@@ -240,11 +248,15 @@ Aprobada.
 
 Decisión:
 
-La interfaz podrá actualizar disponibilidad periódicamente y mediante eventos en tiempo real.
+Actualización automática periódica.
 
-Motivo:
+MVP:
 
-Evitar que el cliente elija un horario que ya fue reservado.
+Polling cada 10-15 segundos.
+
+Futuro:
+
+Socket.io.
 
 Estado:
 
@@ -258,7 +270,10 @@ Aprobada.
 
 Decisión:
 
-Mostrar profesionales según provincia y municipio.
+Mostrar profesionales según:
+
+* Provincia
+* Municipio
 
 Motivo:
 
@@ -280,11 +295,11 @@ GitHub privado.
 
 Motivo:
 
-Protección del código fuente y de la propiedad intelectual.
+Protección del código fuente.
 
 Estado:
 
-Aprobada. La visibilidad observada el 31-12-2026 todavía era pública; el cambio debe realizarlo manualmente el propietario desde GitHub Settings porque el conector disponible no expone esta operación.
+Aprobada.
 
 ---
 
@@ -294,18 +309,18 @@ Aprobada. La visibilidad observada el 31-12-2026 todavía era pública; el cambi
 
 Decisión:
 
-Monolito modular en monorepo.
+Monolito modular.
 
-Tecnologías reales/objetivo:
+Tecnologías:
 
-* React + TypeScript + Vite
-* Express + TypeScript
+* React
+* Express
 * PostgreSQL
-* Supabase como plataforma gestionada
+* Supabase
 
 Motivo:
 
-Menor complejidad inicial y evolución controlada.
+Menor complejidad inicial.
 
 Estado:
 
@@ -323,11 +338,11 @@ Implementar PWA.
 
 Motivo:
 
-Mejor experiencia móvil y acceso instalable.
+Mejor experiencia móvil.
 
 Estado:
 
-Aprobada.
+Planificada.
 
 ---
 
@@ -337,11 +352,17 @@ Aprobada.
 
 Decisión:
 
-Implementar autenticación, autorización, validación backend, auditoría, HTTPS, protección de sesiones y aislamiento por negocio.
+Implementar desde el inicio:
+
+* JWT
+* bcrypt
+* Auditoría
+* Roles
+* HTTPS
 
 Motivo:
 
-Protección de datos y operaciones.
+Protección de datos.
 
 Estado:
 
@@ -355,11 +376,11 @@ Aprobada.
 
 Decisión:
 
-No mostrar acceso administrativo en navegación pública.
+No mostrar acceso administrativo públicamente.
 
 Motivo:
 
-Reducir exposición accidental. Esto no sustituye la autorización en backend.
+Reducir exposición.
 
 Estado:
 
@@ -373,11 +394,14 @@ Aprobada.
 
 Decisión:
 
-BeautyFlow complementa WhatsApp; no intenta reemplazarlo.
+BeautyFlow complementa WhatsApp.
+
+No intenta reemplazar WhatsApp.
 
 Estado:
 
 Aprobada.
+
 
 ---
 
@@ -397,9 +421,7 @@ Estado:
 
 Aprobada el 31-12-2026.
 
-Referencia:
-
-`docs/TARGET_ARCHITECTURE.md`.
+Referencia: `docs/TARGET_ARCHITECTURE.md`.
 
 ---
 
@@ -437,9 +459,7 @@ Estado:
 
 Aprobada como dirección visual el 31-12-2026.
 
-Referencia:
-
-`docs/DESIGN_SYSTEM_DIRECTION.md`.
+Referencia: `docs/DESIGN_SYSTEM_DIRECTION.md`.
 
 ---
 
@@ -459,6 +479,4 @@ Estado:
 
 Aprobada por el propietario el 31-12-2026.
 
-Referencia:
-
-`docs/MASTER_TRANSFORMATION_PLAN.md`.
+Referencia: `docs/MASTER_TRANSFORMATION_PLAN.md`.
