@@ -45,8 +45,9 @@ describe('SaaS stage 3 security and lifecycle',()=>{
  it('stores new images in a server-side secret-key integration and validates binary signatures',()=>{
   expect(storageMigration).toContain("'beautyflow-public-media'");
   expect(storageMigration).toContain('file_size_limit');
-  expect(media).toContain('SUPABASE_SERVICE_ROLE_KEY');
+  expect(media).toContain('SUPABASE_STORAGE_SIGNING_KEY');
   expect(media).toContain('multer.memoryStorage()');
+  expect(media).toContain("crypto.sign('sha256'");
   expect(media).toContain('matchesImageSignature');
   expect(media).not.toContain('multer.diskStorage');
  });
