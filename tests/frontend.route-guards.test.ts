@@ -50,7 +50,10 @@ describe('frontend route access policy', () => {
     expect(app).toContain("if (route.name === 'favorites') return role === 'CLIENTE'");
     expect(app).toContain("if (route.name === 'beta') return isTester || role === 'SUPERADMIN'");
     expect(app).toContain("setIsTester(Boolean(r?.data?.user?.es_tester))");
-    expect(layouts).toContain("if(isTester && role!=='SUPERADMIN') links.splice(1,0,['beta','Beta','#/beta'])");
+    expect(layouts).toContain("if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER')");
+    expect(layouts).toContain("links.splice(1, 0, { key: 'beta'");
+    expect(layouts).toContain('className="route-nav-icon"');
+    expect(layouts).toContain('<MobileRouteNav route={route} role={role} isTester={isTester}/>');
     expect(nav).toContain("if(testerActive&&!isAdmin) links.push({path:'beta',label:'Programa beta',icon:'sparkles'})");
   });
 
@@ -58,6 +61,14 @@ describe('frontend route access policy', () => {
     expect(styles).toContain('backdrop-filter:blur(20px) saturate(145%)');
     expect(styles).toContain('radial-gradient(ellipse at 8% 0%');
     expect(styles).toContain('@media(prefers-reduced-motion:reduce)');
+  });
+
+  it('renders a four-item icon dock with a neutral theme switch', () => {
+    const themeToggle = fs.readFileSync('frontend/src/components/ThemeToggle.tsx', 'utf8');
+    expect(layouts).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+    expect(themeToggle).toContain("icon: 'sun'");
+    expect(themeToggle).not.toContain('☀️');
+    expect(themeToggle).toContain('bf-theme-option is-active');
   });
 
   it('does not grant testers administrator permissions', () => {
