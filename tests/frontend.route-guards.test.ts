@@ -27,7 +27,7 @@ describe('frontend route access policy', () => {
 
   it('separates a client account from public professional profiles', () => {
     expect(app).toContain("route.name === 'profile' && !route.id && !route.slug");
-    expect(app).toContain('<ClientAccount/>');
+    expect(app).toContain('<ClientAccount role={role}/>');
     expect(profile).toContain('precio_estimado');
     expect(profile).not.toContain('precio_referencia');
   });
