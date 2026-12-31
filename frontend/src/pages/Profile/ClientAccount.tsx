@@ -1,0 +1,101 @@
+import React, { useEffect, useState } from 'react';
+import { getMe, logout } from '../../api';
+import Icon from '../../components/Icon';
+import PageHeader from '../../components/ui/PageHeader';
+import StatePanel from '../../components/ui/StatePanel';
+
+type AccountUser = {
+  nombre?: string;
+  apellido?: string;
+  email?: string;
+  telefono?: string;
+  foto_perfil?: string;
+  email_verificado?: boolean;
+  created_at?: string;
+};
+
+function initials(user: AccountUser) {
+  return [user.nombre, user.apellido].filter(Boolean).map(value => value?.trim()[0] || '').join('').toUpperCase() || 'BF';
+}
+
+export default function ClientAccount() {
+  const [user, setUser] = useState<AccountUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getMe()
+      .then((result: any) => {
+        if (!active) return;
+        const account = result?.data?.user;
+        if (!account) throw new Error('No se pudo recuperar la información de tu cuenta.');
+        setUser(account);
+      })
+      .catch((reason: any) => {
+        if (active) setError(reason?.message || 'No se pudo cargar tu cuenta.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  async function signOut() {
+    await logout().catch(() => undefined);
+    window.location.hash = '#/login';
+  }
+
+  const fullName = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Mi cuenta';
+  const memberSince = user?.created_at
+    ? new Intl.DateTimeFormat('es-CU', { month: 'long', year: 'numeric' }).format(new Date(user.created_at))
+    : null;
+
+  return (
+    <div className="bf-page bf-client-account">
+      <PageHeader
+        eyebrow="TU ESPACIO"
+        title="Mi cuenta"
+        description="Administra tu experiencia y encuentra rápidamente tus actividades."
+        action={{ label: 'Explorar profesionales', href: '#/directory', variant: 'secondary' }}
+      />
+      {loading ? <StatePanel kind="loading" title="Cargando tu cuenta" /> :
+        error || !user ? <StatePanel kind="error" title="No pudimos cargar tu cuenta" description={error || 'Inténtalo de nuevo.'} actionLabel="Reintentar" onAction={() => window.location.reload()} /> :
+        <>
+          <section className="bf-account-overview">
+            <div className="bf-account-avatar">
+              {user.foto_perfil ? <img src={user.foto_perfil} alt="" /> : <span>{initials(user)}</span>}
+            </div>
+            <div className="bf-account-identity">
+              <span className="bf-eyebrow">CUENTA PERSONAL</span>
+              <h2>{fullName}</h2>
+              <p>{user.email || 'Correo no disponible'}</p>
+              <div className="bf-account-status">
+                <span className={user.email_verificado ? 'is-verified' : 'is-pending'}>{user.email_verificado ? 'Correo verificado' : 'Correo pendiente de verificación'}</span>
+                {memberSince && <span>Miembro desde {memberSince}</span>}
+              </div>
+            </div>
+          </section>
+
+          <section className="bf-account-details">
+            <div><span>Nombre</span><strong>{fullName}</strong></div>
+            <div><span>Correo electrónico</span><strong>{user.email || 'No disponible'}</strong></div>
+            <div><span>Teléfono</span><strong>{user.telefono || 'No añadido'}</strong></div>
+          </section>
+
+          <div className="bf-account-section-heading"><div><span className="bf-eyebrow">ACCESO RÁPIDO</span><h2>Tu actividad</h2></div></div>
+          <section className="bf-account-shortcuts">
+            <a href="#/favorites"><span><Icon name="heart" size={18}/></span><div><strong>Mis favoritos</strong><small>Profesionales que has guardado</small></div><Icon name="chevronRight" size={16}/></a>
+            <a href="#/reservations"><span><Icon name="calendar" size={18}/></span><div><strong>Mis reservas</strong><small>Próximas citas e historial</small></div><Icon name="chevronRight" size={16}/></a>
+            <a href="#/notifications"><span><Icon name="bell" size={18}/></span><div><strong>Notificaciones</strong><small>Actualizaciones de tus citas</small></div><Icon name="chevronRight" size={16}/></a>
+          </section>
+
+          <div className="bf-account-footer">
+            <p>¿Quieres salir de BeautyFlow en este dispositivo?</p>
+            <button className="bf-button bf-button-secondary" onClick={signOut}><Icon name="log-out" size={15}/> Cerrar sesión</button>
+          </div>
+        </>
+      }
+    </div>
+  );
+}
