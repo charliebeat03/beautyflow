@@ -37,5 +37,7 @@ export async function createTesterFeedbackHandler(req:Request,res:Response){
  const comentario=String(req.body?.comentario||'');
  if(comentario.trim().length<1||comentario.length>3000)return res.status(400).json({message:'Comentario inválido'});
  const tipo=['GENERAL','BUG','IDEA','UX'].includes(req.body?.tipo)?req.body.tipo:'GENERAL';
- res.status(201).json(await testersService.createFeedback(u.id,req.body?.feature_key,tipo,comentario));
+ const featureKey=req.body?.feature_key==null?'':String(req.body.feature_key);
+ if(featureKey.length>100||!(/^[A-Za-z0-9._-]*$/.test(featureKey)))return res.status(400).json({message:'Clave de función inválida'});
+ res.status(201).json(await testersService.createFeedback(u.id,featureKey||undefined,tipo,comentario));
 }
