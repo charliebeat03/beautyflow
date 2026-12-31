@@ -86,9 +86,12 @@ function AppContent(){
         if(!alive || current!==generation) return;
         const nextRole=r?.data?.user?.rol_nombre||null;
         setRole(nextRole);
-        if(nextRole==='PROFESIONAL' || nextRole==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
+        if(nextRole==='PROFESIONAL') import('./lib/socket').then(({initSocket})=>{
           if(!alive || current!==generation) return;
           const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
+        });
+        else import('./lib/socket').then(({disconnectSocket})=>{
+          if(alive && current===generation) disconnectSocket();
         });
       }).catch(()=>{
         if(alive && current===generation) setRole(null);
