@@ -6,7 +6,7 @@ export type AppRoute = { name: string; id?: string; slug?: string };
 
 function MobileRouteNav({route,role,isTester}:{route:AppRoute;role:string|null;isTester:boolean}){
   const links: string[][] = role==='SUPERADMIN'
-    ? [['admin.dashboard','Panel','#/admin/dashboard'],['admin.users','Usuarios','#/admin/users'],['admin.payments','Pagos','#/admin/payments'],['admin.features','Beta','#/admin/features'],['audit','Auditoría','#/audit']]
+    ? [['admin.dashboard','Panel','#/admin/dashboard'],['admin.users','Usuarios','#/admin/users'],['admin.payments','Pagos','#/admin/payments'],['admin.features','Beta','#/admin/features'],['admin.testers','Testers','#/admin/testers'],['audit','Auditoría','#/audit']]
     : role==='TESTER'
       ? [['home','Inicio','#/'],['beta','Beta','#/beta'],['directory','Explorar','#/directory'],['notifications','Avisos','#/notifications'],['favorites','Favoritos','#/favorites']]
       : role==='PROFESIONAL'
