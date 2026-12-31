@@ -35,7 +35,7 @@ describe('reservation notification invariants', () => {
     expect(reservationService).toContain('Could not persist available-slot notification:');
     expect(reservationService).toContain('Availability notification recipient lookup failed:');
     expect(reservationService).not.toContain('sendPushNotification');
-    expect(notificationService).toContain('await sendPushNotification(usuarioId,title');
+    expect(notificationService).toContain('void sendPushNotification(usuarioId,title');
     expect(notificationService).toContain('Could not deliver notification push:');
   });
 
