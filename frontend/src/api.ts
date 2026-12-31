@@ -144,4 +144,34 @@ export async function createFeatureFlag(data:unknown){return post('/api/v1/admin
 export async function deleteFeatureFlag(id:string){return del(`/api/v1/admin/feature-flags/${id}`);}
 export async function sendTesterFeedback(data:unknown){return post('/api/v1/features/tester/feedback',data);}
 
-export async function uploadImage(file:File){const form=new FormData();form.append('image',file);const res=await fetch(`${BASE}/api/v1/media/image`,{method:'POST',credentials:'include',body:form});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.message||'No se pudo subir la imagen');return data;}
+async function optimizeImageForUpload(file:File):Promise<File>{
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))return file;
+ if(typeof createImageBitmap!=='function'||typeof document==='undefined')return file;
+ if(file.size>20*1024*1024)throw new Error('La imagen supera 20 MB. Reduce su tamaño antes de subirla.');
+ let bitmap:ImageBitmap|undefined;
+ try{
+  bitmap=await createImageBitmap(file);
+  const longest=Math.max(bitmap.width,bitmap.height);
+  const scale=Math.min(1,1600/longest);
+  if(scale===1&&file.size<=350*1024)return file;
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext('2d');
+  if(!context)return file;
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/webp',0.82));
+  if(!blob||blob.size>=file.size)return file;
+  const name=file.name.replace(/\.[^.]+$/,'')+'.webp';
+  return new File([blob],name,{type:'image/webp',lastModified:file.lastModified});
+ }catch{return file;}
+ finally{bitmap?.close();}
+}
+export async function uploadImage(file:File){
+ const optimized=await optimizeImageForUpload(file);
+ const form=new FormData();form.append('image',optimized);
+ const res=await fetch(`${BASE}/api/v1/media/image`,{method:'POST',credentials:'include',body:form});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.message||'No se pudo subir la imagen');
+ return data;
+}
