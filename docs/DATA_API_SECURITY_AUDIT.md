@@ -390,5 +390,5 @@ RLS sin políticas es una denegación por defecto para roles ordinarios, no aisl
 
 La fase 12 debe cerrar este punto: verificar el rol de conexión real, decidir si se crea un rol de aplicación `NOBYPASSRLS`, establecer el contexto de usuario/tenant dentro de cada transacción y probar que el pool no reutiliza contexto entre usuarios. No se crean políticas con `auth.uid()` mientras la autenticación siga siendo propia.
 
-La migración reproducible está en `migrations/022-data-api-grants-and-index-hardening.sql`. Se ejecutó contra Supabase y se verificó con consultas posteriores. La compatibilidad de la migración desde cero y su idempotencia se valida en la CI de la PR de Etapa 2.
+La migración reproducible está en `migrations/022-data-api-grants-and-index-hardening.sql`. Se ejecutó contra Supabase y se verificó con consultas posteriores. La compatibilidad de la migración desde cero y su idempotencia quedó validada por CI en PR #3, SHA `a6977cbde6eec7f6854687e97d1c7fefca852e48`: migraciones desde cero, segunda ejecución idempotente y verificación del ledger terminaron correctamente.
 
