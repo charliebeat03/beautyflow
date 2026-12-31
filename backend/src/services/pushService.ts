@@ -112,3 +112,13 @@ export async function sendPushToAll(title: string, body: string, options: any = 
     console.error('Broadcast push error:', err);
   }
 }
+
+export function validatePushConfiguration(){
+ const publicKey=process.env.VAPID_PUBLIC_KEY,privateKey=process.env.VAPID_PRIVATE_KEY;
+ if(!publicKey||!privateKey)return {configured:false,valid:false,error:'VAPID keys are not configured'};
+ try{
+  const webpush=require('web-push');
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT||'mailto:admin@beautyflow.local',publicKey,privateKey);
+  return {configured:true,valid:true};
+ }catch(err:any){return {configured:true,valid:false,error:err?.message||'Invalid VAPID configuration'};}
+}

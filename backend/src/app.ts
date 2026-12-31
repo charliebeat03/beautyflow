@@ -20,7 +20,6 @@ import professionalRequestRoutes from './routes/professionalRequests';
 import adminRoutes from './routes/admin';
 import featureRoutes from './routes/featureRoutes';
 import mediaRoutes from './routes/media';
-import path from 'path';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -62,13 +61,14 @@ app.use('/api/v1/professional-requests', professionalRequestRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/features', featureRoutes);
 app.use('/api/v1/media', mediaRoutes);
-app.use('/uploads', express.static(path.resolve(__dirname,'../uploads'), { fallthrough: false, index: false }));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('Unhandled request error:', err);
   if (res.headersSent) return;
+  if(err?.code==='LIMIT_FILE_SIZE')return res.status(413).json({success:false,message:'La imagen supera el límite de 3 MB.'});
+  if(err?.code==='LIMIT_UNEXPECTED_FILE')return res.status(400).json({success:false,message:'Campo de archivo no válido.'});
+  console.error('Unhandled request error:', err);
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
 

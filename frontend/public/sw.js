@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beautyflow-v9';
+const CACHE_NAME = 'beautyflow-v11';
 const APP_SHELL = [
   '/',
   '/index.html',

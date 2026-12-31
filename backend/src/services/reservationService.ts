@@ -1,6 +1,5 @@
 import { query, withTransaction } from '../db/index';
 import { createNotification } from './notificationsService';
-import { sendPushNotification } from './pushService';
 
 export async function createReservation(data: {
   cliente_id: string;
@@ -86,18 +85,9 @@ export async function createReservation(data: {
   };
 
   try {
-    await createNotification(created.profesional_id, 'NUEVA_RESERVA', reservationPayload);
+    await createNotification(created.profesional_id, 'NUEVA_RESERVA', reservationPayload, `reservation:${created.id}:professional`);
   } catch (err) {
     console.warn('Could not persist professional reservation notification:', err);
-  }
-  try {
-    await sendPushNotification(created.profesional_id, 'Nueva reserva', {
-      body: reservationPayload.mensaje,
-      tag: 'beautyflow-reservation-' + created.id,
-      data: { url: '/#/reservations', reserva_id: created.id }
-    });
-  } catch (err) {
-    console.warn('Could not deliver professional reservation push:', err);
   }
 
   const clientPayload = {
@@ -107,18 +97,9 @@ export async function createReservation(data: {
     url: '/#/reservations'
   };
   try {
-    await createNotification(created.cliente_id, 'RESERVA_CONFIRMADA', clientPayload);
+    await createNotification(created.cliente_id, 'RESERVA_CONFIRMADA', clientPayload, `reservation:${created.id}:client`);
   } catch (err) {
     console.warn('Could not persist client reservation notification:', err);
-  }
-  try {
-    await sendPushNotification(created.cliente_id, 'Reserva confirmada', {
-      body: clientPayload.mensaje,
-      tag: 'beautyflow-confirmation-' + created.id,
-      data: { url: '/#/reservations', reserva_id: created.id }
-    });
-  } catch (err) {
-    console.warn('Could not deliver client reservation push:', err);
   }
 
   try {
@@ -200,8 +181,7 @@ export async function cancelReservation(id: string, cancelledBy: string) {
 
   if (row.profesional_id && row.cliente_id) {
     const recipient = cancelledBy === row.profesional_id ? row.cliente_id : row.profesional_id;
-    try { await createNotification(recipient,'RESERVA_CANCELADA',{reserva_id:row.id,disponibilidad_id:row.disponibilidad_id,cancelada_por:cancelledBy,titulo:'Reserva cancelada',mensaje:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',url:'/#/reservations'}); } catch(err){ console.warn('Could not persist cancellation notification:',err); }
-    try { await sendPushNotification(recipient,'Reserva cancelada',{body:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',tag:'beautyflow-cancellation-'+row.id,data:{url:'/#/reservations',reserva_id:row.id}}); } catch(err){ console.warn('Could not deliver cancellation push:',err); }
+    try { await createNotification(recipient,'RESERVA_CANCELADA',{reserva_id:row.id,disponibilidad_id:row.disponibilidad_id,cancelada_por:cancelledBy,titulo:'Reserva cancelada',mensaje:'Una reserva ha sido cancelada. El horario vuelve a estar disponible.',url:'/#/reservations'}, `reservation:${row.id}:cancelled:${recipient}`); } catch(err){ console.warn('Could not persist cancellation notification:',err); }
   }
   if (row.perfil_id && availabilityReleased) {
     try {
@@ -209,14 +189,9 @@ export async function cancelReservation(id: string, cancelledBy: string) {
       for (const item of interested.rows) {
         const payload = {perfil_id:row.perfil_id,disponibilidad_id:row.disponibilidad_id,titulo:'Horario disponible',mensaje:'Se liberó un horario con tu profesional. Puedes consultar la disponibilidad actualizada.',url:'/#/profile/'+row.perfil_id};
         try {
-          await createNotification(item.cliente_id,'HORARIO_DISPONIBLE',payload);
+          await createNotification(item.cliente_id,'HORARIO_DISPONIBLE',payload, `availability:${row.disponibilidad_id}:released:${item.cliente_id}`);
         } catch(err) {
           console.warn('Could not persist available-slot notification:',err);
-        }
-        try {
-          await sendPushNotification(item.cliente_id,'Horario disponible',{body:'Se liberó un horario con tu profesional. Consulta la disponibilidad actualizada.',tag:'beautyflow-available-'+row.disponibilidad_id,data:{url:'/#/profile/'+row.perfil_id,disponibilidad_id:row.disponibilidad_id}});
-        } catch(err) {
-          console.warn('Could not deliver available-slot push:',err);
         }
       }
     } catch(err) {

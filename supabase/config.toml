@@ -1,0 +1,4 @@
+project_id = "kloaxhqtiykoilaievfo"
+
+[functions.beautyflow-media]
+verify_jwt = false

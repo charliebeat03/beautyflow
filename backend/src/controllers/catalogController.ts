@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as catalogSvc from '../services/catalogService';
 import { createCatalogSchema, updateCatalogSchema, catalogImageSchema } from '../schemas/catalog.schema';
+import { deleteStoredImage } from './mediaController';
 
 function canManageProfile(user: Express.AuthenticatedUser, perfilId: string) {
   return user.rol_nombre === 'SUPERADMIN' || user.perfil_id === perfilId;
@@ -89,6 +90,8 @@ export async function deleteCatalogHandler(req: Request, res: Response) {
   if (!catalog) return res.status(404).json({ error: 'Catalog item not found' });
   if (!canManageProfile(user, catalog.perfil_id)) return res.status(403).json({ error: 'forbidden' });
   try {
+    const images=await catalogSvc.listCatalogImageUrls(catalog.id,catalog.perfil_id);
+    for(const image of images)await deleteStoredImage(image.url,image.usuario_id);
     const deleted = await catalogSvc.deleteCatalogItem(catalog.id, catalog.perfil_id);
     if (!deleted) return res.status(404).json({ error: 'Catalog item not found' });
     return res.json({ success: true, id: deleted.id });
@@ -104,6 +107,9 @@ export async function deleteCatalogImageHandler(req: Request, res: Response) {
   const image = await catalogSvc.getCatalogImageById(req.params.imageId);
   if (!image) return res.status(404).json({ error: 'Catalog image not found' });
   if (!canManageProfile(user, image.perfil_id)) return res.status(403).json({ error: 'forbidden' });
+  try{await deleteStoredImage(image.url,image.usuario_id)}catch(err:any){return res.status(502).json({error:err?.message||'No se pudo eliminar la imagen'});}
+  try { if(image.url) await deleteStoredImage(image.url,image.owner_id); }
+  catch(error){ console.error('Catalog image storage deletion failed:',error); return res.status(502).json({error:'No se pudo eliminar la imagen del almacenamiento'}); }
   const deleted = await catalogSvc.deleteCatalogImage(image.id, image.perfil_id);
   if (!deleted) return res.status(404).json({ error: 'Catalog image not found' });
   return res.json({ success: true, id: deleted.id });

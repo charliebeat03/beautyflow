@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 
 const reservationService = fs.readFileSync('backend/src/services/reservationService.ts', 'utf8');
+const notificationService = fs.readFileSync('backend/src/services/notificationsService.ts', 'utf8');
 
 describe('reservation notification invariants', () => {
   it('does not repeat cancellation side effects for an already-cancelled reservation', () => {
@@ -30,10 +31,12 @@ describe('reservation notification invariants', () => {
     expect(reservationService).toContain("AND ((d.fecha + d.hora_inicio) AT TIME ZONE 'America/Havana') > now()");
   });
 
-  it('keeps available-slot in-app notifications and push delivery independent per recipient', () => {
+  it('centralizes push delivery after the in-app notification is persisted', () => {
     expect(reservationService).toContain('Could not persist available-slot notification:');
-    expect(reservationService).toContain('Could not deliver available-slot push:');
     expect(reservationService).toContain('Availability notification recipient lookup failed:');
+    expect(reservationService).not.toContain('sendPushNotification');
+    expect(notificationService).toContain('void sendPushNotification(usuarioId,title');
+    expect(notificationService).toContain('Could not deliver notification push:');
   });
 
   it('interprets stored appointment date and time in the Cuba timezone, not the database server timezone', () => {

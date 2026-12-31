@@ -45,18 +45,13 @@ describe('frontend route access policy', () => {
     expect(clientAccount).not.toContain('password_hash');
   });
 
-  it('does not advertise reservation creation to testers without a base-role model', () => {
+  it('keeps base-role permissions when tester access is granted as an overlay', () => {
     expect(app).toContain("if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL'");
-    const testerLayout = layouts.slice(layouts.indexOf("role==='TESTER'"), layouts.indexOf(": role==='PROFESIONAL'"));
-    const testerHome = home.slice(home.indexOf("{role==='TESTER' ?"), home.indexOf(" : role ?"));
-    const testerDesktop = nav.slice(nav.indexOf(']:isTester?['), nav.indexOf(' ]:['));
-    expect(testerLayout).toContain("['notifications','Avisos','#/notifications']");
-    expect(testerLayout).not.toContain("['reservations','Reservas','#/reservations']");
-    expect(testerHome).toContain('href="#/notifications"');
-    expect(testerHome).toContain('href="#/favorites"');
-    expect(testerHome).not.toContain('href="#/reservations"');
-    expect(testerDesktop).not.toContain("path:'reservations'");
-    expect(nav).toContain("{path:'profile',label:'Mi cuenta',icon:'user'}");
+    expect(app).toContain("if (route.name === 'favorites') return role === 'CLIENTE'");
+    expect(app).toContain("if (route.name === 'beta') return isTester || role === 'SUPERADMIN'");
+    expect(app).toContain("setIsTester(Boolean(r?.data?.user?.es_tester))");
+    expect(layouts).toContain("if(isTester && role!=='SUPERADMIN') links.splice(1,0,['beta','Beta','#/beta'])");
+    expect(nav).toContain("if(testerActive&&!isAdmin) links.push({path:'beta',label:'Programa beta',icon:'sparkles'})");
   });
 
   it('uses restrained Liquid Glass, ambient gradients and reduced-motion fallbacks', () => {
@@ -67,7 +62,8 @@ describe('frontend route access policy', () => {
 
   it('does not grant testers administrator permissions', () => {
     expect(app).toContain("route.name === 'beta'") ;
-    expect(app).toContain("role === 'TESTER' || role === 'SUPERADMIN'");
-    expect(app).not.toContain("role === 'TESTER' || role === 'SUPERADMIN' || role === 'PROFESIONAL'");
+    expect(app).toContain("if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN'");
+    expect(app).toContain("if (route.name === 'beta') return isTester || role === 'SUPERADMIN'");
+    expect(app).not.toContain("route.name === 'admin' && isTester");
   });
 });

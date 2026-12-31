@@ -9,3 +9,13 @@ export const loginLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false
 });
+
+
+export const mediaLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  keyGenerator: (req) => req.user?.id || 'anonymous',
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Has alcanzado el límite temporal de imágenes. Inténtalo más tarde.' }
+});

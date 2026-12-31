@@ -1,6 +1,7 @@
 import { query, withTransaction } from '../db/index';
 import { calculatePlanTotalPrice } from './planPricing';
 import { logAction } from './auditService';
+import { createNotification } from './notificationsService';
 
 export async function listPlans() {
   const res = await query('SELECT * FROM planes WHERE activo = true ORDER BY precio_monthly ASC, duracion_dias ASC');
@@ -141,5 +142,22 @@ export async function renewSubscription(id:string){
  return renewed;
 }
 export async function getSubscriptionById(id:string){const res=await query(`SELECT s.*,p.nombre plan_nombre,p.precio_monthly,p.moneda,p.beneficios,p.duracion_dias,p.descuento_porcentaje,p.periodo FROM suscripciones s LEFT JOIN planes p ON p.id=s.plan_id WHERE s.id=$1 LIMIT 1`,[id]);return res.rows[0];}
-export async function expireActiveSubscriptions(){const res=await query(`UPDATE suscripciones SET estado='EXPIRED' WHERE estado='ACTIVE' AND vence IS NOT NULL AND vence<=now() RETURNING id,usuario_id`);return res.rows;}
+export async function expireActiveSubscriptions(){
+ const res=await query(`UPDATE suscripciones SET estado='EXPIRED' WHERE estado='ACTIVE' AND vence IS NOT NULL AND vence<=now() RETURNING id,usuario_id`);
+ for(const row of res.rows){
+  try{await createNotification(row.usuario_id,'SUSCRIPCION_VENCIDA',{titulo:'Tu suscripción ha vencido',mensaje:'Tu período de suscripción terminó. Puedes revisar los planes disponibles para reactivar tu espacio.',url:'/#/subscription',suscripcion_id:row.id},`subscription:${row.id}:expired`);}
+  catch(err){console.warn('Could not notify subscription expiry:',err);}
+ }
+ return res.rows;
+}
+export async function sendSubscriptionExpiryReminders(){
+ const r=await query(`SELECT id,usuario_id,vence FROM suscripciones WHERE estado='ACTIVE' AND vence>now() AND vence<=now()+interval '3 days'`);
+ let sent=0;
+ for(const row of r.rows){
+  const day=new Date(row.vence).toISOString().slice(0,10);
+  const n=await createNotification(row.usuario_id,'SUSCRIPCION_POR_VENCER',{titulo:'Tu suscripción está por vencer',mensaje:'Tu período actual termina pronto. Revisa las opciones de renovación para mantener tu espacio activo.',url:'/#/subscription',suscripcion_id:row.id,vence:row.vence},`subscription:${row.id}:expiring:${day}`);
+  if(n)sent++;
+ }
+ return {eligible:r.rows.length,created:sent};
+}
 export async function listExpiredSubscriptions(){const res=await query(`SELECT s.*,u.email,p.nombre plan_nombre FROM suscripciones s JOIN usuarios u ON u.id=s.usuario_id LEFT JOIN planes p ON p.id=s.plan_id WHERE s.vence<now() AND s.estado='ACTIVE'`);return res.rows;}

@@ -1,6 +1,7 @@
 import { query, withTransaction } from '../db/index';
 import { logAction } from './auditService';
 import { calculatePlanTotalPrice } from './planPricing';
+import { createNotification } from './notificationsService';
 
 export async function createPayment(usuarioId:string,suscripcionId:string,monto:number,proveedor:string,proveedorId:string,metodoPago?:string,referencia?:string){
  const created=await withTransaction(async client=>{
@@ -20,6 +21,7 @@ export async function createPayment(usuarioId:string,suscripcionId:string,monto:
  });
  try{await logAction(usuarioId,'PAYMENT_SUBMITTED',{pago_id:created?.id,suscripcion_id:suscripcionId,monto});}
  catch(err){console.warn('Could not write payment submission audit log:',err);}
+ if(created){try{await createNotification(usuarioId,'PAGO_REGISTRADO',{titulo:'Pago recibido',mensaje:'Registramos tu comprobante. El equipo revisará el pago antes de activar la suscripción.',url:'/#/subscription',pago_id:created.id,suscripcion_id:suscripcionId},`payment:${created.id}:submitted`);}catch(err){console.warn('Could not notify payment submission:',err);}}
  return created;
 }
 export async function getPaymentById(id:string,usuarioId?:string){const params:any[]=[id];let where='WHERE p.id=$1';if(usuarioId){params.push(usuarioId);where+=' AND p.usuario_id=$2'}const res=await query(`SELECT p.* FROM pagos p ${where} LIMIT 1`,params);return res.rows[0];}
@@ -64,6 +66,8 @@ export async function approvePayment(pagoId:string,adminId:string){
  if(approved){
   try{await logAction(adminId,'PAYMENT_APPROVED',{pago_id:pagoId,suscripcion_id:approved.suscripcion_id});}
   catch(err){console.warn('Could not write payment approval audit log:',err);}
+  try{await createNotification(approved.usuario_id,'PAGO_APROBADO',{titulo:'Pago aprobado',mensaje:'Tu pago fue verificado y tu suscripción ya está activa.',url:'/#/subscription',pago_id:pagoId,suscripcion_id:approved.suscripcion_id},`payment:${pagoId}:approved`);}
+  catch(err){console.warn('Could not notify payment approval:',err);}
  }
  return approved;
 }
@@ -85,6 +89,8 @@ export async function rejectPayment(pagoId:string,razon:string|undefined,adminId
  if(rejected){
   try{await logAction(adminId,'PAYMENT_REJECTED',{pago_id:pagoId,suscripcion_id:rejected.suscripcion_id,razon_rechazo:reason});}
   catch(err){console.warn('Could not write payment rejection audit log:',err);}
+  try{await createNotification(rejected.usuario_id,'PAGO_RECHAZADO',{titulo:'Pago rechazado',mensaje:reason?`No pudimos aprobar tu pago: ${reason}`:'No pudimos verificar tu pago. Revisa los datos y vuelve a intentarlo.',url:'/#/subscription',pago_id:pagoId,suscripcion_id:rejected.suscripcion_id},`payment:${pagoId}:rejected`);}
+  catch(err){console.warn('Could not notify payment rejection:',err);}
  }
  return rejected;
 }
