@@ -18,6 +18,7 @@ on:
       - "backend/**"
       - "frontend/**"
       - "migrations/**"
+      - "supabase/**"
       - "scripts/**"
       - "tests/**"
       - "package.json"
