@@ -128,9 +128,13 @@ Base path: `/api/v1`.
 - `DELETE /availability/:id`
 
 ### Catálogo
-- `POST /catalog`
-- `POST /catalog/:catalogoId/images`
-- `GET /catalog/perfil/:perfilId`
+- `POST /catalog` (auth + professional access + profile ownership)
+- `GET /catalog/mine` (auth + professional access; includes unpublished owner items)
+- `POST /catalog/:catalogoId/images` (auth + ownership)
+- `PUT /catalog/:catalogoId` (auth + professional access + ownership)
+- `DELETE /catalog/:catalogoId` (auth + professional access + ownership)
+- `DELETE /catalog/images/:imageId` (auth + professional access + image/profile ownership)
+- `GET /catalog/perfil/:perfilId` (public; only visible/published profiles)
 
 ### Reservas
 - `POST /reservations`
@@ -218,9 +222,9 @@ Base path: `/api/v1`.
 | Hallazgo | Estado actual | Resultado requerido |
 |---|---|---|
 | `docs/api_spec.md` | Rutas históricas distintas de Express | Regenerar y mantener contrato real |
-| Catálogo update/delete | Frontend exporta llamadas, router no registra mutaciones | Implementar rutas seguras o retirar UI/API client hasta fase correspondiente |
-| Borrar imagen catálogo | Cliente llama endpoint inexistente | Definir ownership y ruta real |
-| Crear notificación desde cliente | API client expone POST, router no registra POST | Mantener creación interna; retirar wrapper no usado o diseñar endpoint seguro específico |
+| Catálogo update/delete | Resuelto en Etapa 2: rutas PUT/DELETE protegidas por ownership |
+| Borrar imagen catálogo | Resuelto en Etapa 2: DELETE con ownership del perfil padre |
+| Crear notificación desde cliente | Resuelto en Etapa 2: retirado wrapper frontend; creación exclusivamente desde flujos internos del servidor; no existe POST público |
 | Auditoría | Rutas y controladores con guards internos | Formalizar contrato y límites de paginación |
 | Solicitudes profesionales | Rutas existentes, documentación insuficiente | Documentar flujo cliente → aprobación admin → perfil |
 | Respuestas | Formatos mezclan `success/data`, arrays directos y objetos | Normalizar gradualmente sin romper consumidores |
