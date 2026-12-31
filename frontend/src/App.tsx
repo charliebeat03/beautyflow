@@ -54,24 +54,25 @@ const PUBLIC_ROUTES = new Set(['home','login','register','directory','service'])
 function isPublicRoute(route: Route): boolean {
   return PUBLIC_ROUTES.has(route.name) || (route.name === 'profile' && Boolean(route.id || route.slug));
 }
-function canAccessRoute(route: Route, role: string | null): boolean {
+function canAccessRoute(route: Route, role: string | null, isTester = false): boolean {
   if (isPublicRoute(route)) return true;
   if (route.name === 'profile' && !route.id && !route.slug) return ['CLIENTE','TESTER','PROFESIONAL'].includes(role || '');
   if (!role) return false;
   if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN';
-  if (route.name === 'beta') return role === 'TESTER' || role === 'SUPERADMIN';
+  if (route.name === 'beta') return isTester || role === 'SUPERADMIN';
   if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
     return role === 'PROFESIONAL';
   }
-  if (route.name === 'favorites') return role === 'CLIENTE' || role === 'TESTER';
+  if (route.name === 'favorites') return role === 'CLIENTE' || isTester;
   if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL';
-  if (route.name === 'notifications') return role === 'CLIENTE' || role === 'TESTER' || role === 'PROFESIONAL';
+  if (route.name === 'notifications') return role === 'CLIENTE' || role === 'PROFESIONAL' || isTester;
   return false;
 }
 
 function AppContent(){
   const [route,setRoute]=useState<Route>(parseHash);
   const [role,setRole]=useState<string|null>(null);
+  const [isTester,setIsTester]=useState(false);
   const [sessionLoading,setSessionLoading]=useState(true);
 
   useEffect(()=>{const h=()=>setRoute(parseHash()); window.addEventListener('hashchange',h); return()=>window.removeEventListener('hashchange',h)},[]);
@@ -86,15 +87,15 @@ function AppContent(){
         if(!alive || current!==generation) return;
         const nextRole=r?.data?.user?.rol_nombre||null;
         setRole(nextRole);
-        if(nextRole==='PROFESIONAL') import('./lib/socket').then(({initSocket})=>{
+        setIsTester(Boolean(r?.data?.user?.es_tester));
+        if(nextRole) import('./lib/socket').then(({initSocket})=>{
           if(!alive || current!==generation) return;
-          const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
+          const socket=initSocket();
+          if(nextRole==='PROFESIONAL') socket.emit('join_professional',r.data.user.id);
         });
-        else import('./lib/socket').then(({disconnectSocket})=>{
-          if(alive && current===generation) disconnectSocket();
-        });
+        else import('./lib/socket').then(({disconnectSocket})=>{if(alive && current===generation) disconnectSocket();});
       }).catch(()=>{
-        if(alive && current===generation) setRole(null);
+        if(alive && current===generation){setRole(null);setIsTester(false);}
       }).finally(()=>{
         if(alive && current===generation) setSessionLoading(false);
       });
@@ -109,7 +110,7 @@ function AppContent(){
   },[]);
 
   const protectedRoute = !isPublicRoute(route);
-  const allowed = canAccessRoute(route, role);
+  const allowed = canAccessRoute(route, role, isTester);
 
   useEffect(()=>{
     if(sessionLoading || !protectedRoute || allowed) return;
@@ -144,10 +145,10 @@ function AppContent(){
   const simple=['login','register'].includes(route.name);
   if(simple) return <AuthLayout>{page}</AuthLayout>;
   const publicRoute=isPublicRoute(route) || route.name==='home';
-  if(publicRoute) return <PublicLayout route={route} role={role}>{page}</PublicLayout>;
-  if(role==='SUPERADMIN') return <AdminLayout route={route} role={role}>{page}</AdminLayout>;
-  if(role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role}>{page}</ProfessionalLayout>;
-  return <ClientLayout route={route} role={role}>{page}</ClientLayout>;
+  if(publicRoute) return <PublicLayout route={route} role={role} isTester={isTester}>{page}</PublicLayout>;
+  if(role==='SUPERADMIN') return <AdminLayout route={route} role={role} isTester={isTester}>{page}</AdminLayout>;
+  if(role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role} isTester={isTester}>{page}</ProfessionalLayout>;
+  return <ClientLayout route={route} role={role} isTester={isTester}>{page}</ClientLayout>;
 }
 
 export default function App(){return <AppErrorBoundary><ThemeProvider defaultMode="SYSTEM"><ToastProvider><AppContent/></ToastProvider></ThemeProvider></AppErrorBoundary>}
