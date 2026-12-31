@@ -18,7 +18,7 @@ function initials(user: AccountUser) {
   return [user.nombre, user.apellido].filter(Boolean).map(value => value?.trim()[0] || '').join('').toUpperCase() || 'BF';
 }
 
-export default function ClientAccount() {
+export default function ClientAccount({ role }: { role: string | null }) {
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -86,7 +86,8 @@ export default function ClientAccount() {
           <div className="bf-account-section-heading"><div><span className="bf-eyebrow">ACCESO RÁPIDO</span><h2>Tu actividad</h2></div></div>
           <section className="bf-account-shortcuts">
             <a href="#/favorites"><span><Icon name="heart" size={18}/></span><div><strong>Mis favoritos</strong><small>Profesionales que has guardado</small></div><Icon name="chevronRight" size={16}/></a>
-            <a href="#/reservations"><span><Icon name="calendar" size={18}/></span><div><strong>Mis reservas</strong><small>Próximas citas e historial</small></div><Icon name="chevronRight" size={16}/></a>
+            {role !== 'TESTER' && <a href="#/reservations"><span><Icon name="calendar" size={18}/></span><div><strong>Mis reservas</strong><small>Próximas citas e historial</small></div><Icon name="chevronRight" size={16}/></a>}
+            {role === 'TESTER' && <a href="#/beta"><span><Icon name="sparkles" size={18}/></span><div><strong>Funciones beta</strong><small>Prueba las novedades habilitadas</small></div><Icon name="chevronRight" size={16}/></a>}
             <a href="#/notifications"><span><Icon name="bell" size={18}/></span><div><strong>Notificaciones</strong><small>Actualizaciones de tus citas</small></div><Icon name="chevronRight" size={16}/></a>
           </section>
 
