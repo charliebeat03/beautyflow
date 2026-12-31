@@ -29,7 +29,7 @@ function storageConfig(){
 function signedHeaders(method:'POST'|'DELETE',path:string,ownerId:string,body:Buffer,privateKey:crypto.KeyObject,contentType?:string){
  const timestamp=String(Date.now());
  const digest=crypto.createHash('sha256').update(body).digest('hex');
- const canonical=[timestamp,method,path,digest].join('\n');
+ const canonical=[timestamp,method,path,ownerId,contentType||'',digest].join('\n');
  const signature=crypto.sign('sha256',Buffer.from(canonical),{key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
  return {
   ...(contentType?{'Content-Type':contentType}:{}),
