@@ -48,6 +48,7 @@ export async function updateAvailability(id:string,payload:unknown){return apiCa
 export async function deleteAvailability(id:string){return del(`/api/v1/availability/${id}`);}
 
 export async function getCatalogByProfile(perfilId: string) { return get(`/api/v1/catalog/perfil/${perfilId}`); }
+export async function getMyCatalog() { return get('/api/v1/catalog/mine'); }
 export async function createCatalogItem(payload: unknown) { return post('/api/v1/catalog', payload); }
 export async function updateCatalogItem(id:string,payload:unknown){return apiCall('PUT',`/api/v1/catalog/${id}`,payload);}
 export async function deleteCatalogItem(id:string){return del(`/api/v1/catalog/${id}`);}
@@ -78,7 +79,6 @@ export async function getUnreadCount() { return get('/api/v1/notifications/unrea
 export async function markNotificationAsRead(id: string) { return patch(`/api/v1/notifications/${id}/read`); }
 export async function markAllNotificationsAsRead() { return patch('/api/v1/notifications/read/all'); }
 export async function deleteNotification(id: string) { return del(`/api/v1/notifications/${id}`); }
-export async function createNotification(tipo: string, payload: unknown) { return post('/api/v1/notifications', { tipo, payload }); }
 
 export async function getProvincias() { return get('/api/v1/directory/provincias'); }
 export async function getMunicipios(provinciaId: string) { return get(`/api/v1/directory/municipios/${provinciaId}`); }
