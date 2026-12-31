@@ -7,7 +7,8 @@ import StatePanel from '../../components/ui/StatePanel';
 type Tester={id:string;usuario_id:string;email:string;nombre?:string;apellido?:string;rol_base:string;activo:boolean;cuenta_activa:boolean;fecha_fin?:string|null;motivo?:string};
 type Feedback={id:string;email:string;nombre?:string;apellido?:string;tipo:string;feature_key?:string;comentario:string;created_at:string};
 const date=(v?:string|null)=>v?new Intl.DateTimeFormat('es-CU',{dateStyle:'medium'}).format(new Date(v)):'Sin vencimiento';
-const testerStatus=(t:Tester)=>!t.cuenta_activa?'Cuenta suspendida':!t.activo&&t.fecha_fin&&new Date(t.fecha_fin)<=new Date()?'Acceso vencido':t.activo?'Acceso activo':'Acceso revocado';
+const isTesterActive=(t:Tester)=>t.activo&&t.cuenta_activa&&(!t.fecha_fin||new Date(t.fecha_fin)>new Date());
+const testerStatus=(t:Tester)=>!t.cuenta_activa?'Cuenta suspendida':t.fecha_fin&&new Date(t.fecha_fin)<=new Date()?'Acceso vencido':t.activo?'Acceso activo':'Acceso revocado';
 export default function TestersManagement(){
  const [testers,setTesters]=useState<Tester[]>([]),[feedback,setFeedback]=useState<Feedback[]>([]);
  const [email,setEmail]=useState(''),[expiry,setExpiry]=useState(''),[reason,setReason]=useState('');
@@ -29,7 +30,7 @@ export default function TestersManagement(){
    </form>
   </section>
   {loading?<StatePanel kind="loading" title="Cargando testers y comentarios"/>:error?<StatePanel kind="error" title="No se pudo abrir el programa" description={error} actionLabel="Reintentar" onAction={load}/>:<>
-   <section className="bf-admin-table-section"><div className="bf-section-heading"><div><h2>Accesos activos e históricos</h2><p>{testers.filter(t=>t.activo&&t.cuenta_activa).length} accesos activos · el rol original se conserva.</p></div></div>
+   <section className="bf-admin-table-section"><div className="bf-section-heading"><div><h2>Accesos activos e históricos</h2><p>{testers.filter(isTesterActive).length} accesos activos · el rol original se conserva.</p></div></div>
     {testers.length===0?<StatePanel title="Todavía no hay testers" description="Asigna una cuenta existente para comenzar las pruebas beta."/>:<div className="bf-admin-list">{testers.map(t=><article className="bf-admin-list-row" key={t.usuario_id}><div><strong>{[t.nombre,t.apellido].filter(Boolean).join(' ')||t.email}</strong><p>{t.email} · Base: {t.rol_base} · {date(t.fecha_fin)}</p>{t.motivo&&<small>{t.motivo}</small>}</div><span className={t.activo&&t.cuenta_activa?'bf-status-active':'bf-status-muted'}>{testerStatus(t)}</span>{t.activo&&<button className="bf-button bf-button-secondary" disabled={busy===t.usuario_id} onClick={()=>revoke(t)}>{busy===t.usuario_id?'…':'Revocar'}</button>}</article>)}</div>}
    </section>
    <section className="bf-admin-table-section"><div className="bf-section-heading"><div><h2>Feedback recibido</h2><p>Comentarios, errores e ideas enviados por testers.</p></div></div>
