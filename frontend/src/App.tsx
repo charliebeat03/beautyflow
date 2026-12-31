@@ -22,6 +22,7 @@ import DirectorySearch from './pages/Directory/Search';
 import SubscriptionManager from './pages/Subscription/PlanSelector';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
+import TestersManagement from './pages/Admin/TestersManagement';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
 import { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
@@ -138,7 +139,8 @@ function AppContent(){
     route.name==='directory'?<DirectorySearch/>:
     route.name==='subscription'?<SubscriptionManager/>:
     route.name==='admin'&&route.id==='dashboard'?<AdminDashboard/>:
-    route.name==='admin'?<AdminOperations section={route.id}/>:
+    route.name==='admin'&&route.id==='testers'?<TestersManagement/>:
+    route.name==='admin'?<AdminOperations section={route.id}>:
     route.name==='beta'?<BetaFeatures/>:
     route.name==='audit'?<AuditLogs/>:<Home/>;
 
