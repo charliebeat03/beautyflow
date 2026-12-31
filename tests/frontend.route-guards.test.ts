@@ -42,7 +42,13 @@ describe('frontend route access policy', () => {
     expect(nav).toContain("{path:'profile',label:'Mi cuenta',icon:'user'}");
   });
 
-  it('uses restrained Liquid Glass, ambient gradients and reduced-motion fallbacks', () => {\n    expect(styles).toContain('backdrop-filter:blur(20px) saturate(145%)');\n    expect(styles).toContain('radial-gradient(ellipse at 8% 0%');\n    expect(styles).toContain('@media(prefers-reduced-motion:reduce)');\n  });\n\n  it('does not grant testers administrator permissions', () => {
+  it('uses restrained Liquid Glass, ambient gradients and reduced-motion fallbacks', () => {
+    expect(styles).toContain('backdrop-filter:blur(20px) saturate(145%)');
+    expect(styles).toContain('radial-gradient(ellipse at 8% 0%');
+    expect(styles).toContain('@media(prefers-reduced-motion:reduce)');
+  });
+
+  it('does not grant testers administrator permissions', () => {
     expect(app).toContain("route.name === 'beta'") ;
     expect(app).toContain("role === 'TESTER' || role === 'SUPERADMIN'");
     expect(app).not.toContain("role === 'TESTER' || role === 'SUPERADMIN' || role === 'PROFESIONAL'");
