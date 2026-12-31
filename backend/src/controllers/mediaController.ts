@@ -48,7 +48,7 @@ export async function imageHandler(req:Request,res:Response){
  const extension=extensionFor(req.file.mimetype);
  const objectPath=req.user.id+'/'+crypto.randomUUID()+'.'+extension;
  try{
-  const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,req.user.id,req.file.buffer,config.privateKey,req.file.mimetype),body:req.file.buffer});
+  const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,req.user.id,req.file.buffer,config.privateKey,req.file.mimetype),body:req.file.buffer,signal:AbortSignal.timeout(15000)});
   const data:any=await response.json().catch(()=>({}));
   if(!response.ok||!data.url){
    console.error('Persistent storage upload failed:',response.status,data?.detail||data?.error||'unknown error');
@@ -73,18 +73,18 @@ export async function deleteStoredImage(url:string,ownerId:string){
  const config=storageConfig();
  if(!config)throw new Error('No se puede eliminar la imagen: la firma de Storage no está configurada.');
  const body=Buffer.from(JSON.stringify({path:objectPath,owner_id:ownerId}));
- const response=await fetch(config.functionUrl,{method:'DELETE',headers:signedHeaders('DELETE',objectPath,ownerId,body,config.privateKey,'application/json'),body});
+ const response=await fetch(config.functionUrl,{method:'DELETE',headers:signedHeaders('DELETE',objectPath,ownerId,body,config.privateKey,'application/json'),body,signal:AbortSignal.timeout(5000)});
  if(!response.ok)throw new Error('No se pudo eliminar la imagen del almacenamiento persistente.');
  return true;
 }
 
-export async function checkPersistentStorage(){
- const config=storageConfig();if(!config)return {configured:false,healthy:false};
+export async function checkPersistentStorage():Promise<{configured:boolean;healthy:boolean;status?:number;error?:string}>{
+ const config=storageConfig();if(!config)return {configured:false,healthy:false,status:0,error:'Storage signing configuration is missing or invalid'};
  const ownerId='00000000-0000-0000-0000-000000000000';
  const objectPath=ownerId+'/health-'+crypto.randomUUID()+'.png';
  const probe=Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
  try{
-  const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,ownerId,probe,config.privateKey,'image/png'),body:probe});
+  const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,ownerId,probe,config.privateKey,'image/png'),body:probe,signal:AbortSignal.timeout(5000)});
   const data:any=await response.json().catch(()=>({}));
   if(!response.ok||!data.url)return {configured:true,healthy:false,status:response.status,error:data?.detail||data?.error||'Storage probe failed'};
   try{const removed=await deleteStoredImage(data.url,ownerId);if(!removed)return {configured:true,healthy:false,error:'Storage probe object could not be removed'};}catch(error:any){console.warn('Storage health probe cleanup failed:',error);return {configured:true,healthy:false,error:error?.message||'Storage probe cleanup failed'};}
