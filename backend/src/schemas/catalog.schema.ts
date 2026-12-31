@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 const title = z.string().trim().min(1).max(160);
-const description = z.string().trim().max(1000).nullable().optional();
+const description = z.string().trim().max(1000).nullable();
 const estimatedPrice = z.preprocess(
   value => value === '' || value === undefined ? undefined : value,
   z.coerce.number().nonnegative().max(100000000).nullable().optional()
@@ -10,14 +10,14 @@ const estimatedPrice = z.preprocess(
 export const createCatalogSchema = z.object({
   perfil_id: z.string().uuid().optional(),
   titulo: title,
-  descripcion: description,
+  descripcion: description.optional(),
   precio_estimado: estimatedPrice
 });
 
 export const updateCatalogSchema = z.object({
   titulo: title,
   descripcion,
-  precio_estimado: estimatedPrice
+  precio_estimado: z.coerce.number().nonnegative().max(100000000).nullable()
 });
 
 export const catalogImageSchema = z.object({
