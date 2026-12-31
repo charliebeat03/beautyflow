@@ -6,7 +6,7 @@
 **Repositorio:** `charliebeat03/beautyflow`  
 **Rama de planificación:** `planning/stage-1-master-plan`  
 **Base de auditoría del código:** `redesign/ui-reconstruction` — commit `eb076b644677cfdba5341e7ca3d20354faf0cd19`  
-**Base desplegada observada:** `main` — commit `5bef309`
+**Base desplegada observada:** `main` — commit `1a2025a113c912144bbbe0d735c8347dbfd00313`
 
 > Este documento es la fuente canónica del programa de transformación. Sustituye como plan de ejecución a los roadmaps históricos de iteraciones anteriores, pero no elimina su valor histórico.
 
@@ -213,7 +213,7 @@ Administra usuarios, profesionales, planes, suscripciones, pagos, beneficios, fe
 
 ## Fase 11 — Almacenamiento, multimedia y PWA
 - Storage persistente, aislamiento de objetos, validación y optimización de imágenes, manifest, service worker, instalación, actualización y Push.
-- Criterio: los archivos sobreviven a reinicios/despliegues y PWA/Push pasan pruebas en dispositivos compatibles.
+- Criterio: los archivos sobreviven a reinicios/despliegues y PWA/Push superan pruebas automatizadas y de integración; la matriz física de Android/iOS se verifica en la fase 15.
 
 ---
 
@@ -307,3 +307,18 @@ El propietario autorizó la Etapa 3 (fases 8–11) el 31 de diciembre de 2026 y 
 
 La Etapa 4 (fases 12–16) no se ha iniciado y requiere autorización expresa. La validación manual de Push en dispositivos Android/iOS y con suscripciones reales queda registrada como QA de dispositivo pendiente dentro de la fase 15; no se presenta como prueba ejecutada. La privacidad del repositorio continúa reservada al propietario.
 
+
+
+## 11. Cierre de Etapa 3 — 31 de diciembre de 2026
+
+El propietario autorizó expresamente la Etapa 3 (fases 8–11). Se completó y fusionó mediante PR #4 con squash merge en `1a2025a113c912144bbbe0d735c8347dbfd00313`.
+
+Validación de integración:
+- `BeautyFlow CI`, run `52975894799`: éxito en typecheck backend/frontend, Deno Edge Function, pruebas unitarias/seguridad, build frontend, migraciones PostgreSQL, idempotencia, concurrencia de pagos y ledger.
+- `BeautyFlow frontend quality gate`, run `52975894770`: éxito.
+- Render backend `dep-dcr5qkff3r2c7389e7l0`: live.
+- Render frontend `dep-dcr5qkff3r2c7389e7ug`: live.
+- El backend confirmó al arrancar que VAPID está configurado y que la integración de Supabase Storage superó una carga y eliminación firmadas de prueba.
+- Supabase Storage Edge Function `beautyflow-media`: activa, versión 11.
+
+El detalle técnico y las limitaciones de pruebas reales están en [STAGE_3_COMPLETION.md](./STAGE_3_COMPLETION.md). No se afirma una validación física de Push en dispositivos Android/iOS; esa matriz queda en la fase 15. La Etapa 4 no se inicia sin autorización expresa.
