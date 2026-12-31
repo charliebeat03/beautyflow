@@ -19,7 +19,8 @@ Deno.serve(async(req:Request)=>{
  if(Math.abs(Date.now()-Number(timestamp))>5*60*1000)return json({error:"Expired request signature"},401);
  const body=new Uint8Array(await req.arrayBuffer());
  const digest=await crypto.subtle.digest("SHA-256",body);
- const canonical=[timestamp,req.method,path,hex(new Uint8Array(digest))].join("\n");
+ const mime=req.headers.get("content-type")?.split(";")[0].trim()||"";
+ const canonical=[timestamp,req.method,path,owner,mime,hex(new Uint8Array(digest))].join("\n");
  const key=await crypto.subtle.importKey("jwk",publicJwk,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
  const valid=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,base64urlBytes(signature),new TextEncoder().encode(canonical));
  if(!valid)return json({error:"Invalid request signature"},401);
