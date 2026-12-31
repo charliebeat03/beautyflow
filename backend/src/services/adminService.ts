@@ -1,4 +1,4 @@
-import {query} from '../db/index';
+import {query,withTransaction} from '../db/index';
 export async function dashboard(){
  const r=await query(`SELECT (SELECT COUNT(*) FROM usuarios WHERE deleted_at IS NULL) usuarios,(SELECT COUNT(*) FROM usuarios u JOIN roles ro ON ro.id=u.rol_id WHERE ro.nombre='PROFESIONAL' AND u.deleted_at IS NULL) profesionales,(SELECT COUNT(*) FROM usuarios u JOIN roles ro ON ro.id=u.rol_id WHERE ro.nombre='CLIENTE' AND u.deleted_at IS NULL) clientes,(SELECT COUNT(*) FROM reservas) reservas,(SELECT COUNT(*) FROM pagos) pagos,(SELECT COUNT(*) FROM pagos WHERE estado='APROBADO') pagos_aprobados,(SELECT COUNT(*) FROM pagos WHERE estado='PENDIENTE') pagos_pendientes,(SELECT COALESCE(SUM(monto),0) FROM pagos WHERE estado='APROBADO') ingresos,(SELECT COUNT(*) FROM tester_access WHERE activo=true AND (fecha_fin IS NULL OR fecha_fin>now())) testers_activos,(SELECT COUNT(*) FROM tester_feedback) tester_feedback`);return r.rows[0];
 }
@@ -12,16 +12,12 @@ export async function createBenefit(data:{perfil_id:string;tipo:string;motivo?:s
 export async function testers(){const r=await query(`SELECT ta.id,ta.usuario_id,ta.activo,ta.fecha_fin,ta.motivo,ta.created_at,ta.updated_at,u.nombre,u.apellido,u.email,u.activo AS cuenta_activa,ro.nombre AS rol_base,pp.nombre_negocio FROM tester_access ta JOIN usuarios u ON u.id=ta.usuario_id LEFT JOIN roles ro ON ro.id=u.rol_id LEFT JOIN perfiles_profesionales pp ON pp.usuario_id=u.id WHERE u.deleted_at IS NULL ORDER BY ta.created_at DESC`);return r.rows;}
 export async function testerFeedback(limit=50,offset=0){const r=await query(`SELECT f.*,u.nombre,u.apellido,u.email FROM tester_feedback f JOIN usuarios u ON u.id=f.usuario_id ORDER BY f.created_at DESC LIMIT $1 OFFSET $2`,[limit,offset]);return r.rows;}
 export async function grantTester(email:string,adminId:string,fechaFin?:string,motivo?:string){
- return withTransactionAdmin(email,adminId,fechaFin,motivo);
-}
-async function withTransactionAdmin(email:string,adminId:string,fechaFin?:string,motivo?:string){
- const client=await poolConnect();
- try{await client.query('BEGIN');
+ return withTransaction(async client=>{
   const found=await client.query(`SELECT u.id,ro.nombre rol FROM usuarios u JOIN roles ro ON ro.id=u.rol_id WHERE lower(u.email)=lower($1) AND u.deleted_at IS NULL FOR UPDATE OF u`,[email]);
   const user=found.rows[0];if(!user)throw new Error('No existe una cuenta con ese correo.');
   if(!['CLIENTE','PROFESIONAL'].includes(user.rol))throw new Error('Solo se puede asignar el programa tester a cuentas de cliente o profesional.');
   const saved=await client.query(`INSERT INTO tester_access(usuario_id,activo,asignado_por,fecha_fin,motivo,created_at,updated_at) VALUES($1,true,$2,$3,$4,now(),now()) ON CONFLICT(usuario_id) DO UPDATE SET activo=true,asignado_por=EXCLUDED.asignado_por,fecha_fin=EXCLUDED.fecha_fin,motivo=EXCLUDED.motivo,updated_at=now() RETURNING *`,[user.id,adminId,fechaFin||null,motivo?.trim()||null]);
-  await client.query('COMMIT');return {...saved.rows[0],rol_base:user.rol};
- }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
+  return {...saved.rows[0],rol_base:user.rol};
+ });
 }
 export async function revokeTester(usuarioId:string){const r=await query(`UPDATE tester_access SET activo=false,updated_at=now() WHERE usuario_id=$1 AND activo=true RETURNING *`,[usuarioId]);return r.rows[0];}
