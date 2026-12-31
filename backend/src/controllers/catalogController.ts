@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import * as catalogSvc from '../services/catalogService';
-import { deleteStoredImage } from './mediaController';
 import { createCatalogSchema, updateCatalogSchema, catalogImageSchema } from '../schemas/catalog.schema';
 import { deleteStoredImage } from './mediaController';
 
