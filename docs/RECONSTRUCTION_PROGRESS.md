@@ -1,3 +1,13 @@
+## Estado actualizado — 31 de diciembre de 2026
+
+La reconstrucción que permanecía en la PR #1 fue auditada y se integró mediante squash en `main`:
+https://github.com/charliebeat03/beautyflow/pull/1
+
+Commit: `8e56464cbe3806f58eb4ec1f0ee0014a752e77ca`.
+
+El trabajo adicional de guards por rol, diseño Liquid Glass/aurora, contrato del catálogo y endurecimiento Supabase continúa en la rama `stage-2/experiences-and-security`. La bitácora vigente es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md). Las notas históricas de esta página describen el estado de las iteraciones de diciembre y no sustituyen el estado actual de la etapa.
+
+
 # BeautyFlow · Informe de avance de reconstrucción
 
 Fecha: 4 de diciembre de 2026  
