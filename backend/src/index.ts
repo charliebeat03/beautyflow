@@ -7,6 +7,7 @@ import { verifyAccessToken } from './lib/jwt';
 import { query } from './db/index';
 import { expireActiveSubscriptions, sendSubscriptionExpiryReminders } from './services/subscriptionService';
 import { checkPersistentStorage } from './controllers/mediaController';
+import { validatePushConfiguration } from './services/pushService';
 
 dotenv.config();
 
