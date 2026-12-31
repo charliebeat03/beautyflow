@@ -58,9 +58,9 @@ function canAccessRoute(route: Route, role: string | null): boolean {
   if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
     return role === 'PROFESIONAL';
   }
-  if (route.name === 'favorites') return role === 'CLIENT' || role === 'TESTER';
-  if (route.name === 'reservations') return role === 'CLIENT' || role === 'TESTER' || role === 'PROFESIONAL';
-  if (route.name === 'notifications') return role === 'CLIENT' || role === 'TESTER' || role === 'PROFESIONAL';
+  if (route.name === 'favorites') return role === 'CLIENTE' || role === 'TESTER';
+  if (route.name === 'reservations') return role === 'CLIENTE' || role === 'TESTER' || role === 'PROFESIONAL';
+  if (route.name === 'notifications') return role === 'CLIENTE' || role === 'TESTER' || role === 'PROFESIONAL';
   return false;
 }
 
