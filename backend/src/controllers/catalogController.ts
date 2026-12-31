@@ -91,7 +91,7 @@ export async function deleteCatalogHandler(req: Request, res: Response) {
   if (!canManageProfile(user, catalog.perfil_id)) return res.status(403).json({ error: 'forbidden' });
   try {
     const images=await catalogSvc.listCatalogImageUrls(catalog.id,catalog.perfil_id);
-    for(const image of images){try{await deleteStoredImage(image.url,image.usuario_id)}catch(err){console.warn('Could not remove catalog media object:',err);}}
+    for(const image of images)await deleteStoredImage(image.url,image.usuario_id);
     const deleted = await catalogSvc.deleteCatalogItem(catalog.id, catalog.perfil_id);
     if (!deleted) return res.status(404).json({ error: 'Catalog item not found' });
     return res.json({ success: true, id: deleted.id });
