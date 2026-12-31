@@ -3,21 +3,13 @@ const publicJwk={"kty":"EC","x":"XCYg_kmi_bHAW6Shue40JEAWpROzmWo7ARV9_0tWlFY","y
 const bucket="beautyflow-media";
 const maxBytes=3*1024*1024;
 const allowed=new Set(["image/jpeg","image/png","image/webp"]);
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type, x-beautyflow-object-path, x-beautyflow-owner, x-beautyflow-timestamp, x-beautyflow-signature","Access-Control-Allow-Methods":"GET, POST, DELETE, OPTIONS"};
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type, x-beautyflow-object-path, x-beautyflow-owner, x-beautyflow-timestamp, x-beautyflow-signature","Access-Control-Allow-Methods":"POST, DELETE, OPTIONS"};
 function json(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}})}
 function validPath(path:string,owner:string){return /^[0-9a-f-]{36}$/i.test(owner)&&path.startsWith(owner+"/")&&path.length<=240&&!path.split("/").some(part=>!part||part==="."||part==="..")&&/^[0-9a-f-]{36}\/[^\\/]+$/i.test(path)}
 function base64urlBytes(value:string){const normalized=value.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
 function hex(bytes:Uint8Array){return Array.from(bytes).map(v=>v.toString(16).padStart(2,"0")).join("")}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
- if(req.method==="GET"){
-  const secretKeys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
-  const supabaseUrl=Deno.env.get("SUPABASE_URL");
-  if(!secretKeys.default||!supabaseUrl)return json({healthy:false,error:"Storage service is not configured"},503);
-  const admin=createClient(supabaseUrl,secretKeys.default,{auth:{persistSession:false,autoRefreshToken:false}});
-  const {error}=await admin.storage.getBucket(bucket);
-  return json({healthy:!error,bucket,signature:"ECDSA-P256",...(error?{error:error.message}:{})},error?503:200);
- }
  if(!["POST","DELETE"].includes(req.method))return json({error:"Method not allowed"},405);
  const path=req.headers.get("x-beautyflow-object-path")||"";
  const owner=req.headers.get("x-beautyflow-owner")||"";
