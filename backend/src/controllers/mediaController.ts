@@ -1,17 +1,16 @@
-import {Request,Response} from 'express';
+import { Request, Response } from 'express';
 import crypto from 'crypto';
 import multer from 'multer';
 
 const MAX_IMAGE_BYTES=3*1024*1024;
 const ALLOWED_MIME=new Set(['image/jpeg','image/png','image/webp']);
-const BUCKET=process.env.SUPABASE_STORAGE_BUCKET||'beautyflow-public-media';
+const BUCKET='beautyflow-media';
 
 export const uploadImage=multer({
  storage:multer.memoryStorage(),
  limits:{fileSize:MAX_IMAGE_BYTES,files:1},
  fileFilter:(_req,file,cb)=>cb(null,ALLOWED_MIME.has(file.mimetype))
 });
-
 function extensionFor(mime:string){return mime==='image/png'?'png':mime==='image/webp'?'webp':'jpg';}
 function matchesImageSignature(buffer:Buffer,mime:string){
  if(mime==='image/jpeg')return buffer.length>=3&&buffer[0]===0xff&&buffer[1]===0xd8&&buffer[2]===0xff;
@@ -21,59 +20,56 @@ function matchesImageSignature(buffer:Buffer,mime:string){
 }
 function storageConfig(){
  const base=(process.env.SUPABASE_URL||'').replace(/\/$/,'');
- const key=process.env.SUPABASE_SERVICE_ROLE_KEY||'';
- if(!base||!key)return null;
- return {base,key};
+ const functionUrl=process.env.SUPABASE_STORAGE_FUNCTION_URL||'';
+ const privateJwk=process.env.SUPABASE_STORAGE_SIGNING_KEY||'';
+ if(!base||!functionUrl||!privateJwk)return null;
+ try{return {base,functionUrl,privateKey:crypto.createPrivateKey({key:JSON.parse(privateJwk),format:'jwk'})};}
+ catch{return null;}
 }
-function encodeObjectPath(path:string){return path.split('/').map(encodeURIComponent).join('/');}
-
+function signedHeaders(method:'POST'|'DELETE',path:string,ownerId:string,body:Buffer,privateKey:crypto.KeyObject,contentType?:string){
+ const timestamp=String(Date.now());
+ const digest=crypto.createHash('sha256').update(body).digest('hex');
+ const canonical=[timestamp,method,path,digest].join('\n');
+ const signature=crypto.sign('sha256',Buffer.from(canonical),{key:privateKey,dsaEncoding:'ieee-p1363'}).toString('base64url');
+ return {
+  ...(contentType?{'Content-Type':contentType}:{}),
+  'x-beautyflow-object-path':path,
+  'x-beautyflow-owner':ownerId,
+  'x-beautyflow-timestamp':timestamp,
+  'x-beautyflow-signature':signature
+ };
+}
 export async function imageHandler(req:Request,res:Response){
  if(!req.user)return res.status(401).json({message:'Not authenticated'});
  if(!req.file)return res.status(400).json({message:'Image required'});
- const buffer=req.file.buffer;
- if(!matchesImageSignature(buffer,req.file.mimetype))return res.status(415).json({message:'El contenido del archivo no coincide con el formato de imagen declarado'});
+ if(!matchesImageSignature(req.file.buffer,req.file.mimetype))return res.status(415).json({message:'El contenido del archivo no coincide con el formato de imagen declarado'});
  const config=storageConfig();
- if(!config)return res.status(503).json({message:'El almacenamiento persistente no está configurado. Falta SUPABASE_SERVICE_ROLE_KEY en el backend.'});
- const filename=crypto.randomUUID()+'.'+extensionFor(req.file.mimetype);
- const objectPath=req.user.id+'/'+filename;
- const endpoint=config.base+'/storage/v1/object/'+encodeURIComponent(BUCKET)+'/'+encodeObjectPath(objectPath);
+ if(!config)return res.status(503).json({message:'El almacenamiento persistente no está configurado correctamente en el servidor.'});
+ const extension=extensionFor(req.file.mimetype);
+ const objectPath=req.user.id+'/'+crypto.randomUUID()+'.'+extension;
  try{
-  const uploaded=await fetch(endpoint,{
-   method:'POST',
-   headers:{
-    apikey:config.key,
-    Authorization:'Bearer '+config.key,
-    'Content-Type':req.file.mimetype,
-    'Cache-Control':'public, max-age=31536000, immutable',
-    'x-upsert':'false'
-   },
-   body:buffer
-  });
-  if(!uploaded.ok){
-   const detail=await uploaded.text().catch(()=>'');
-   console.error('Supabase Storage upload failed:',uploaded.status,detail.slice(0,500));
-   return res.status(uploaded.status===413?413:502).json({message:'No se pudo guardar la imagen en el almacenamiento persistente.'});
+  const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,req.user.id,req.file.buffer,config.privateKey,req.file.mimetype),body:req.file.buffer});
+  const data:any=await response.json().catch(()=>({}));
+  if(!response.ok||!data.url){
+   console.error('Persistent storage upload failed:',response.status,data?.detail||data?.error||'unknown error');
+   return res.status(response.status===413?413:502).json({message:data?.detail||data?.error||'No se pudo guardar la imagen en Storage.'});
   }
-  const url=config.base+'/storage/v1/object/public/'+encodeURIComponent(BUCKET)+'/'+encodeObjectPath(objectPath);
-  return res.status(201).json({url,filename,object_path:objectPath,size:req.file.size,mime:req.file.mimetype,storage:'supabase'});
+  return res.status(201).json({url:data.url,filename:objectPath.split('/').pop(),object_path:objectPath,size:req.file.size,mime:req.file.mimetype,storage:'supabase'});
  }catch(err){
-  console.error('Supabase Storage upload request failed:',err);
-  return res.status(502).json({message:'No se pudo conectar con el almacenamiento de imágenes.'});
+  console.error('Persistent storage request failed:',err);
+  return res.status(502).json({message:'No se pudo conectar con el almacenamiento persistente de imágenes.'});
  }
 }
-
-export async function deleteOwnedImage(userId:string,url:string){
+export async function deleteStoredImage(url:string,ownerId:string){
  const config=storageConfig();if(!config)return false;
  let parsed:URL;try{parsed=new URL(url)}catch{return false}
  if(parsed.origin!==config.base)return false;
  const prefix='/storage/v1/object/public/'+BUCKET+'/';
  if(!parsed.pathname.startsWith(prefix))return false;
  const objectPath=decodeURIComponent(parsed.pathname.slice(prefix.length));
- if(!objectPath.startsWith(userId+'/'))return false;
- const response=await fetch(config.base+'/storage/v1/object/'+encodeURIComponent(BUCKET),{
-  method:'DELETE',
-  headers:{apikey:config.key,Authorization:'Bearer '+config.key,'Content-Type':'application/json'},
-  body:JSON.stringify({prefixes:[objectPath]})
- });
- return response.ok;
+ if(!objectPath.startsWith(ownerId+'/')||objectPath.split('/').length!==2)return false;
+ const body=Buffer.from(JSON.stringify({path:objectPath,owner_id:ownerId}));
+ const response=await fetch(config.functionUrl,{method:'DELETE',headers:signedHeaders('DELETE',objectPath,ownerId,body,config.privateKey,'application/json'),body});
+ if(!response.ok)throw new Error('No se pudo eliminar la imagen del almacenamiento persistente.');
+ return true;
 }
