@@ -89,7 +89,7 @@ jobs:
           deno-version: v2.x
 
       - name: Typecheck Supabase media Edge Function
-        run: deno check --config supabase/functions/deno.json supabase/functions/beautyflow-media/index.ts
+        run: deno check --config supabase/functions/beautyflow-media/deno.json supabase/functions/beautyflow-media/index.ts
 
       - name: Unit and static security tests
         run: pnpm test
