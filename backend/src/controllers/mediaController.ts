@@ -61,13 +61,17 @@ export async function imageHandler(req:Request,res:Response){
  }
 }
 export async function deleteStoredImage(url:string,ownerId:string){
- const config=storageConfig();if(!config)return false;
  let parsed:URL;try{parsed=new URL(url)}catch{return false}
- if(parsed.origin!==config.base)return false;
+ const baseUrl=process.env.SUPABASE_URL;
+ if(!baseUrl)return false;
+ const base=new URL(baseUrl);
+ if(parsed.origin!==base.origin)return false;
  const prefix='/storage/v1/object/public/'+BUCKET+'/';
  if(!parsed.pathname.startsWith(prefix))return false;
  const objectPath=decodeURIComponent(parsed.pathname.slice(prefix.length));
  if(!objectPath.startsWith(ownerId+'/')||objectPath.split('/').length!==2)return false;
+ const config=storageConfig();
+ if(!config)throw new Error('No se puede eliminar la imagen: la firma de Storage no está configurada.');
  const body=Buffer.from(JSON.stringify({path:objectPath,owner_id:ownerId}));
  const response=await fetch(config.functionUrl,{method:'DELETE',headers:signedHeaders('DELETE',objectPath,ownerId,body,config.privateKey,'application/json'),body});
  if(!response.ok)throw new Error('No se pudo eliminar la imagen del almacenamiento persistente.');
