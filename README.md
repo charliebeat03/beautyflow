@@ -1,3 +1,7 @@
+> **Estado y documentación vigentes (31-12-2026):** BeautyFlow está en transformación planificada. El estado real, riesgos y limitaciones están en [docs/AUDIT_BASELINE_2026-12-31.md](docs/AUDIT_BASELINE_2026-12-31.md). El plan aprobado está en [docs/MASTER_TRANSFORMATION_PLAN.md](docs/MASTER_TRANSFORMATION_PLAN.md). Arquitectura objetivo: [docs/TARGET_ARCHITECTURE.md](docs/TARGET_ARCHITECTURE.md). Datos/API/seguridad: [docs/DATA_API_SECURITY_AUDIT.md](docs/DATA_API_SECURITY_AUDIT.md). Sistema visual: [docs/DESIGN_SYSTEM_DIRECTION.md](docs/DESIGN_SYSTEM_DIRECTION.md). Inventario: [docs/SCREEN_MODULE_INVENTORY.md](docs/SCREEN_MODULE_INVENTORY.md). Los estados antiguos y porcentajes de este README y otros reportes no certifican el estado actual.
+
+---
+
 # BeautyFlow - Plataforma SaaS de Belleza
 
 Plataforma especializada en reservas y gestión de servicios de belleza (inicialmente manicuristas en Cuba).
