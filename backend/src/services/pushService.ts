@@ -35,46 +35,54 @@ export async function getPushSubscriptions(userId: string) {
 }
 
 export async function sendPushNotification(userId: string, title: string, options: any = {}) {
+  const result = { sent: 0, failed: 0, removed: 0, skipped: false };
+  const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
+  const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
+  if (!vapidPublicKey || !vapidPrivateKey) {
+    console.warn('VAPID keys not configured; push delivery skipped');
+    result.skipped = true;
+    return result;
+  }
+
   try {
-    // Get webpush library dynamically
     const webpush = require('web-push');
-    const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
-    const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
-
-    if (!vapidPublicKey || !vapidPrivateKey) {
-      console.warn('VAPID keys not configured, skipping push');
-      return;
-    }
-
     webpush.setVapidDetails(
       process.env.VAPID_SUBJECT || 'mailto:admin@beautyflow.local',
       vapidPublicKey,
       vapidPrivateKey
     );
+    const subscriptions = await getPushSubscriptions(userId);
+    if (!subscriptions.length) return result;
 
-    const subs = await getPushSubscriptions(userId);
-    for (const sub of subs) {
+    const payload = JSON.stringify({
+      title,
+      options: {
+        body: options.body || '',
+        icon: '/web-app-manifest-192x192.png',
+        badge: '/web-app-manifest-192x192.png',
+        ...options
+      }
+    });
+
+    for (const item of subscriptions) {
       try {
-        await webpush.sendNotification(sub.subscription, JSON.stringify({
-          title,
-          options: {
-            icon: '/web-app-manifest-192x192.png',
-            badge: '/web-app-manifest-192x192.png',
-            ...options
-          }
-        }));
+        await webpush.sendNotification(item.subscription, payload);
+        result.sent += 1;
       } catch (err: any) {
-        if (err.statusCode === 410) {
-          // Subscription expired, remove it
-          await unsubscribeFromPush(userId, sub.subscription.endpoint);
+        result.failed += 1;
+        if (err?.statusCode === 404 || err?.statusCode === 410) {
+          await unsubscribeFromPush(userId, item.subscription.endpoint);
+          result.removed += 1;
         } else {
-          console.warn('Failed to send push notification:', err.message);
+          console.warn('Push delivery failed for subscription:', err?.statusCode || err?.message || err);
         }
       }
     }
-  } catch (err) {
-    console.error('Push notification service error:', err);
+  } catch (err: any) {
+    result.failed += 1;
+    console.error('Push notification service error:', err?.message || err);
   }
+  return result;
 }
 
 export async function sendPushToAll(title: string, body: string, options: any = {}) {

@@ -1,4 +1,4 @@
-import {Request,Response} from 'express';import * as admin from '../services/adminService';import {logAction} from '../services/auditService';
+import {Request,Response} from 'express';import * as admin from '../services/adminService';import {logAction} from '../services/auditService';import * as subscriptionService from '../services/subscriptionService';import {planSchema} from '../schemas/plan.schema';
 function guard(req:Request,res:Response){if(!req.user)return res.status(401).json({message:'Not authenticated'});if(req.user.rol_nombre!=='SUPERADMIN')return res.status(403).json({message:'Forbidden'});return true;}
 export async function dashboard(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.dashboard())}
 export async function users(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.users({rol:req.query.rol as string,activo:req.query.estado as string,provincia:req.query.provincia as string},Math.min(Number(req.query.limit)||50,100),Math.max(Number(req.query.offset)||0,0)))}
@@ -7,3 +7,19 @@ export async function subscriptions(req:Request,res:Response){if(!guard(req,res)
 export async function suspend(req:Request,res:Response){if(!guard(req,res))return;const r=await admin.suspendUser(req.params.id);if(!r)return res.status(404).json({message:'User not found'});await logAction(req.user!.id,'USER_SUSPENDED',{usuario_id:req.params.id});res.json(r)}
 export async function activate(req:Request,res:Response){if(!guard(req,res))return;const r=await admin.activateUser(req.params.id);if(!r)return res.status(404).json({message:'User not found'});await logAction(req.user!.id,'USER_ACTIVATED',{usuario_id:req.params.id});res.json(r)}
 export async function benefit(req:Request,res:Response){if(!guard(req,res))return;const {perfil_id,tipo,motivo,fecha_inicio,fecha_fin}=req.body;if(!perfil_id||!['TESTER','PROMOCIONAL','INVITADO','EXENTO_PAGO'].includes(tipo))return res.status(400).json({message:'Benefit data invalid'});res.status(201).json(await admin.createBenefit({perfil_id,tipo,motivo,fecha_inicio,fecha_fin},req.user!.id))}
+
+export async function plans(req:Request,res:Response){if(!guard(req,res))return;res.json(await subscriptionService.listAllPlans())}
+export async function createPlan(req:Request,res:Response){
+ if(!guard(req,res))return;
+ const parsed=planSchema.safeParse(req.body);
+ if(!parsed.success)return res.status(400).json({message:'Datos del plan inválidos',errors:parsed.error.errors});
+ try{const plan=await subscriptionService.createPlan(parsed.data);await logAction(req.user!.id,'PLAN_CREATED',{plan_id:plan.id,nombre:plan.nombre});return res.status(201).json(plan)}
+ catch(err:any){return res.status(400).json({message:err?.message||'No se pudo crear el plan'})}
+}
+export async function updatePlan(req:Request,res:Response){
+ if(!guard(req,res))return;
+ const parsed=planSchema.safeParse(req.body);
+ if(!parsed.success)return res.status(400).json({message:'Datos del plan inválidos',errors:parsed.error.errors});
+ try{const plan=await subscriptionService.updatePlan(req.params.id,parsed.data);if(!plan)return res.status(404).json({message:'Plan no encontrado'});await logAction(req.user!.id,'PLAN_UPDATED',{plan_id:plan.id,nombre:plan.nombre});return res.json(plan)}
+ catch(err:any){return res.status(400).json({message:err?.message||'No se pudo actualizar el plan'})}
+}

@@ -40,6 +40,8 @@ export async function saveProfile(id: string, payload: unknown) { return apiCall
 export async function getServiceById(id: string) { return get(`/api/v1/services/${id}`); }
 export async function getServicesByProfile(perfilId: string) { return get(`/api/v1/services/perfil/${perfilId}`); }
 export async function createService(payload: unknown) { return post('/api/v1/services', payload); }
+export async function updateService(id:string,payload:unknown){return apiCall('PUT',`/api/v1/services/${id}`,payload);}
+export async function deleteService(id:string){return del(`/api/v1/services/${id}`);}
 export async function getAvailability(perfilId: string, fecha?: string) { return get(`/api/v1/availability/perfil/${perfilId}${fecha ? `?fecha=${encodeURIComponent(fecha)}` : ''}`); }
 export async function createAvailability(payload: unknown) { return post('/api/v1/availability', payload); }
 export async function updateAvailability(id:string,payload:unknown){return apiCall('PUT',`/api/v1/availability/${id}`,payload);}
@@ -47,6 +49,9 @@ export async function deleteAvailability(id:string){return del(`/api/v1/availabi
 
 export async function getCatalogByProfile(perfilId: string) { return get(`/api/v1/catalog/perfil/${perfilId}`); }
 export async function createCatalogItem(payload: unknown) { return post('/api/v1/catalog', payload); }
+export async function updateCatalogItem(id:string,payload:unknown){return apiCall('PUT',`/api/v1/catalog/${id}`,payload);}
+export async function deleteCatalogItem(id:string){return del(`/api/v1/catalog/${id}`);}
+export async function deleteCatalogImage(id:string){return del(`/api/v1/catalog/images/${id}`);}
 export async function addImageToCatalog(catalogoId: string, url: string) { return post(`/api/v1/catalog/${catalogoId}/images`, { url }); }
 
 export async function createReservation(payload: unknown) { return post('/api/v1/reservations', payload); }
@@ -105,6 +110,7 @@ export async function getVAPIDPublicKey() { return get('/api/v1/push/vapid-key')
 export async function subscribeToPush(subscription: unknown) { return post('/api/v1/push/subscribe', { subscription }); }
 export async function unsubscribeFromPush(endpoint: string) { return post('/api/v1/push/unsubscribe', { endpoint }); }
 export async function getPushSubscriptions() { return get('/api/v1/push/subscriptions'); }
+export async function sendTestPush() { return post('/api/v1/push/test'); }
 
 export async function createProfessionalRequest(payload: unknown) { return post('/api/v1/professional-requests', payload); }
 export async function getMyProfessionalRequest() { return get('/api/v1/professional-requests/my'); }
@@ -113,6 +119,9 @@ export async function getAdminDashboard(){return get('/api/v1/admin/dashboard');
 export async function getAdminUsers(params=''){return get(`/api/v1/admin/users${params?`?${params}`:''}`);}
 export async function getAdminProfessionals(){return get('/api/v1/admin/professionals');}
 export async function getAdminSubscriptions(){return get('/api/v1/admin/subscriptions');}
+export async function getAdminPlans(){return get('/api/v1/admin/plans');}
+export async function createAdminPlan(data:unknown){return post('/api/v1/admin/plans',data);}
+export async function updateAdminPlan(id:string,data:unknown){return patch(`/api/v1/admin/plans/${id}`,data);}
 export async function suspendUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/suspend`);}
 export async function activateUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/activate`);}
 export async function createSpecialBenefit(data:unknown){return post('/api/v1/admin/benefits',data);}

@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import * as paymentService from '../services/paymentService';
-import { createPaymentSchema } from '../schemas/payment.schema';
+import { createPaymentSchema, rejectPaymentSchema } from '../schemas/payment.schema';
 
 export async function createPaymentHandler(req: Request, res: Response) {
   const user = req.user;
@@ -83,10 +83,11 @@ export async function rejectPaymentHandler(req: Request, res: Response) {
   if (!isAdmin) return res.status(403).json({ error: 'Forbidden' });
 
   const { id } = req.params;
-  const { razon } = req.body;
+  const parsed = rejectPaymentSchema.safeParse(req.body ?? {});
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.message });
 
   try {
-    const payment = await paymentService.rejectPayment(id, razon);
+    const payment = await paymentService.rejectPayment(id, parsed.data.razon, user.id);
     if (!payment) return res.status(404).json({ error: 'Payment not found' });
     res.json(payment);
   } catch (err: any) {

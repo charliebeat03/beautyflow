@@ -1,6 +1,6 @@
 import React from 'react';
 
-type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'eye';
+type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'eye'|'image'|'shield'|'log-out';
 
 const paths: Record<IconName, React.ReactNode> = {
   grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
@@ -27,6 +27,9 @@ const paths: Record<IconName, React.ReactNode> = {
   check: <path d="m5 12 4 4L19 6"/>,
   close: <><path d="m6 6 12 12M18 6 6 18"/></>,
   eye: <><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></>,
+  image: <><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></>,
+  shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></>,
+  'log-out': <><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></>,
   sparkles: <><path d="m12 3 1.2 4.8L18 9l-4.8 1.2L12 15l-1.2-4.8L6 9l4.8-1.2z"/><path d="m19 15 .6 2.4L22 18l-2.4.6L19 21l-.6-2.4L16 18l2.4-.6z"/></>
 };
 

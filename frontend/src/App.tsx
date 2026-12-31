@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import './styles.css';
+import './accessibility.css';
 import { ThemeProvider } from './theme/ThemeContext';
-import Nav from './components/Nav';
 import Home from './pages/Home';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import ProfileView from './pages/Profile/ProfileView';
 import ProfileEdit from './pages/Profile/ProfileEdit';
 import ServiceDetail from './pages/Service/ServiceDetail';
+import ServicesManager from './pages/Service/ServicesManager';
+import CatalogManager from './pages/Catalog/CatalogManager';
 import CalendarView from './pages/Calendar/CalendarView';
 import ReservationsList from './pages/Reservations/ReservationsList';
 import BetaFeatures from './pages/Testers/BetaFeatures';
@@ -18,30 +20,22 @@ import NotificationCenter from './pages/Notifications/NotificationCenter';
 import DirectorySearch from './pages/Directory/Search';
 import SubscriptionManager from './pages/Subscription/PlanSelector';
 import AdminDashboard from './pages/Admin/Dashboard';
+import AdminOperations from './pages/Admin/AdminOperations';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
-
+import { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
 
 class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error:string|null}> {
   state={error:null as string|null};
   static getDerivedStateFromError(error:unknown){return {error:error instanceof Error?error.message:String(error)};}
   componentDidCatch(error:Error,info:React.ErrorInfo){console.error('[BeautyFlow] Error al renderizar la aplicación:',error,info);}
   render(){
-    if(this.state.error){
-      return <main style={{minHeight:'100vh',display:'grid',placeItems:'center',padding:24,background:'#fff8fc',color:'#29232a',fontFamily:'system-ui,sans-serif'}}>
-        <section style={{width:'min(100%,520px)',padding:24,border:'1px solid #f0c8d8',borderRadius:16,background:'#fff',boxShadow:'0 12px 36px rgba(50,20,35,.08)'}}>
-          <h1 style={{margin:'0 0 8px',fontSize:22}}>BeautyFlow no pudo iniciar</h1>
-          <p style={{margin:'0 0 12px',color:'#6b5963'}}>Se produjo un error al mostrar la aplicación. Este detalle ayudará a corregirlo:</p>
-          <pre style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',padding:12,borderRadius:8,background:'#fff1f6',fontSize:13}}>{this.state.error}</pre>
-          <button onClick={()=>window.location.reload()} style={{padding:'11px 16px',border:0,borderRadius:9,background:'#df5d91',color:'#fff',fontWeight:700}}>Volver a cargar</button>
-        </section>
-      </main>;
-    }
+    if(this.state.error) return <main className="fatal-error"><section><span className="fatal-mark">!</span><h1>BeautyFlow no pudo iniciar</h1><p>Se produjo un error al mostrar esta pantalla.</p><pre>{this.state.error}</pre><button onClick={()=>window.location.reload()}>Volver a cargar</button></section></main>;
     return this.props.children;
   }
 }
 
-type Route = {name:string; id?:string; slug?:string};
+type Route = AppRoute;
 function parseHash(): Route {
   const h=(window.location.hash||'#/').replace(/^#\/?/,'');
   const p=h.split('/');
@@ -57,26 +51,29 @@ function parseHash(): Route {
 
 function AppContent(){
   const [route,setRoute]=useState<Route>(parseHash);
+  const [role,setRole]=useState<string|null>(null);
   useEffect(()=>{const h=()=>setRoute(parseHash()); window.addEventListener('hashchange',h); return()=>window.removeEventListener('hashchange',h)},[]);
   useEffect(()=>{
     let alive=true;
     getMe().then((r:any)=>{
       if(!alive) return;
-      const role=r?.data?.user?.rol_nombre;
+      const role=r?.data?.user?.rol_nombre||null;
+      setRole(role);
       if(role==='PROFESIONAL' || role==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
-        const socket=initSocket();
-        socket.emit('join_professional',r.data.user.id);
+        const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
       });
     }).catch(()=>{});
     return()=>{alive=false};
   },[]);
 
-  const page = route.name==='home'?<Home/>:
+  const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='register'?<Register/>:
-    route.name==='profile'?<ProfileView slug={route.slug} id={route.id}/>: 
+    route.name==='profile'?<ProfileView slug={route.slug} id={route.id}/>:
     route.name==='profile.edit'?<ProfileEdit/>:
-    route.name==='service'?<ServiceDetail id={route.id}/>: 
+    route.name==='service'?<ServiceDetail id={route.id}/>:
+    route.name==='services'?<ServicesManager/>:
+    route.name==='catalog'?<CatalogManager/>:
     route.name==='calendar'?<CalendarView/>:
     route.name==='reservations'?<ReservationsList/>:
     route.name==='favorites'?<FavoritesList/>:
@@ -85,14 +82,17 @@ function AppContent(){
     route.name==='directory'?<DirectorySearch/>:
     route.name==='subscription'?<SubscriptionManager/>:
     route.name==='admin'&&route.id==='dashboard'?<AdminDashboard/>:
+    route.name==='admin'?<AdminOperations section={route.id}/>:
     route.name==='beta'?<BetaFeatures/>:
     route.name==='audit'?<AuditLogs/>:<Home/>;
 
-  const simple = ['login','register'].includes(route.name);
-  return <div className="app-shell">
-    {!simple && <div className="desktop-layout"><aside className="sidebar"><Nav desktop/></aside><main className="main-panel">{page}</main><aside className="right-panel"><Home profileOnly/></aside></div>}
-    {simple && <main className="main-panel">{page}</main>}
-  </div>;
+  const simple=['login','register'].includes(route.name);
+  if(simple) return <AuthLayout>{page}</AuthLayout>;
+  const publicRoute=['home','directory','profile','service'].includes(route.name);
+  if(publicRoute) return <PublicLayout route={route} role={role}>{page}</PublicLayout>;
+  if(role==='SUPERADMIN') return <AdminLayout route={route} role={role}>{page}</AdminLayout>;
+  if(role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role}>{page}</ProfessionalLayout>;
+  return <ClientLayout route={route} role={role}>{page}</ClientLayout>;
 }
 
 export default function App(){return <AppErrorBoundary><ThemeProvider defaultMode="SYSTEM"><ToastProvider><AppContent/></ToastProvider></ThemeProvider></AppErrorBoundary>}

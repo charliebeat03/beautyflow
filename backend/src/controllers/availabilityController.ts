@@ -38,8 +38,15 @@ export async function updateAvailabilityHandler(req: Request, res: Response) {
   if (parsed.data.perfil_id && parsed.data.perfil_id !== existing.perfil_id) return res.status(400).json({ error: 'perfil_id cannot be changed' });
   if (parsed.data.estado === 'RESERVADO') return res.status(400).json({ error: 'RESERVADO lo gestiona el sistema al crear una reserva' });
   const { perfil_id: _ignored, ...updates } = parsed.data;
-  const updated = await availSvc.updateAvailability(req.params.id, updates);
-  res.json(updated);
+  try {
+    const updated = await availSvc.updateAvailability(req.params.id, updates);
+    if (!updated) return res.status(404).json({ error: 'not found' });
+    res.json(updated);
+  } catch (err: any) {
+    const message = err?.message || 'No se pudo actualizar el horario';
+    const status = /reservado|solapa/i.test(message) ? 409 : 400;
+    res.status(status).json({ error: message });
+  }
 }
 
 export async function deleteAvailabilityHandler(req: Request, res: Response) {
