@@ -21,7 +21,7 @@ export async function createNotification(usuarioId:string,tipo:NotificationType,
  try{
   const title=String(payload?.titulo||payload?.title||'BeautyFlow');
   const body=String(payload?.mensaje||payload?.message||'Tienes una actualización en BeautyFlow.');
-  await sendPushNotification(usuarioId,title,{body,tag:eventKey||`beautyflow-${notification.id}`,data:{url:payload?.url||'/#/notifications',notification_id:notification.id}});
+  void sendPushNotification(usuarioId,title,{body,tag:eventKey||`beautyflow-${notification.id}`,data:{url:payload?.url||'/#/notifications',notification_id:notification.id}}).catch(err=>console.warn('Could not deliver notification push:',err));
  }catch(err){console.warn('Could not deliver notification push:',err);}
  return notification;
 }
