@@ -28,14 +28,17 @@
 - Sin privilegio de lectura sobre `public.schema_migrations`.
 - Pruebas transaccionales A/B: A puede leer y actualizar sus propios datos; no puede leer B, actualizar el usuario B ni eliminar el perfil privado B. Las pruebas se revirtieron y no dejaron datos de prueba.
 - Se verificó la operación legítima de cancelar un pago pendiente propio.
-- Supabase Security Advisors: cero findings de seguridad.
+- Supabase Security Advisors: cero findings de seguridad, verificado nuevamente tras aplicar la migración de reconciliación 029.
+- Revisión SQL posterior: 26/26 tablas con RLS y FORCE RLS; 75 políticas en 26 tablas; rol runtime `NOLOGIN NOBYPASSRLS`; sin lectura del hash de contraseña ni del ledger.
+- Prueba transaccional A/B repetida en la base viva: el usuario A ve sus filas y perfil privado, no ve los de B y no puede actualizar al usuario B. La transacción se revirtió.
 
 ### Migraciones
 - `025-application-runtime-rls.sql`: rol runtime, funciones privadas, grants y políticas tenant-aware.
 - `026-runtime-user-column-privileges.sql`: privilegios de columnas y protección del hash.
 - `027-pin-rls-helper-search-paths.sql`: search_path fijo y política deny-all del ledger.
 - `028-owner-pending-payment-cancel-policy.sql`: permite al propietario cancelar únicamente su pago pendiente, sin habilitar aprobación.
-- Las cuatro migraciones están aplicadas y registradas en el ledger de la aplicación.
+- `029-reconcile-runtime-rls-ledger.sql`: reconcilia entornos donde la política de aislamiento ya estaba aplicada pero faltaba la protección explícita del ledger y el `search_path` fijo de las funciones auxiliares.
+- Las migraciones 025, 026 y 028 estaban aplicadas en el entorno vivo; la 027 tenía una discrepancia de aplicación y se hizo idempotente. La 029 reconcilia explícitamente las funciones auxiliares y la política deny-all del ledger. La cadena completa se valida desde cero en CI.
 
 ## 3. Rendimiento
 - Se revisaron las consultas e índices de directorio, disponibilidad, reservas, catálogo, notificaciones y suscripciones.
@@ -64,3 +67,14 @@
 - La privacidad del repositorio permanece bajo control manual del propietario y no se modificó.
 
 **Conclusión:** la implementación de las fases 12–16 está integrada y desplegada. Los controles críticos de RLS y la ejecución real bajo el rol sin bypass quedaron verificados. Las comprobaciones físicas y de carga se mantienen explícitamente identificadas como validación posterior.
+
+
+## 7. Reconciliación final posterior al cierre — 31 de diciembre de 2026
+
+Durante una comprobación independiente del cierre se detectó que la migración 027 no había dejado en Supabase el estado esperado: las cuatro funciones auxiliares carecían de `search_path` fijado y `public.schema_migrations` no tenía una política explícita para el rol runtime. Se corrigió el archivo 027 para hacerlo idempotente y se añadió la migración 029 como reconciliación segura para entornos existentes. Tras aplicarla:
+
+- Los cuatro helpers tienen `search_path=pg_catalog, private`.
+- `schema_migrations` tiene política `FOR ALL ... USING(false) WITH CHECK(false)` para `beautyflow_runtime`.
+- Security Advisors volvió a cero findings.
+- La prueba A/B transaccional confirmó visibilidad propia, ocultación de datos ajenos y cero filas modificadas al intentar una actualización cruzada.
+- La suite CI se repetirá sobre el PR de reconciliación antes de integrar.

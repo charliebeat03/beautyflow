@@ -338,3 +338,8 @@ Etapa 4 autorizada, implementada, integrada y desplegada mediante PR #5 y commit
 - Detalle y evidencia en [STAGE_4_IMPLEMENTATION_REPORT.md](./STAGE_4_IMPLEMENTATION_REPORT.md).
 
 La auditoría física con lector de pantalla, Push en Android/iOS y benchmark con carga representativa requieren hardware y tráfico real; se documentan como comprobaciones operativas posteriores, no como pruebas simuladas. La privacidad del repositorio sigue reservada al propietario.
+
+
+## 12. Reconciliación final de Etapa 4 — 31 de diciembre de 2026
+
+Tras el cierre técnico y una revisión independiente de Supabase, se detectó una discrepancia en el estado aplicado de la migración 027. Se corrigió para ser idempotente y se añadió 029 para reconciliar entornos existentes. La validación posterior confirmó 26/26 tablas con RLS y FORCE RLS, 75 políticas en 26 tablas, rol runtime sin BYPASSRLS, helpers con search_path fijado, ledger inaccesible para el runtime, y Security Advisors sin findings. La prueba A/B transaccional confirmó aislamiento de lectura y escritura. La reconciliación se integra mediante PR separada y su CI debe pasar antes de considerar definitivo el cierre.
