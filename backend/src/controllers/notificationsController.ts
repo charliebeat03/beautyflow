@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as notificationsService from '../services/notificationsService';
+import type { NotificationType } from '../services/notificationsService';
 
 export async function createNotificationHandler(req: Request, res: Response) {
   const user = req.user;
@@ -11,7 +12,7 @@ export async function createNotificationHandler(req: Request, res: Response) {
   if (typeof tipo!=='string'||!allowedTypes.has(tipo)||!payload||typeof payload!=='object'||Array.isArray(payload)||Buffer.byteLength(JSON.stringify(payload),'utf8')>5000) return res.status(400).json({ error: 'Notification payload is invalid' });
 
   try {
-    const notification = await notificationsService.createNotification(user.id, tipo, payload);
+    const notification = await notificationsService.createNotification(user.id, tipo as NotificationType, payload);
     res.status(201).json(notification);
   } catch (err: any) {
     res.status(400).json({ error: err.message });
