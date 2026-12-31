@@ -14,7 +14,7 @@ export const loginLimiter = rateLimit({
 export const mediaLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 12,
-  keyGenerator: (req) => req.user?.id || req.ip,
+  keyGenerator: (req) => req.user?.id || 'anonymous',
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Has alcanzado el límite temporal de imágenes. Inténtalo más tarde.' }
