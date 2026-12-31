@@ -21,6 +21,7 @@ export async function createPayment(usuarioId:string,suscripcionId:string,monto:
  });
  try{await logAction(usuarioId,'PAYMENT_SUBMITTED',{pago_id:created?.id,suscripcion_id:suscripcionId,monto});}
  catch(err){console.warn('Could not write payment submission audit log:',err);}
+ if(created){try{await createNotification(usuarioId,'PAGO_REGISTRADO',{titulo:'Pago recibido',mensaje:'Registramos tu comprobante. El equipo revisará el pago antes de activar la suscripción.',url:'/#/subscription',pago_id:created.id,suscripcion_id:suscripcionId},`payment:${created.id}:submitted`);}catch(err){console.warn('Could not notify payment submission:',err);}}
  return created;
 }
 export async function getPaymentById(id:string,usuarioId?:string){const params:any[]=[id];let where='WHERE p.id=$1';if(usuarioId){params.push(usuarioId);where+=' AND p.usuario_id=$2'}const res=await query(`SELECT p.* FROM pagos p ${where} LIMIT 1`,params);return res.rows[0];}
