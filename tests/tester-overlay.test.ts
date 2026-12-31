@@ -26,6 +26,7 @@ describe('tester overlay and privilege boundaries',()=>{
  it('gates beta UI with the tester overlay without rewriting the base role',()=>{
   expect(app).toContain('Boolean(r?.data?.user?.es_tester)');
   expect(app).toContain('canAccessRoute(route, role, isTester)');
+  expect(app).toContain("if (route.name === 'favorites') return role === 'CLIENTE';");
  });
  it('restricts tester assignment and revocation to the superadmin guard',()=>{
   expect(admin).toContain('export async function grantTester');
