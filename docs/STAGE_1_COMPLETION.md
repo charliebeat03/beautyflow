@@ -3,7 +3,7 @@
 **Etapa:** 1 — Diagnóstico, arquitectura y diseño  
 **Fases:** 0, 1, 2 y 3  
 **Fecha:** 31 de diciembre de 2026  
-**Estado de contenido:** completado en rama de planificación; pendiente de merge y verificación post-merge para cierre formal.  
+**Estado:** completada, integrada en main y verificada después del merge.  
 **Restricción respetada:** no se modificó código funcional ni se ejecutaron escrituras/migraciones en PostgreSQL.
 
 ## 1. Resultado ejecutivo
@@ -100,14 +100,15 @@ Se especificaron:
 4. La restauración de Supabase quedó completada; los warnings del linter no se corrigieron porque esta etapa no autoriza implementación de cambios en DB.
 5. La PR #1 de reconstrucción continúa separada y no se integró.
 
-## 9. Criterio de cierre
+## 9. Cierre verificado
 
-La Etapa 1 se considerará formalmente cerrada cuando:
-- La rama documental tenga PR revisada.
-- Los checks de CI del PR terminen correctamente.
-- Se confirme que el diff contiene únicamente documentación.
-- Se integre en `main`.
-- Se verifique el SHA de integración y el contenido de los documentos.
-- Se confirme que no se desplegó código funcional distinto al de main.
+- PR #2: https://github.com/charliebeat03/beautyflow/pull/2, integrada mediante squash.
+- Commit de integración en `main`: `477e79530e40dca14196631a6081ac47ecd530be`.
+- Comparación antes del merge: 18 archivos, todos README/documentación; cero código funcional y cero migraciones.
+- Confirmado que el árbol de `main` contiene los documentos canónicos y el informe de cierre.
+- No se registró una nueva ejecución de GitHub Actions para el commit de documentación; las pruebas de código no se ejecutaron porque no hubo cambios de código.
+- Se ejecutó QA estático de documentación: 10 archivos revisados, enlaces locales resueltos y bloques de código balanceados.
+- Render desplegó el commit de integración en frontend y backend. Ambos deployments terminaron `live`; el backend build informó `Build successful` y el proceso informó `Server running` y `Your service is live`.
+- Supabase continúa `ACTIVE_HEALTHY`.
 
-No iniciar Etapa 2 sin autorización expresa del propietario.
+**Etapa 1 cerrada. No iniciar Etapa 2 sin autorización expresa del propietario.**
