@@ -13,8 +13,9 @@ export async function testers(){const r=await query(`SELECT ta.id,ta.usuario_id,
 export async function testerFeedback(limit=50,offset=0){const r=await query(`SELECT f.*,u.nombre,u.apellido,u.email FROM tester_feedback f JOIN usuarios u ON u.id=f.usuario_id ORDER BY f.created_at DESC LIMIT $1 OFFSET $2`,[limit,offset]);return r.rows;}
 export async function grantTester(email:string,adminId:string,fechaFin?:string,motivo?:string){
  return withTransaction(async client=>{
-  const found=await client.query(`SELECT u.id,ro.nombre rol FROM usuarios u JOIN roles ro ON ro.id=u.rol_id WHERE lower(u.email)=lower($1) AND u.deleted_at IS NULL FOR UPDATE OF u`,[email]);
+  const found=await client.query(`SELECT u.id,u.activo,ro.nombre rol FROM usuarios u JOIN roles ro ON ro.id=u.rol_id WHERE lower(u.email)=lower($1) AND u.deleted_at IS NULL FOR UPDATE OF u`,[email]);
   const user=found.rows[0];if(!user)throw new Error('No existe una cuenta con ese correo.');
+  if(!user.activo)throw new Error('No se puede asignar acceso beta a una cuenta suspendida.');
   if(!['CLIENTE','PROFESIONAL'].includes(user.rol))throw new Error('Solo se puede asignar el programa tester a cuentas de cliente o profesional.');
   const saved=await client.query(`INSERT INTO tester_access(usuario_id,activo,asignado_por,fecha_fin,motivo,created_at,updated_at) VALUES($1,true,$2,$3,$4,now(),now()) ON CONFLICT(usuario_id) DO UPDATE SET activo=true,asignado_por=EXCLUDED.asignado_por,fecha_fin=EXCLUDED.fecha_fin,motivo=EXCLUDED.motivo,updated_at=now() RETURNING *`,[user.id,adminId,fechaFin||null,motivo?.trim()||null]);
   return {...saved.rows[0],rol_base:user.rol};
