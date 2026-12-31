@@ -2,7 +2,7 @@
 
 **Versión:** 1.0  
 **Aprobación:** aprobada por el propietario del proyecto el 31 de diciembre de 2026  
-**Estado:** Etapas 1 (fases 0–3) y 2 (fases 4–7) completadas e integradas en main; Etapa 3 no iniciada  
+**Estado:** Etapas 1 (fases 0–3), 2 (fases 4–7) y 3 (fases 8–11) completadas, integradas en `main` y desplegadas; Etapa 4 (fases 12–16) pendiente de autorización  
 **Repositorio:** `charliebeat03/beautyflow`  
 **Rama de planificación:** `planning/stage-1-master-plan`  
 **Base de auditoría del código:** `redesign/ui-reconstruction` — commit `eb076b644677cfdba5341e7ca3d20354faf0cd19`  
@@ -301,7 +301,9 @@ La Etapa 1 no modifica datos, políticas, grants ni migraciones. Los hallazgos d
 
 El propietario autorizó expresamente comenzar la Etapa 2 (fases 4–7) y concedió autonomía para decidir e implementar las correcciones pendientes que correspondan a esta etapa, incluida la corrección del acceso a Supabase. La privacidad del repositorio queda reservada al propietario y no se modifica.
 
-La Etapa 2 quedó completada e integrada mediante PR #3, commit `bd8369081107113ad5b97255cf64e48fd17fc8f1`. Su bitácora es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md) y el cierre formal está en [STAGE_2_COMPLETION.md](./STAGE_2_COMPLETION.md). La Etapa 3 no se ha iniciado y requiere autorización expresa.
+La Etapa 2 quedó completada e integrada mediante PR #3, commit `bd8369081107113ad5b97255cf64e48fd17fc8f1`. Su bitácora es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md) y el cierre formal está en [STAGE_2_COMPLETION.md](./STAGE_2_COMPLETION.md).
 
-La autorización no adelanta la ejecución de las etapas 3 y 4. Los trabajos de superadministración/pagos/notificaciones/Storage/PWA que ya estaban en la PR histórica se conservan como trabajo previo; sus criterios de aceptación no se dan por certificados por el mero merge.
+El propietario autorizó la Etapa 3 (fases 8–11) el 31 de diciembre de 2026 y concedió autonomía equivalente a la etapa anterior. La Etapa 3 quedó completada mediante PR #4, merge commit `1a2025a113c912144bbbe0d735c8347dbfd00313`, y desplegada en Render. Su bitácora es [STAGE_3_IMPLEMENTATION_LOG.md](./STAGE_3_IMPLEMENTATION_LOG.md) y el cierre formal está en [STAGE_3_COMPLETION.md](./STAGE_3_COMPLETION.md).
+
+La Etapa 4 (fases 12–16) no se ha iniciado y requiere autorización expresa. La validación manual de Push en dispositivos Android/iOS y con suscripciones reales queda registrada como QA de dispositivo pendiente dentro de la fase 15; no se presenta como prueba ejecutada. La privacidad del repositorio continúa reservada al propietario.
 
