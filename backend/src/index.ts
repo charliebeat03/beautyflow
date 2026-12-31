@@ -6,6 +6,7 @@ import { Server as IOServer } from 'socket.io';
 import { verifyAccessToken } from './lib/jwt';
 import { query } from './db/index';
 import { expireActiveSubscriptions, sendSubscriptionExpiryReminders } from './services/subscriptionService';
+import { checkPersistentStorage } from './controllers/mediaController';
 
 dotenv.config();
 
@@ -14,6 +15,10 @@ const port = process.env.PORT ? Number(process.env.PORT) : 4000;
 async function start() {
   try {
     await runMigrations();
+    const storageHealth=await checkPersistentStorage();
+    if(storageHealth.healthy)console.log('Persistent Supabase Storage integration is healthy.');
+    else if(storageHealth.configured)console.warn('Persistent Supabase Storage health check failed:',storageHealth.error||storageHealth.status);
+    else console.warn('Persistent Supabase Storage is not configured; image uploads will return 503.');
     await expireActiveSubscriptions();
     await sendSubscriptionExpiryReminders();
   } catch (err) {
