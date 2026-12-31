@@ -8,6 +8,7 @@ describe('Supabase public Data API hardening', () => {
   it('keeps RLS enabled and removes anonymous/authenticated schema access', () => {
     expect(rlsMigration).toContain('ALTER TABLE public.usuarios ENABLE ROW LEVEL SECURITY');
     expect(migration).toContain('REVOKE USAGE ON SCHEMA public FROM PUBLIC, anon, authenticated');
+    expect(migration).toContain('GRANT USAGE ON SCHEMA public TO authenticator');
     expect(migration).toContain('REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon, authenticated, service_role');
   });
 
