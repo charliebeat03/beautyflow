@@ -4,6 +4,7 @@ const testerMigration=fs.readFileSync('migrations/023-saas-operations-and-notifi
 const storageMigration=fs.readFileSync('migrations/024-beautyflow-media-storage.sql','utf8');
 const auth=fs.readFileSync('backend/src/middleware/auth.ts','utf8');
 const testerService=fs.readFileSync('backend/src/services/testersService.ts','utf8');
+const adminService=fs.readFileSync('backend/src/services/adminService.ts','utf8');
 const testerController=fs.readFileSync('backend/src/controllers/testersController.ts','utf8');
 const adminRoutes=fs.readFileSync('backend/src/routes/admin.ts','utf8');
 const notifications=fs.readFileSync('backend/src/services/notificationsService.ts','utf8');
@@ -18,7 +19,7 @@ describe('SaaS stage 3 security and lifecycle',()=>{
   expect(auth).toContain('LEFT JOIN tester_access ta ON ta.usuario_id = u.id');
   expect(auth).toContain('AS es_tester');
   expect(auth).toContain('r.nombre as rol_nombre');
-  expect(testerService).toContain("['CLIENTE','PROFESIONAL'].includes(user.rol)");
+  expect(adminService).toContain("!['CLIENTE','PROFESIONAL'].includes(user.rol)");
   expect(testerController).toContain('u.es_tester');
  });
  it('limits tester administration and feedback operations to superadmin',()=>{
