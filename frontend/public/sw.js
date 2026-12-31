@@ -1,16 +1,12 @@
-const CACHE_NAME = 'beautyflow-v11';
+const CACHE_NAME = 'beautyflow-v12';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/site.webmanifest',
   '/favicon.svg',
-  '/favicon-96x96.png',
   '/brand/beautyflow-mark.svg',
   '/brand/beautyflow-maskable.svg',
-  '/brand/beautyflow-wordmark.svg',
-  '/apple-touch-icon.png',
-  '/web-app-manifest-192x192.png',
-  '/web-app-manifest-512x512.png'
+  '/brand/beautyflow-wordmark.svg'
 ];
 
 self.addEventListener('install', event => {
