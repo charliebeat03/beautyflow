@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';
 import {getMe,logout,getUnreadCount} from '../api';
+import {getSocket} from '../lib/socket';
 const logo='/brand/beautyflow-wordmark.svg';
 type LinkItem={path:string;label:string;icon:string};
 export default function Nav({desktop=false,mobile=false}:{desktop?:boolean;mobile?:boolean}){
@@ -9,7 +10,7 @@ export default function Nav({desktop=false,mobile=false}:{desktop?:boolean;mobil
  const [hash,setHash]=useState(window.location.hash||'#/');const [name,setName]=useState('');const [unread,setUnread]=useState(0);
  useEffect(()=>{const onHash=()=>setHash(window.location.hash||'#/');window.addEventListener('hashchange',onHash);return()=>window.removeEventListener('hashchange',onHash)},[]);
  useEffect(()=>{getMe().then((r:any)=>{setRole(r?.data?.user?.rol_nombre||null);setIsTester(Boolean(r?.data?.user?.es_tester));setName(r?.data?.user?.nombre||'')}).catch(()=>{setRole(null);setIsTester(false)})},[]);
- useEffect(()=>{let alive=true;const load=()=>getUnreadCount().then((r:any)=>{if(alive)setUnread(Number(r?.count||0))}).catch(()=>{});load();const timer=window.setInterval(load,30000);const onVisible=()=>{if(document.visibilityState==='visible')load()};document.addEventListener('visibilitychange',onVisible);return()=>{alive=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible)}},[]);
+ useEffect(()=>{let alive=true;const load=()=>getUnreadCount().then((r:any)=>{if(alive)setUnread(Number(r?.count||0))}).catch(()=>{});load();const timer=window.setInterval(load,30000);const onVisible=()=>{if(document.visibilityState==='visible')load()};const socket=getSocket();const onNotification=()=>load();socket?.on('notification:new',onNotification);document.addEventListener('visibilitychange',onVisible);return()=>{alive=false;window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);socket?.off('notification:new',onNotification)}},[]);
  const isPro=role==='PROFESIONAL';
  const isAdmin=role==='SUPERADMIN';
  const testerActive=isTester;
