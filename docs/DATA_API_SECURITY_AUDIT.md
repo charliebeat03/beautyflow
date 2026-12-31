@@ -343,3 +343,46 @@ Supabase alcanzó `ACTIVE_HEALTHY` y se verificó mediante consultas de solo lec
 ### Decisión de seguridad
 La fase 2 debe diseñar el modelo final de mínimo privilegio. La fase 12 debe implementarlo y probarlo. No se crearán políticas basadas en `auth.uid()` sin migrar la autenticación propia a Supabase Auth, ni se añadirá `FORCE RLS` de forma aislada. Si se utiliza contexto de usuario por variable de sesión, deberá establecerse dentro de cada transacción y probarse contra reutilización de conexiones del pool.
 
+
+
+## 15. Correcciones aplicadas durante la Etapa 2 — 31 de diciembre de 2026
+
+Las secciones 13–14 conservan la fotografía histórica tomada antes de restaurar y endurecer el proyecto. El estado vigente después de la migración 022 es:
+
+- Proyecto Supabase `beautyflow`: `ACTIVE_HEALTHY`.
+- 25 tablas públicas y RLS activo en las 25.
+- Ninguna política en `public`. Esto es deliberado: BeautyFlow no usa Supabase Auth ni la Data API desde el navegador. Los accesos de aplicación pasan por Express con JWT propio y conexión PostgreSQL privada.
+- `anon` y `authenticated` no tienen USAGE en `public`, ni privilegios de tablas/secuencias. Las consultas directas de esos roles quedan bloqueadas antes de evaluar filas.
+- `service_role` conserva CRUD de tablas y USAGE/SELECT de secuencias, sin TRUNCATE, REFERENCES ni TRIGGER. Debe seguir siendo un secreto de servidor y no publicarse en el cliente.
+- Los privilegios por defecto de tablas/secuencias en `public` quedaron endurecidos para objetos futuros.
+- La extensión `btree_gist` ahora reside en `extensions`.
+- Se eliminaron `uq_categorias_nombre` y `uq_professional_request_pending`, conservando los índices únicos equivalentes que siguen respaldando las restricciones/semántica.
+- Se añadieron índices para las 19 claves foráneas antes reportadas como no indexadas.
+- El advisor de rendimiento dejó de reportar índices duplicados y claves foráneas sin índice; ahora informa 53 índices no utilizados. No se eliminan porque el proyecto sigue sin usuarios ni carga representativa.
+
+### Verificación SQL posterior a la migración
+
+| Comprobación | Resultado |
+|---|---|
+| RLS habilitado | 25/25 |
+| FORCE RLS | 0/25 |
+| Políticas públicas | 0 |
+| `anon` USAGE en `public` | false |
+| `authenticated` USAGE en `public` | false |
+| `anon` SELECT en `usuarios` | false |
+| `authenticated` SELECT en `reservas` | false |
+| `service_role` SELECT en `usuarios` | true |
+| `service_role` TRUNCATE en `usuarios` | false |
+| Índices de cobertura añadidos | 19/19 |
+| Índices duplicados retirados | 2/2 |
+| Esquema de `btree_gist` | `extensions` |
+| Ledger de migración 022 | registrado |
+
+### Límite de seguridad que permanece
+
+RLS sin políticas es una denegación por defecto para roles ordinarios, no aislamiento multi-tenant para una conexión privilegiada. La consulta a `pg_stat_activity` no mostró una sesión identificable de Render durante la comprobación, por lo que no se afirma cuál es el rol efectivo de `DATABASE_URL`. No se inspeccionaron valores secretos.
+
+La fase 12 debe cerrar este punto: verificar el rol de conexión real, decidir si se crea un rol de aplicación `NOBYPASSRLS`, establecer el contexto de usuario/tenant dentro de cada transacción y probar que el pool no reutiliza contexto entre usuarios. No se crean políticas con `auth.uid()` mientras la autenticación siga siendo propia.
+
+La migración reproducible está en `migrations/022-data-api-grants-and-index-hardening.sql`. Se ejecutó contra Supabase y se verificó con consultas posteriores. La compatibilidad de la migración desde cero y su idempotencia se valida en la CI de la PR de Etapa 2.
+
