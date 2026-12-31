@@ -2,7 +2,7 @@
 
 **Etapa:** 2 — Experiencias principales  
 **Fases:** 4–7  
-**Estado:** CI completa y satisfactoria; pendiente merge y verificación post-merge/deploy.  
+**Estado:** Etapa 2 completada, integrada en main y desplegada.  
 **Rama de trabajo:** `stage-2/experiences-and-security`
 
 ## Integración de la reconstrucción existente
@@ -96,6 +96,9 @@ El advisor puede seguir mostrando el aviso informativo “RLS enabled, no policy
   - `BeautyFlow frontend quality gate` run `52908848909`: typecheck y build de producción: correcto.
 - El primer CI detectó y se corrigió un error de nombre en el schema de actualización del catálogo; el SHA final ya pasó ambas suites.
 - Revisar el diff completo y actualizar el contrato API canónico.
-- Integrar PR #3 en `main`, verificar SHA, checks y despliegues.
-- Ejecutar smoke checks de frontend/API disponibles.
-- No marcar pruebas manuales en Android/iOS como realizadas sin dispositivos y cuentas reales.
+- PR #3 fusionada por squash en `main`: commit `bd8369081107113ad5b97255cf64e48fd17fc8f1`.
+- Render frontend `dep-dcquh76c6qcc7386chmg`: `live`.
+- Render backend `dep-dcquh76c6qcc7386chgg`: `live`; logs confirman `Server running on port 10000` y Render confirmó health check `/health`.
+- URLs: https://beautyflow-web-qhnq.onrender.com y https://beautyflow-api-qhnq.onrender.com.
+- Informe de cierre: [STAGE_2_COMPLETION.md](./STAGE_2_COMPLETION.md).
+- No se marcan pruebas manuales en Android/iOS como realizadas sin dispositivos y cuentas reales.
