@@ -38,7 +38,9 @@ La PR contenía trabajo ya desarrollado en iteraciones anteriores: layouts por r
 
 ## Fase 6 — Experiencia cliente y reservas
 
-- Favoritos, reservas, cancelación, historial y centro de notificaciones.
+- Favoritos, cuenta personal, reservas, cancelación, historial y centro de notificaciones.
+- Se separó `#/profile` para cliente (cuenta personal) del perfil público/profesional; se corrigió además la lectura del precio público del catálogo (`precio_estimado`).
+- Tester mantiene acceso a beta, directorio, favoritos y avisos. La reserva no se anuncia en su navegación hasta que la fase 8 defina un rol base, porque el backend actual solo permite crear reservas a `CLIENTE`.
 - La creación de reservas continúa validándose en PostgreSQL y conserva bloqueos/concurrencia existentes.
 - Los avisos se generan desde flujos internos del servidor. Se retiró el wrapper frontend que insinuaba que el cliente podía crear notificaciones arbitrarias; no se añadió un endpoint POST público.
 - No hay cuentas de clientes ni reservas reales en la base para una prueba end-to-end con dos usuarios.
