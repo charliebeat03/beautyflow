@@ -38,7 +38,7 @@ export async function addImageToCatalog(catalogo_id: string, url: string, orden 
 
 export async function getCatalogImageById(id: string) {
   const res = await query(
-    `SELECT ci.id, ci.catalogo_id, ci.url, c.perfil_id, p.usuario_id
+    `SELECT ci.id, ci.catalogo_id, ci.url, c.perfil_id, p.usuario_id AS owner_id
      FROM catalogo_imagenes ci
      JOIN catalogo c ON c.id=ci.catalogo_id JOIN perfiles_profesionales p ON p.id=c.perfil_id
      WHERE ci.id=$1 LIMIT 1`,
@@ -81,10 +81,5 @@ export async function findCatalogById(id: string) {
 }
 
 export async function listCatalogImageUrls(catalogoId:string,perfilId:string){
- const r=await query(`SELECT ci.url,p.usuario_id FROM catalogo_imagenes ci JOIN catalogo c ON c.id=ci.catalogo_id JOIN perfiles_profesionales p ON p.id=c.perfil_id WHERE ci.catalogo_id=$1 AND c.perfil_id=$2`,[catalogoId,perfilId]);return r.rows;
-}
-
-export async function listCatalogImageUrls(catalogoId:string){
- const r=await query(`SELECT ci.url,p.usuario_id AS owner_id FROM catalogo_imagenes ci JOIN catalogo c ON c.id=ci.catalogo_id JOIN perfiles_profesionales p ON p.id=c.perfil_id WHERE c.id=$1`,[catalogoId]);
- return r.rows;
+ const r=await query(`SELECT ci.url,p.usuario_id AS owner_id FROM catalogo_imagenes ci JOIN catalogo c ON c.id=ci.catalogo_id JOIN perfiles_profesionales p ON p.id=c.perfil_id WHERE ci.catalogo_id=$1 AND c.perfil_id=$2`,[catalogoId,perfilId]);return r.rows;
 }
