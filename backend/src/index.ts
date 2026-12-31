@@ -5,7 +5,7 @@ import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import { verifyAccessToken } from './lib/jwt';
 import { query } from './db/index';
-import { expireActiveSubscriptions } from './services/subscriptionService';
+import { expireActiveSubscriptions, sendSubscriptionExpiryReminders } from './services/subscriptionService';
 
 dotenv.config();
 
@@ -15,6 +15,7 @@ async function start() {
   try {
     await runMigrations();
     await expireActiveSubscriptions();
+    await sendSubscriptionExpiryReminders();
   } catch (err) {
     console.error('Failed to run migrations at startup:', err);
     process.exit(1);
@@ -79,7 +80,7 @@ async function start() {
   // Expose io globally for controllers/services to emit events
   (global as any).io = io;
 
-  const expiryTimer = setInterval(() => { expireActiveSubscriptions().catch(err => console.warn('Subscription expiry check failed:', err)); }, 60 * 60 * 1000);
+  const expiryTimer = setInterval(() => { Promise.all([expireActiveSubscriptions(),sendSubscriptionExpiryReminders()]).catch(err => console.warn('Subscription lifecycle check failed:', err)); }, 60 * 60 * 1000);
   expiryTimer.unref?.();
   server.listen(port, () => {
     console.log(`Server running on port ${port}`);
