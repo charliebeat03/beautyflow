@@ -39,4 +39,4 @@ Al cerrar cada etapa se revisará el diff completo, se ejecutarán pruebas, se a
 
 ## Roadmaps históricos
 
-El plan de iteraciones anterior se conserva en el historial Git. Sus fechas, porcentajes y estados no son una certificación del estado actual.
+El plan de iteraciones anterior se conserva en [ROADMAP_LEGACY.md](./ROADMAP_LEGACY.md) por trazabilidad. Sus fechas, porcentajes y estados no son una certificación del estado actual.
