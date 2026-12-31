@@ -5,7 +5,7 @@ https://github.com/charliebeat03/beautyflow/pull/1
 
 Commit: `8e56464cbe3806f58eb4ec1f0ee0014a752e77ca`.
 
-El trabajo adicional de guards por rol, diseño Liquid Glass/aurora, contrato del catálogo y endurecimiento Supabase continúa en la rama `stage-2/experiences-and-security`. La bitácora vigente es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md). Las notas históricas de esta página describen el estado de las iteraciones de diciembre y no sustituyen el estado actual de la etapa.
+El trabajo adicional de guards por rol, diseño Liquid Glass/aurora, contrato del catálogo y endurecimiento Supabase quedó completado e integrado en PR #3 (`bd8369081107113ad5b97255cf64e48fd17fc8f1`). La etapa quedó desplegada en Render. El cierre formal está en [STAGE_2_COMPLETION.md](./STAGE_2_COMPLETION.md) y la bitácora en [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md). Las notas históricas de esta página describen las iteraciones previas y no sustituyen el estado actual.
 
 
 # BeautyFlow · Informe de avance de reconstrucción
