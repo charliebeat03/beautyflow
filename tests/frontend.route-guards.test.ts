@@ -65,7 +65,7 @@ describe('frontend route access policy', () => {
 
   it('renders a four-item icon dock with a neutral theme switch', () => {
     const themeToggle = fs.readFileSync('frontend/src/components/ThemeToggle.tsx', 'utf8');
-    expect(layouts).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
+    expect(styles).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
     expect(themeToggle).toContain("icon: 'sun'");
     expect(themeToggle).not.toContain('☀️');
     expect(themeToggle).toContain("' is-active'");
