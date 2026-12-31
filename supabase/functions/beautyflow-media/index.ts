@@ -3,7 +3,7 @@ const publicJwk={"kty":"EC","x":"XCYg_kmi_bHAW6Shue40JEAWpROzmWo7ARV9_0tWlFY","y
 const bucket="beautyflow-media";
 const maxBytes=3*1024*1024;
 const allowed=new Set(["image/jpeg","image/png","image/webp"]);
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type, x-beautyflow-object-path, x-beautyflow-owner, x-beautyflow-timestamp, x-beautyflow-signature","Access-Control-Allow-Methods":"POST, DELETE, OPTIONS"};
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"content-type, x-beautyflow-object-path, x-beautyflow-owner, x-beautyflow-timestamp, x-beautyflow-signature","Access-Control-Allow-Methods":"GET, POST, DELETE, OPTIONS"};
 function json(body:unknown,status=200){return new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}})}
 function validPath(path:string,owner:string){return /^[0-9a-f-]{36}$/i.test(owner)&&path.startsWith(owner+"/")&&path.length<=240&&!path.split("/").some(part=>!part||part==="."||part==="..")&&/^[0-9a-f-]{36}\/[^\\/]+$/i.test(path)}
 function base64urlBytes(value:string){const normalized=value.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
