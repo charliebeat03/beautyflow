@@ -22,7 +22,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
       { key: 'reservations', label: 'Reservas', href: '#/reservations', icon: 'clipboard' },
       { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
-  } else if (role === 'TESTER' || isTester) {
+  } else if (role === 'TESTER') {
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
       { key: 'beta', label: 'Beta', href: '#/beta', icon: 'sparkles' },
@@ -36,6 +36,10 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
       { key: 'favorites', label: 'Favoritos', href: role ? '#/favorites' : '#/login', icon: 'heart' },
       { key: 'profile', label: 'Perfil', href: role ? '#/profile' : '#/login', icon: 'user' }
     ];
+  }
+  if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER') {
+    links.splice(1, 0, { key: 'beta', label: 'Beta', href: '#/beta', icon: 'sparkles' });
+    if (links.length > 4) links.splice(3, 1);
   }
   const isActive = (key: string) => {
     if (key.startsWith('admin.')) return route.name === 'admin' && route.id === key.split('.')[1];
