@@ -11,15 +11,17 @@ describe('persistent media storage',()=>{
   expect(migration).toContain("'beautyflow-media','beautyflow-media',true,3145728");
   expect(migration).toContain("ARRAY['image/jpeg','image/png','image/webp']");
  });
- it('requires a private server-to-server shared secret for storage mutations',()=>{
-  expect(edge).toContain('x-beautyflow-storage-secret');
+ it('authenticates storage mutations with a short-lived asymmetric signature',()=>{
+  expect(edge).toContain('x-beautyflow-signature');
+  expect(edge).toContain('crypto.subtle.verify');
   expect(edge).toContain('SUPABASE_SECRET_KEYS');
   expect(edge).toContain('upsert:false');
   expect(edge).toContain('path.startsWith(owner+"/")');
  });
  it('validates image signatures and uses remote persistent storage instead of disk',()=>{
   expect(controller).toContain('matchesImageSignature(req.file.buffer');
-  expect(controller).toContain('uploadImageToStorage(req.user.id,req.file)');
+  expect(controller).toContain('crypto.sign');
+  expect(controller).toContain('SUPABASE_STORAGE_SIGNING_KEY');
   expect(controller).not.toContain('diskStorage');
  });
  it('does not expose a local uploads directory as a public static mount',()=>{
