@@ -18,7 +18,7 @@ export default function Nav({desktop=false,mobile=false}:{desktop?:boolean;mobil
  if(!desktop)return null;
  const links:LinkItem[]=isAdmin?[]:isPro?[
   {path:'',label:'Resumen',icon:'grid'},{path:'calendar',label:'Calendario',icon:'calendar'},{path:'reservations',label:'Reservas',icon:'clipboard'},{path:'services',label:'Servicios',icon:'briefcase'},{path:'catalog',label:'Mi catálogo',icon:'image'},{path:'ratings',label:'Valoraciones',icon:'star'},{path:'subscription',label:'Suscripción',icon:'wallet'},{path:'profile/edit',label:'Mi perfil',icon:'settings'},{path:'notifications',label:'Avisos',icon:'bell'}
- ]:isTester?[
+ ]:role==='TESTER'?[
   {path:'',label:'Inicio',icon:'home'},{path:'directory',label:'Profesionales',icon:'users'},{path:'favorites',label:'Favoritos',icon:'heart'},{path:'notifications',label:'Avisos',icon:'bell'},{path:'profile',label:'Mi cuenta',icon:'user'}
  ]:[
   {path:'',label:'Inicio',icon:'home'},{path:'directory',label:'Profesionales',icon:'users'},{path:'favorites',label:'Favoritos',icon:'heart'},{path:'reservations',label:'Mis reservas',icon:'calendar'},{path:'notifications',label:'Avisos',icon:'bell'},{path:'profile',label:'Mi cuenta',icon:'user'}
