@@ -10,6 +10,11 @@ function base64urlBytes(value:string){const normalized=value.replace(/-/g,"+").r
 function hex(bytes:Uint8Array){return Array.from(bytes).map(v=>v.toString(16).padStart(2,"0")).join("")}
 Deno.serve(async(req:Request)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method==="GET"){
+  const secretKeys=JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")||"{}");
+  const configured=Boolean(secretKeys.default&&Deno.env.get("SUPABASE_URL"));
+  return json({healthy:configured,bucket,signature:"ECDSA-P256"},configured?200:503);
+ }
  if(!["POST","DELETE"].includes(req.method))return json({error:"Method not allowed"},405);
  const path=req.headers.get("x-beautyflow-object-path")||"";
  const owner=req.headers.get("x-beautyflow-owner")||"";
