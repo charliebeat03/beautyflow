@@ -23,13 +23,28 @@ export const post = (endpoint: string, body?: unknown) => apiCall('POST', endpoi
 export const patch = (endpoint: string, body?: unknown) => apiCall('PATCH', endpoint, body);
 export const del = (endpoint: string) => apiCall('DELETE', endpoint);
 
-export async function register(nombre: string, email: string, password: string) { return post('/api/v1/auth/register', { nombre, email, password }); }
-export async function login(email: string, password: string) { return post('/api/v1/auth/login', { email, password }); }
-export async function logout() { return post('/api/v1/auth/logout'); }
+function notifySessionChanged() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('beautyflow:session-changed'));
+}
+export async function register(nombre: string, email: string, password: string) {
+  const result = await post('/api/v1/auth/register', { nombre, email, password });
+  if (result?.success) notifySessionChanged();
+  return result;
+}
+export async function login(email: string, password: string) {
+  const result = await post('/api/v1/auth/login', { email, password });
+  if (result?.success) notifySessionChanged();
+  return result;
+}
+export async function logout() {
+  const result = await post('/api/v1/auth/logout');
+  notifySessionChanged();
+  return result;
+}
 export async function refreshToken() { return post('/api/v1/auth/refresh'); }
 export async function getMe() { return get('/api/v1/auth/me'); }
 export async function updateMyAvatar(url:string){return apiCall('PUT','/api/v1/auth/me/avatar',{url});}
-export async function deleteAccount(){return del('/api/v1/auth/account');}
+export async function deleteAccount(){const result=await del('/api/v1/auth/account');notifySessionChanged();return result;}
 
 export async function createProfessionalProfile(payload: unknown) { return post('/api/v1/professional-profile', payload); }
 export async function getMyProfile(){return get('/api/v1/professional-profile/me');}
