@@ -65,7 +65,7 @@ function canAccessRoute(route: Route, role: string | null, isTester = false): bo
   if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
     return role === 'PROFESIONAL';
   }
-  if (route.name === 'favorites') return role === 'CLIENTE' || isTester;
+  if (route.name === 'favorites') return role === 'CLIENTE';
   if (route.name === 'reservations') return role === 'CLIENTE' || role === 'PROFESIONAL';
   if (route.name === 'notifications') return role === 'CLIENTE' || role === 'PROFESIONAL' || isTester;
   return false;
