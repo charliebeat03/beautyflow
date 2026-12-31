@@ -26,6 +26,7 @@ function storageConfig(){
  try{return {base,functionUrl,privateKey:crypto.createPrivateKey({key:JSON.parse(privateJwk),format:'jwk'})};}
  catch{return null;}
 }
+export function checkPersistentStorage(){return Boolean(storageConfig());}
 function signedHeaders(method:'POST'|'DELETE',path:string,ownerId:string,body:Buffer,privateKey:crypto.KeyObject,contentType?:string){
  const timestamp=String(Date.now());
  const digest=crypto.createHash('sha256').update(body).digest('hex');
@@ -44,7 +45,7 @@ export async function imageHandler(req:Request,res:Response){
  if(!req.file)return res.status(400).json({message:'Image required'});
  if(!matchesImageSignature(req.file.buffer,req.file.mimetype))return res.status(415).json({message:'El contenido del archivo no coincide con el formato de imagen declarado'});
  const config=storageConfig();
- if(!config)return res.status(503).json({message:'El almacenamiento persistente no está configurado correctamente en el servidor.'});
+ if(!checkPersistentStorage()||!config)return res.status(503).json({message:'El almacenamiento persistente no está configurado correctamente en el servidor.'});
  const extension=extensionFor(req.file.mimetype);
  const objectPath=req.user.id+'/'+crypto.randomUUID()+'.'+extension;
  try{
