@@ -52,6 +52,9 @@ async function start() {
   });
 
   io.on('connection', (socket) => {
+    const connectedUser = (socket.data as any).user;
+    if (connectedUser?.id) socket.join(`user_${connectedUser.id}`);
+    socket.on('join_user', () => { const user = (socket.data as any).user; if (user?.id) socket.join(`user_${user.id}`); });
     socket.on('join_professional', (profesionalId: string) => {
       const user = (socket.data as any).user;
       if (user?.rol_nombre !== 'PROFESIONAL' || user.id !== profesionalId) return;
