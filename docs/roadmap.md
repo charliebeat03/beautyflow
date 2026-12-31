@@ -1,6 +1,6 @@
 # BeautyFlow — Roadmap canónico
 
-**Versión:** 2.0  
+**Versión:** 3.0  
 **Aprobado:** 31 de diciembre de 2026  
 **Estado:** Etapas 1, 2 y 3 completadas, integradas en `main` y desplegadas. Etapa 4 no iniciada; requiere autorización expresa. Ver los [cierres de Etapa 2](./STAGE_2_COMPLETION.md) y [Etapa 3](./STAGE_3_COMPLETION.md), además de sus bitácoras.
 
@@ -28,6 +28,7 @@ No utilizar porcentajes históricos para estimar completitud.
 ## Documentos canónicos
 
 - [Plan maestro de 17 fases](./MASTER_TRANSFORMATION_PLAN.md)
+- [Cierre de Etapa 3](./STAGE_3_COMPLETION.md)
 - [Baseline de auditoría 2026-12-31](./AUDIT_BASELINE_2026-12-31.md)
 - [Arquitectura objetivo](./TARGET_ARCHITECTURE.md)
 - [Datos, API y seguridad](./DATA_API_SECURITY_AUDIT.md)
