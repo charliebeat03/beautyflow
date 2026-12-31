@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as profileService from '../services/profileService';
 import { createProfileSchema, updateProfileSchema } from '../schemas/profile.schema';
+import { deleteStoredImage } from './mediaController';
 
 function slugify(text: string) {
   return text
@@ -81,6 +82,7 @@ export async function updateProfile(req: Request, res: Response) {
     const updates = { ...parse.data };
     if (user.rol_nombre !== 'SUPERADMIN') { delete (updates as any).estado_publicacion; delete (updates as any).visible; }
     const updated = await profileService.updateProfile(id, updates);
+    if(profile.foto_portada&&updates.foto_portada&&profile.foto_portada!==updates.foto_portada){try{await deleteStoredImage(profile.foto_portada,profile.usuario_id)}catch(err){console.warn('Could not remove previous profile cover:',err)}}
     return res.json({ success: true, data: updated });
   } catch (err: any) {
     return res.status(500).json({ success: false, message: err.message || 'Server error' });
