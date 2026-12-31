@@ -286,3 +286,12 @@ Administra usuarios, profesionales, planes, suscripciones, pagos, beneficios, fe
 ## 8. Registro de aprobación
 
 El propietario aprobó el plan de 17 fases y autorizó comenzar la Etapa 1 (fases 0–3), con autonomía para decisiones técnicas dentro de los criterios establecidos. No se autoriza comenzar la Etapa 2 sin un nuevo consentimiento.
+
+
+## 9. Actualización de infraestructura — 31 de diciembre de 2026
+
+El proyecto Supabase `beautyflow` fue restaurado y su estado actual verificado como `ACTIVE_HEALTHY`. La base fue inspeccionada mediante consultas de solo lectura; los hallazgos se registran en `docs/AUDIT_BASELINE_2026-12-31.md` y `docs/DATA_API_SECURITY_AUDIT.md`.
+
+El repositorio continúa público. El conector disponible no permite modificar la visibilidad; el propietario indicó que realizará el cambio manualmente antes del uso real de la aplicación.
+
+La Etapa 1 no modifica datos, políticas, grants ni migraciones. Los hallazgos de Supabase se resolverán mediante diseño aprobado y pruebas en las fases 2 y 12.
