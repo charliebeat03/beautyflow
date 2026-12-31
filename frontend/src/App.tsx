@@ -49,22 +49,53 @@ function parseHash(): Route {
   return {name:p[0],id:p[1]};
 }
 
+const PUBLIC_ROUTES = new Set(['home','login','register','directory','profile','service']);
+function canAccessRoute(route: Route, role: string | null): boolean {
+  if (PUBLIC_ROUTES.has(route.name)) return true;
+  if (!role) return false;
+  if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN';
+  if (route.name === 'beta') return role === 'TESTER' || role === 'SUPERADMIN';
+  if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
+    return role === 'PROFESIONAL';
+  }
+  if (route.name === 'favorites') return role === 'CLIENT' || role === 'TESTER';
+  if (route.name === 'reservations') return role === 'CLIENT' || role === 'TESTER' || role === 'PROFESIONAL';
+  if (route.name === 'notifications') return role === 'CLIENT' || role === 'TESTER' || role === 'PROFESIONAL';
+  return false;
+}
+
 function AppContent(){
   const [route,setRoute]=useState<Route>(parseHash);
   const [role,setRole]=useState<string|null>(null);
+  const [sessionLoading,setSessionLoading]=useState(true);
+
   useEffect(()=>{const h=()=>setRoute(parseHash()); window.addEventListener('hashchange',h); return()=>window.removeEventListener('hashchange',h)},[]);
+
   useEffect(()=>{
     let alive=true;
     getMe().then((r:any)=>{
       if(!alive) return;
-      const role=r?.data?.user?.rol_nombre||null;
-      setRole(role);
-      if(role==='PROFESIONAL' || role==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
+      const nextRole=r?.data?.user?.rol_nombre||null;
+      setRole(nextRole);
+      if(nextRole==='PROFESIONAL' || nextRole==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
         const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
       });
-    }).catch(()=>{});
+    }).catch(()=>{if(alive)setRole(null)}).finally(()=>{if(alive)setSessionLoading(false)});
     return()=>{alive=false};
   },[]);
+
+  const protectedRoute = !PUBLIC_ROUTES.has(route.name);
+  const allowed = canAccessRoute(route, role);
+
+  useEffect(()=>{
+    if(sessionLoading || !protectedRoute || allowed) return;
+    window.location.hash = role === 'SUPERADMIN' ? '#/admin/dashboard' : role ? '#/' : '#/login';
+  },[sessionLoading,protectedRoute,allowed,role,route.name]);
+
+  if(protectedRoute && sessionLoading) {
+    return <AuthLayout><main className="bf-page bf-session-check" role="status" aria-live="polite"><span className="bf-eyebrow">BEAUTYFLOW</span><h1>Comprobando tu sesión</h1><p>Estamos preparando tu espacio seguro.</p><div className="bf-loading-line" aria-hidden="true"/></main></AuthLayout>;
+  }
+  if(protectedRoute && !allowed) return <AuthLayout><main className="bf-page bf-session-check" role="status"><h1>Redirigiendo a tu espacio…</h1></main></AuthLayout>;
 
   const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
