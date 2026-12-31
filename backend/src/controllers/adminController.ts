@@ -23,3 +23,21 @@ export async function updatePlan(req:Request,res:Response){
  try{const plan=await subscriptionService.updatePlan(req.params.id,parsed.data);if(!plan)return res.status(404).json({message:'Plan no encontrado'});await logAction(req.user!.id,'PLAN_UPDATED',{plan_id:plan.id,nombre:plan.nombre});return res.json(plan)}
  catch(err:any){return res.status(400).json({message:err?.message||'No se pudo actualizar el plan'})}
 }
+
+export async function testers(req:Request,res:Response){if(!guard(req,res))return;res.json({testers:await admin.testers()});}
+export async function testerFeedback(req:Request,res:Response){if(!guard(req,res))return;res.json({feedback:await admin.testerFeedback(Math.min(Number(req.query.limit)||50,100),Math.max(Number(req.query.offset)||0,0))});}
+export async function grantTester(req:Request,res:Response){
+ if(!guard(req,res))return;
+ const email=String(req.body?.email||'').trim().toLowerCase();
+ const fechaFin=req.body?.fecha_fin?String(req.body.fecha_fin):undefined;
+ const motivo=String(req.body?.motivo||'').slice(0,500);
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({message:'Correo electrónico inválido'});
+ if(fechaFin&&(!Number.isFinite(Date.parse(fechaFin))||Date.parse(fechaFin)<=Date.now()))return res.status(400).json({message:'La fecha de expiración debe ser futura'});
+ try{const row=await admin.grantTester(email,req.user!.id,fechaFin,motivo);await logAction(req.user!.id,'TESTER_GRANTED',{usuario_id:row.usuario_id,rol_base:row.rol_base,fecha_fin:row.fecha_fin});return res.status(201).json(row);}
+ catch(err:any){return res.status(400).json({message:err?.message||'No se pudo asignar el acceso tester'});}
+}
+export async function revokeTester(req:Request,res:Response){
+ if(!guard(req,res))return;const row=await admin.revokeTester(req.params.id);if(!row)return res.status(404).json({message:'Tester no encontrado o ya desactivado'});
+ await logAction(req.user!.id,'TESTER_REVOKED',{usuario_id:req.params.id});return res.json({success:true});
+}
+export async function featureFlags(req:Request,res:Response){if(!guard(req,res))return;const {listFlags}=await import('../services/testersService');res.json({flags:await listFlags()});}
