@@ -65,7 +65,7 @@ Verificaciones posteriores:
 - Se revocó USAGE del esquema `public` a `PUBLIC`, `anon` y `authenticated`.
 - Se revocaron los grants de tablas y secuencias a los roles de Data API; `service_role` conserva solo CRUD de tablas y USAGE/SELECT de secuencias.
 - Se ajustaron privilegios por defecto para que los nuevos objetos no queden expuestos automáticamente.
-- `anon` y `authenticated` ya no tienen USAGE en `public` ni SELECT sobre tablas sensibles.
+- `anon` y `authenticated` ya no tienen USAGE en `public` ni SELECT sobre tablas sensibles. El rol interno `authenticator` conserva únicamente USAGE de esquema para que PostgREST pueda inspeccionar el esquema antes de cambiar al rol de petición; no tiene SELECT sobre `usuarios`.
 - `service_role` ya no tiene TRUNCATE sobre tablas públicas.
 - Se eliminaron los dos índices duplicados identificados.
 - Se añadieron índices de cobertura para las 19 claves foráneas reportadas.
