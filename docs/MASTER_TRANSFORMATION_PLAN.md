@@ -2,7 +2,7 @@
 
 **Versión:** 1.0  
 **Aprobación:** aprobada por el propietario del proyecto el 31 de diciembre de 2026  
-**Estado:** Etapas 1 (fases 0–3), 2 (fases 4–7) y 3 (fases 8–11) completadas, integradas en `main` y desplegadas; Etapa 4 (fases 12–16) pendiente de autorización  
+**Estado:** Etapas 1 (fases 0–3), 2 (fases 4–7) y 3 (fases 8–11) completadas, integradas en `main` y desplegadas; Etapa 4 (fases 12–16) completada, integrada y desplegada; QA física y benchmark quedan como validación operativa posterior  
 **Repositorio:** `charliebeat03/beautyflow`  
 **Rama de planificación:** `planning/stage-1-master-plan`  
 **Base de auditoría del código:** `redesign/ui-reconstruction` — commit `eb076b644677cfdba5341e7ca3d20354faf0cd19`  
@@ -322,3 +322,19 @@ Validación de integración:
 - Supabase Storage Edge Function `beautyflow-media`: activa, versión 11.
 
 El detalle técnico y las limitaciones de pruebas reales están en [STAGE_3_COMPLETION.md](./STAGE_3_COMPLETION.md). No se afirma una validación física de Push en dispositivos Android/iOS; esa matriz queda en la fase 15. La Etapa 4 no se inicia sin autorización expresa.
+
+
+## 13. Cierre de Etapa 4 — 31 de diciembre de 2026
+
+Etapa 4 autorizada, implementada, integrada y desplegada mediante PR #5 y commit `87d750dea8399ddfea1d4338a6ab5f3359125600`.
+
+- RLS habilitado y forzado en 26/26 tablas, 75 políticas.
+- Rol runtime `beautyflow_runtime` comprobado como `NOBYPASSRLS`; Render confirmó que la aplicación inicia con rol no superusuario y sin bypass RLS.
+- Pruebas A/B de lectura y escritura, protección del hash, aislamiento de perfiles y cancelación legítima de pago pendiente.
+- Supabase Security Advisors sin findings.
+- CI en main `53012004167`: SUCCESS.
+- Render backend y frontend: LIVE.
+- Nueva marca SVG, iconografía SVG, navegación móvil Liquid Glass y selector de tema corregido.
+- Detalle y evidencia en [STAGE_4_IMPLEMENTATION_REPORT.md](./STAGE_4_IMPLEMENTATION_REPORT.md).
+
+La auditoría física con lector de pantalla, Push en Android/iOS y benchmark con carga representativa requieren hardware y tráfico real; se documentan como comprobaciones operativas posteriores, no como pruebas simuladas. La privacidad del repositorio sigue reservada al propietario.
