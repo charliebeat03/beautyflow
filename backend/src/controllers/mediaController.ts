@@ -83,7 +83,7 @@ export async function checkPersistentStorage(){
   const response=await fetch(config.functionUrl,{method:'POST',headers:signedHeaders('POST',objectPath,ownerId,probe,config.privateKey,'image/png'),body:probe});
   const data:any=await response.json().catch(()=>({}));
   if(!response.ok||!data.url)return {configured:true,healthy:false,status:response.status,error:data?.detail||data?.error||'Storage probe failed'};
-  try{await deleteStoredImage(data.url,ownerId);}catch(error){console.warn('Storage health probe cleanup failed:',error);}
+  try{const removed=await deleteStoredImage(data.url,ownerId);if(!removed)return {configured:true,healthy:false,error:'Storage probe object could not be removed'};}catch(error:any){console.warn('Storage health probe cleanup failed:',error);return {configured:true,healthy:false,error:error?.message||'Storage probe cleanup failed'};}
   return {configured:true,healthy:true};
  }catch(error:any){return {configured:true,healthy:false,error:error?.message||'Storage probe request failed'};}
 }
