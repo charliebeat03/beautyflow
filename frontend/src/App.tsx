@@ -78,15 +78,31 @@ function AppContent(){
 
   useEffect(()=>{
     let alive=true;
-    getMe().then((r:any)=>{
-      if(!alive) return;
-      const nextRole=r?.data?.user?.rol_nombre||null;
-      setRole(nextRole);
-      if(nextRole==='PROFESIONAL' || nextRole==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
-        const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
+    let generation=0;
+    const loadSession=()=>{
+      const current=++generation;
+      setSessionLoading(true);
+      getMe().then((r:any)=>{
+        if(!alive || current!==generation) return;
+        const nextRole=r?.data?.user?.rol_nombre||null;
+        setRole(nextRole);
+        if(nextRole==='PROFESIONAL' || nextRole==='SUPERADMIN') import('./lib/socket').then(({initSocket})=>{
+          if(!alive || current!==generation) return;
+          const socket=initSocket(); socket.emit('join_professional',r.data.user.id);
+        });
+      }).catch(()=>{
+        if(alive && current===generation) setRole(null);
+      }).finally(()=>{
+        if(alive && current===generation) setSessionLoading(false);
       });
-    }).catch(()=>{if(alive)setRole(null)}).finally(()=>{if(alive)setSessionLoading(false)});
-    return()=>{alive=false};
+    };
+    loadSession();
+    window.addEventListener('beautyflow:session-changed',loadSession);
+    return()=>{
+      alive=false;
+      generation++;
+      window.removeEventListener('beautyflow:session-changed',loadSession);
+    };
   },[]);
 
   const protectedRoute = !isPublicRoute(route);
