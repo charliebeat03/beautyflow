@@ -818,3 +818,29 @@ body{overflow-x:hidden}
 .bf-favorite-actions .bf-button-primary{flex:1}
 .bf-favorite-actions .bf-button-secondary{flex:none}
 @media(max-width:520px){.bf-favorites-grid{grid-template-columns:1fr;gap:12px}.bf-favorite-body{padding:14px}}
+
+/* BeautyFlow mobile glass dock and refined theme control */
+.bf-theme-control{display:inline-flex;align-items:center;gap:3px;padding:4px;border:1px solid color-mix(in srgb,var(--line) 82%,transparent);border-radius:999px;background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.52);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.bf-theme-option{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:34px;min-height:32px;padding:6px 9px;border:0!important;border-radius:999px!important;background:transparent!important;color:var(--muted)!important;box-shadow:none!important;cursor:pointer;transition:background-color .22s ease,color .22s ease,transform .22s ease;font-size:11px;font-weight:650}
+.bf-theme-option:hover{background:var(--surface-2)!important;color:var(--text)!important}
+.bf-theme-option.is-active{background:var(--surface-2)!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+.bf-theme-option:active{transform:scale(.96)}
+.bf-theme-control-sm{gap:2px;padding:3px}
+.bf-theme-control-sm .bf-theme-option{min-width:30px;min-height:29px;padding:5px}
+.route-bottom-nav{display:none}
+@media(max-width:760px){
+ .route-bottom-nav{display:grid!important;position:fixed!important;left:12px!important;right:12px!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;z-index:80!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:8px!important;border:1px solid color-mix(in srgb,var(--line) 78%,white 22%)!important;border-radius:23px!important;background:color-mix(in srgb,var(--surface) 78%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(165%)!important;backdrop-filter:blur(24px) saturate(165%)!important;box-shadow:0 12px 42px rgba(37,23,39,.15),inset 0 1px 0 rgba(255,255,255,.62)!important}
+ .route-bottom-nav a{min-width:0;min-height:56px;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:5px 3px!important;border-radius:16px!important;color:var(--muted)!important;text-decoration:none!important;font-size:10px!important;font-weight:650!important;transition:background-color .2s ease,color .2s ease,transform .2s ease!important}
+ .route-bottom-nav a.active{color:var(--pink)!important;background:color-mix(in srgb,var(--pink) 10%,transparent)!important}
+ .route-bottom-nav a:active{transform:scale(.96)}
+ .route-nav-icon{display:grid;place-items:center;width:29px;height:25px}
+ .route-bottom-nav a.active .route-nav-icon{filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--pink) 20%,transparent))}
+ .route-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
+ .route-nav-dot{display:none!important}
+ .main-panel{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ .bf-layout-public .main-panel{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+ .bf-layout-client .bf-pwa-install,.bf-layout-professional .bf-pwa-install,.bf-layout-admin .bf-pwa-install,.bf-layout-public .bf-pwa-install{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:761px){.bf-theme-control{margin-left:4px}}
+@media(prefers-reduced-motion:reduce){.bf-theme-option,.route-bottom-nav a{transition:none!important}}
+[data-theme=dark] .route-bottom-nav{border-color:rgba(255,255,255,.09)!important;box-shadow:0 12px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)!important}
