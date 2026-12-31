@@ -23,7 +23,7 @@ describe('PWA and push foundations',()=>{
  it('keeps API and personal data network-only and supports offline shell fallback',()=>{
   expect(worker).toContain('API responses and personal data stay network-only');
   expect(worker).toContain("caches.match('/index.html')");
-  expect(worker).not.toContain("caches.open(CACHE_NAME).then(cache => cache.put(request");
+  expect(worker).toContain("['script', 'style', 'image', 'font'].includes(request.destination)");
  });
  it('supports install prompts and iOS home-screen instructions',()=>{
   expect(install).toContain('beforeinstallprompt');
