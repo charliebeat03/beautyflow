@@ -78,3 +78,13 @@ Durante una comprobación independiente del cierre se detectó que la migración
 - Security Advisors volvió a cero findings.
 - La prueba A/B transaccional confirmó visibilidad propia, ocultación de datos ajenos y cero filas modificadas al intentar una actualización cruzada.
 - La suite CI se repetirá sobre el PR de reconciliación antes de integrar.
+
+
+## 8. Integración final de reconciliación
+
+- PR #6 fusionada mediante squash: `000dbd54dea406a011043425cddfb6ab0f558b77`.
+- BeautyFlow CI de la rama candidata: run `53035646612`, SUCCESS.
+- Frontend quality gate de la rama candidata: run `53035646736`, SUCCESS.
+- BeautyFlow CI del commit final de `main`: run `53035816190`, SUCCESS.
+- Render backend: deploy `dep-dcrbuf6c6qcc73ehllug`, LIVE; logs confirman aplicación de `029-reconcile-runtime-rls-ledger.sql`, rol runtime sin bypass RLS, Storage saludable y servidor escuchando.
+- Render frontend: deploy `dep-dcrbuf6c6qcc73ehlm90`, LIVE.
