@@ -28,7 +28,7 @@ async function start(){
  }catch(err){console.error('Failed to initialize BeautyFlow:',err);process.exit(1);}
  const server=http.createServer(app);
  const allowedOrigins=(process.env.CLIENT_ORIGIN||'http://localhost:5173').split(',').map(v=>v.trim()).filter(Boolean);
- const io=new IOServer(server,{cors:{origin:allowedOrigins,methods:['GET','POST'],credentials:true}});
+ const io=new IOServer(server,{cors:{origin:allowedOrigins,methods:['GET','POST'],credentials: true}});
  io.use(async(socket,next)=>{
   try{
    const cookieHeader=socket.handshake.headers.cookie||'';const match=cookieHeader.match(/(?:^|;\s*)accessToken=([^;]+)/);
