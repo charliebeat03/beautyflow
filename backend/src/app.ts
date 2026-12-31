@@ -65,8 +65,10 @@ app.use('/api/v1/media', mediaRoutes);
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('Unhandled request error:', err);
   if (res.headersSent) return;
+  if(err?.code==='LIMIT_FILE_SIZE')return res.status(413).json({success:false,message:'La imagen supera el límite de 3 MB.'});
+  if(err?.code==='LIMIT_UNEXPECTED_FILE')return res.status(400).json({success:false,message:'Campo de archivo no válido.'});
+  console.error('Unhandled request error:', err);
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
