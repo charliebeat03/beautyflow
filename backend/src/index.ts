@@ -29,7 +29,7 @@ async function start() {
   const server = http.createServer(app);
   const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map(v=>v.trim()).filter(Boolean);
   const io = new IOServer(server, {
-    cors: { origin: allowedOrigins, methods: ['GET','POST'] }
+    cors: { origin: allowedOrigins, methods: ['GET','POST'], credentials: true }
   });
 
   // Reservation realtime channel. A client can only join the professional room
