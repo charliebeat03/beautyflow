@@ -4,6 +4,7 @@ import fs from 'fs';
 const migration=fs.readFileSync('migrations/023-saas-operations-and-notification-idempotency.sql','utf8');
 const auth=fs.readFileSync('backend/src/middleware/auth.ts','utf8');
 const testers=fs.readFileSync('backend/src/services/testersService.ts','utf8');
+const adminService=fs.readFileSync('backend/src/services/adminService.ts','utf8');
 const controller=fs.readFileSync('backend/src/controllers/testersController.ts','utf8');
 const admin=fs.readFileSync('backend/src/controllers/adminController.ts','utf8');
 const app=fs.readFileSync('frontend/src/App.tsx','utf8');
@@ -20,8 +21,8 @@ describe('tester overlay and privilege boundaries',()=>{
   expect(controller).toContain("!u.es_tester&&u.rol_nombre!=='SUPERADMIN'");
  });
  it('preserves the base client or professional role when assigning testers',()=>{
-  expect(testers).toContain("!['CLIENTE','PROFESIONAL'].includes(user.rol)");
-  expect(testers).toContain('ON CONFLICT(usuario_id) DO UPDATE SET activo=true');
+  expect(adminService).toContain("!['CLIENTE','PROFESIONAL'].includes(user.rol)");
+  expect(adminService).toContain('ON CONFLICT(usuario_id) DO UPDATE SET activo=true');
  });
  it('gates beta UI with the tester overlay without rewriting the base role',()=>{
   expect(app).toContain('Boolean(r?.data?.user?.es_tester)');
