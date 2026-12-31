@@ -15,7 +15,7 @@ El trabajo se integró mediante PR #4. Ambos servicios de Render desplegaron el 
 - Repositorio: `charliebeat03/beautyflow`
 - PR: https://github.com/charliebeat03/beautyflow/pull/4
 - Commit integrado en `main`: `1a2025a113c912144bbbe0d735c8347dbfd00313`
-- Método: squash merge
+- Método: merge commit
 - Rama destino: `main`
 
 ## Fase 8 — Superadministración y testers
