@@ -1,34 +1,35 @@
 -- BeautyFlow 022: harden Supabase Data API exposure and cover foreign keys.
--- BeautyFlow's public application traffic is served by Express using a private PostgreSQL
--- connection. The Supabase Data API is not an application surface for this product.
--- RLS remains enabled on all public tables and no public/authenticated policies are
--- created: this is an intentional fail-closed boundary, not an incomplete policy set.
+-- Express/private PostgreSQL is the only application data surface. Supabase Data API
+-- is intentionally not used by the browser. RLS remains enabled and fail-closed.
+-- This migration is portable to the vanilla PostgreSQL service used by CI.
 
-BEGIN;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN
+    CREATE ROLE anon NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN
+    CREATE ROLE authenticated NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN
+    CREATE ROLE service_role NOLOGIN BYPASSRLS;
+  END IF;
+END
+$$;
 
--- Remove the implicit PUBLIC schema path and keep only the trusted server-side role.
 REVOKE USAGE ON SCHEMA public FROM PUBLIC, anon, authenticated;
 GRANT USAGE ON SCHEMA public TO postgres, service_role;
 
--- Keep service_role usable for trusted server-side integrations, but remove DDL-like
--- privileges such as TRUNCATE, REFERENCES and TRIGGER.
 REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM anon, authenticated, service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO service_role;
-
 REVOKE ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated, service_role;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;
 
--- Prevent newly created public objects from becoming reachable automatically.
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
-ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
-  GRANT USAGE, SELECT ON SEQUENCES TO service_role;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO service_role;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated, service_role;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public GRANT USAGE, SELECT ON SEQUENCES TO service_role;
 
--- Cover foreign keys that previously had no leading/covering index.
 CREATE INDEX IF NOT EXISTS idx_beneficios_creado_por ON public.beneficios_especiales (creado_por);
 CREATE INDEX IF NOT EXISTS idx_catalogo_creado_por ON public.catalogo (creado_por);
 CREATE INDEX IF NOT EXISTS idx_favoritos_perfil_id ON public.favoritos (perfil_id);
@@ -49,15 +50,19 @@ CREATE INDEX IF NOT EXISTS idx_tester_feedback_usuario_id ON public.tester_feedb
 CREATE INDEX IF NOT EXISTS idx_usuarios_rol_id ON public.usuarios (rol_id);
 CREATE INDEX IF NOT EXISTS idx_valoraciones_cliente_id ON public.valoraciones (cliente_id);
 
--- Retain the constraint-backed/established copy of each duplicate unique index.
 DROP INDEX IF EXISTS public.uq_categorias_nombre;
 DROP INDEX IF EXISTS public.uq_professional_request_pending;
 
--- btree_gist is relocatable and the extensions schema already exists in Supabase.
-ALTER EXTENSION btree_gist SET SCHEMA extensions;
-
-INSERT INTO public.schema_migrations (filename)
-VALUES ('022-data-api-grants-and-index-hardening.sql')
-ON CONFLICT (filename) DO NOTHING;
-
-COMMIT;
+CREATE SCHEMA IF NOT EXISTS extensions;
+DO $$
+DECLARE current_extension_schema text;
+BEGIN
+  SELECT n.nspname INTO current_extension_schema
+  FROM pg_extension e
+  JOIN pg_namespace n ON n.oid=e.extnamespace
+  WHERE e.extname='btree_gist';
+  IF current_extension_schema IS NOT NULL AND current_extension_schema <> 'extensions' THEN
+    ALTER EXTENSION btree_gist SET SCHEMA extensions;
+  END IF;
+END
+$$;
