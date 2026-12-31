@@ -2,7 +2,7 @@
 
 **Versión:** 1.0  
 **Aprobación:** aprobada por el propietario del proyecto el 31 de diciembre de 2026  
-**Estado:** Etapa 1 (fases 0–3) completada e integrada en main; Etapa 2 (fases 4–7) autorizada y en ejecución  
+**Estado:** Etapas 1 (fases 0–3) y 2 (fases 4–7) completadas e integradas en main; Etapa 3 no iniciada  
 **Repositorio:** `charliebeat03/beautyflow`  
 **Rama de planificación:** `planning/stage-1-master-plan`  
 **Base de auditoría del código:** `redesign/ui-reconstruction` — commit `eb076b644677cfdba5341e7ca3d20354faf0cd19`  
@@ -301,7 +301,7 @@ La Etapa 1 no modifica datos, políticas, grants ni migraciones. Los hallazgos d
 
 El propietario autorizó expresamente comenzar la Etapa 2 (fases 4–7) y concedió autonomía para decidir e implementar las correcciones pendientes que correspondan a esta etapa, incluida la corrección del acceso a Supabase. La privacidad del repositorio queda reservada al propietario y no se modifica.
 
-La Etapa 2 se encuentra en ejecución. Su bitácora viva es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md). La integración histórica de reconstrucción UI se auditó y fusionó como PR #1; el trabajo adicional de guards, catálogo, hardening de base de datos y QA continúa en la rama de etapa 2.
+La Etapa 2 quedó completada e integrada mediante PR #3, commit `bd8369081107113ad5b97255cf64e48fd17fc8f1`. Su bitácora es [STAGE_2_IMPLEMENTATION_LOG.md](./STAGE_2_IMPLEMENTATION_LOG.md) y el cierre formal está en [STAGE_2_COMPLETION.md](./STAGE_2_COMPLETION.md). La Etapa 3 no se ha iniciado y requiere autorización expresa.
 
 La autorización no adelanta la ejecución de las etapas 3 y 4. Los trabajos de superadministración/pagos/notificaciones/Storage/PWA que ya estaban en la PR histórica se conservan como trabajo previo; sus criterios de aceptación no se dan por certificados por el mero merge.
 
