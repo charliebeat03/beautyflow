@@ -24,7 +24,7 @@ import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
 import TestersManagement from './pages/Admin/TestersManagement';
 import NotFound from './pages/NotFound';
-import { ToastProvider } from './components/Toast';
+import { ToastProvider, useToast } from './components/Toast';
 import { getMe } from './api';
 import { initSocket, disconnectSocket } from './lib/socket';
 import { AuthLayout, PublicLayout, ClientLayout, ProfessionalLayout, AdminLayout, type AppRoute } from './layouts/AppLayouts';
@@ -78,6 +78,7 @@ function canAccessRoute(route: Route, role: string | null, isTester = false): bo
 }
 
 function AppContent(){
+  const {show}=useToast();
   const [route,setRoute]=useState<Route>(parseHash);
   const [role,setRole]=useState<string|null>(null);
   const [isTester,setIsTester]=useState(false);
@@ -122,8 +123,14 @@ function AppContent(){
 
   useEffect(()=>{
     if(sessionLoading || !protectedRoute || allowed) return;
-    window.location.hash = role === 'SUPERADMIN' ? '#/admin/dashboard' : role ? '#/' : '#/login';
-  },[sessionLoading,protectedRoute,allowed,role,route.name]);
+    if(role){
+      show('Esta sección no está disponible para tu tipo de cuenta. Te llevamos a tu espacio.','error');
+      window.location.hash = role === 'SUPERADMIN' ? '#/admin/dashboard' : '#/';
+      return;
+    }
+    try{window.sessionStorage.setItem('beautyflow:return-to',window.location.hash||'#/');}catch{}
+    window.location.hash = '#/login';
+  },[sessionLoading,protectedRoute,allowed,role,route.name,show]);
 
   if(protectedRoute && sessionLoading) {
     return <AuthLayout><main className="bf-page bf-session-check" role="status" aria-live="polite"><span className="bf-eyebrow">BEAUTYFLOW</span><h1>Comprobando tu sesión</h1><p>Estamos preparando tu espacio seguro.</p><div className="bf-loading-line" aria-hidden="true"/></main></AuthLayout>;
