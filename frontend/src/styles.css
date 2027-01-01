@@ -902,4 +902,6 @@ body{overflow-x:hidden}
 :where(button,a,[role="button"]):active{-webkit-tap-highlight-color:transparent}
 html,body,#root,.app-shell,.main-panel,.sidebar,.right-panel,.page-card,.stat-card,.calendar-card,.profile-preview,.route-bottom-nav,.bf-pwa-install,.responsive-topbar,.bf-theme-control,.bf-theme-option,.nav-link,.mobile-pro-card,.mobile-stat-grid>div,.bf-filter-panel,.bf-state-panel{transition:background-color .46s cubic-bezier(.22,.8,.25,1),color .46s cubic-bezier(.22,.8,.25,1),border-color .46s cubic-bezier(.22,.8,.25,1),box-shadow .46s cubic-bezier(.22,.8,.25,1)}
 html{scroll-behavior:smooth}
+html.bf-theme-transitioning{--bf-theme-duration:460ms}
+html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme-transitioning .app-shell{transition-duration:460ms}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bf-home-hero-actions .bf-button span{transition:none}}
