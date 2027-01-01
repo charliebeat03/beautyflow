@@ -25,9 +25,19 @@ export default function Login() {
         const session = await getMe()
         const user = session?.data?.user
         show('Sesión iniciada correctamente', 'success')
-        if (user?.rol_nombre === 'SUPERADMIN') window.location.hash = '#/admin/dashboard'
-        else if (user?.rol_nombre === 'PROFESIONAL') window.location.hash = user.perfil_id ? '#/' : '#/onboarding'
-        else window.location.hash = '#/'
+        let requested = '';
+        try { requested = window.sessionStorage.getItem('beautyflow:return-to') || ''; window.sessionStorage.removeItem('beautyflow:return-to'); } catch {}
+        const role = user?.rol_nombre;
+        const allowedForRole = role === 'SUPERADMIN'
+          ? requested.startsWith('#/admin') || requested.startsWith('#/audit')
+          : role === 'PROFESIONAL'
+            ? user?.perfil_id && ['#/calendar','#/services','#/catalog','#/reservations','#/profile','#/profile/edit','#/notifications'].some(path => requested.startsWith(path))
+            : role === 'CLIENTE' || role === 'TESTER'
+              ? ['#/favorites','#/reservations','#/profile','#/notifications','#/professional-request','#/directory','#/service','#/pro/'].some(path => requested.startsWith(path))
+              : false;
+        if (role === 'SUPERADMIN') window.location.hash = allowedForRole && requested ? requested : '#/admin/dashboard'
+        else if (role === 'PROFESIONAL') window.location.hash = user.perfil_id ? (allowedForRole && requested ? requested : '#/') : '#/onboarding'
+        else window.location.hash = allowedForRole && requested ? requested : '#'
       } else {
         setError(result.message || 'Error al iniciar sesión')
       }
