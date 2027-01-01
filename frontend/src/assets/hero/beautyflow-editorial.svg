@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" fill="none">
+<defs>
+ <linearGradient id="wash" x1="78" y1="34" x2="885" y2="665" gradientUnits="userSpaceOnUse"><stop stop-color="#FCEBF4"/><stop offset=".48" stop-color="#F8E4E9"/><stop offset="1" stop-color="#E8D5E8"/></linearGradient>
+ <linearGradient id="bottle" x1="560" y1="120" x2="710" y2="550" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDFE"/><stop offset="1" stop-color="#D9B9CD"/></linearGradient>
+ <linearGradient id="polish" x1="610" y1="350" x2="710" y2="530" gradientUnits="userSpaceOnUse"><stop stop-color="#D64EA8"/><stop offset="1" stop-color="#823C78"/></linearGradient>
+ <linearGradient id="skin" x1="80" y1="300" x2="570" y2="650" gradientUnits="userSpaceOnUse"><stop stop-color="#F4C8B8"/><stop offset="1" stop-color="#C98280"/></linearGradient>
+ <filter id="shadow" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="960" height="700" rx="42" fill="url(#wash)"/>
+<circle cx="785" cy="102" r="145" fill="#FFF" fill-opacity=".35"/>
+<circle cx="155" cy="630" r="180" fill="#E8BBD4" fill-opacity=".24"/>
+<path d="M38 536c113-104 229-140 344-108 96 26 152 100 242 102 87 2 168-55 298-151v321H38V536Z" fill="#D9B6D0" fill-opacity=".42"/>
+<ellipse cx="640" cy="585" rx="230" ry="34" fill="#8C5B80" fill-opacity=".15" filter="url(#shadow)"/>
+<!-- sculptural manicure hand -->
+<path d="M55 500c42-94 86-149 151-183 35-18 72-22 96-7 18 11 20 31 8 48l-53 72c57-44 108-69 145-65 31 3 43 28 23 50l-80 87c56-38 101-54 131-43 26 10 27 34 5 54l-99 91H126L55 500Z" fill="url(#skin)"/>
+<path d="M216 321c19-24 44-37 68-29 15 5 20 19 10 34l-42 56c-10 14-28 16-41 5-14-12-8-44 5-66Z" fill="#F8D7CE"/>
+<path d="M307 358c19-24 44-38 66-30 16 6 18 21 7 36l-47 58c-12 14-30 16-42 4-13-12 2-52 16-68Z" fill="#F7D5D0"/>
+<path d="M394 383c18-20 41-30 60-22 15 6 16 20 5 33l-42 49c-11 13-27 14-38 4-12-11 1-49 15-64Z" fill="#F5D0CA"/>
+<path d="M232 331c10-15 24-23 38-20 12 3 14 14 7 25l-23 29c-8 9-19 10-27 3-9-8-2-26 5-37Z" fill="#C12D9C"/>
+<path d="M325 365c11-15 25-23 39-19 11 3 13 14 5 25l-24 29c-8 9-19 10-27 2-8-8 0-26 7-37Z" fill="#B54B91"/>
+<path d="M410 390c10-12 22-18 34-14 10 3 11 12 4 21l-21 25c-7 8-16 9-23 2-7-7-1-24 6-34Z" fill="#D66AAE"/>
+<!-- nail polish bottle -->
+<rect x="642" y="118" width="82" height="112" rx="18" fill="#75436D"/>
+<rect x="655" y="76" width="56" height="66" rx="12" fill="#3E2A43"/>
+<rect x="575" y="208" width="216" height="320" rx="44" fill="url(#bottle)" stroke="#FFF" stroke-opacity=".78" stroke-width="5"/>
+<rect x="594" y="332" width="178" height="176" rx="28" fill="url(#polish)" fill-opacity=".9"/>
+<path d="M613 244c18-15 38-20 58-18" stroke="#FFF" stroke-width="12" stroke-linecap="round" stroke-opacity=".8"/>
+<path d="M622 389h122" stroke="#FFF" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/>
+<text x="683" y="448" fill="#FFF" font-family="Georgia,serif" font-size="32" text-anchor="middle" letter-spacing="3">BF</text>
+<!-- floating polish swatches -->
+<circle cx="835" cy="354" r="53" fill="#FFF" fill-opacity=".6"/>
+<circle cx="835" cy="354" r="34" fill="#C12D9C"/>
+<circle cx="865" cy="470" r="25" fill="#FFF" fill-opacity=".75"/>
+<circle cx="865" cy="470" r="14" fill="#B56D9B"/>
+<path d="M475 140c18-25 40-36 66-34" stroke="#B86B9E" stroke-width="5" stroke-linecap="round"/>
+<path d="m532 90 13 16-19 7" stroke="#B86B9E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m822 167 8 22 22 8-22 8-8 22-8-22-22-8 22-8 8-22Z" fill="#FFF" fill-opacity=".9"/>
+</svg>

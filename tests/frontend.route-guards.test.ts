@@ -54,7 +54,8 @@ describe('frontend route access policy', () => {
     expect(layouts).toContain("links.splice(1, 0, { key: 'beta'");
     expect(layouts).toContain('className="route-nav-icon"');
     expect(home).not.toContain('className="mobile-bottom"');
-    expect(layouts).toContain("label: 'Soy profesional'");
+    expect(layouts).toContain("label: 'Profesional'");
+    expect(styles).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
     expect(layouts).toContain("key: 'admin.features'");
     expect(layouts).toContain('<MobileRouteNav route={route} role={role} isTester={isTester}/>');
     expect(nav).toContain("if(testerActive&&!isAdmin) links.push({path:'beta',label:'Programa beta',icon:'sparkles'})");
@@ -72,6 +73,18 @@ describe('frontend route access policy', () => {
     expect(themeToggle).toContain("icon: 'sun'");
     expect(themeToggle).not.toContain('☀️');
     expect(themeToggle).toContain("' is-active'");
+  });
+
+  it('uses the rebuilt hero, readable brand mark and mobile-only install guidance', () => {
+    expect(home).toContain('PublicHero');
+    expect(home).toContain('beautyflow-editorial.svg');
+    expect(home).not.toContain('hero-eyebrow');
+    const install = fs.readFileSync('frontend/src/components/PWAInstallPrompt.tsx', 'utf8');
+    expect(install).toContain('!mobileDevice');
+    expect(install).toContain('androidMobile');
+    expect(styles).toContain('border-radius:38px');
+    expect(styles).toContain('-webkit-tap-highlight-color:transparent');
+    expect(styles).toContain('bf-theme-transitioning');
   });
 
   it('does not grant testers administrator permissions', () => {

@@ -14,11 +14,15 @@ export default function PWAInstallPrompt(){
   useEffect(()=>{
     const standalone=window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & {standalone?:boolean}).standalone===true;
-    if(standalone || sessionStorage.getItem('beautyflow-install-dismissed')==='1') return;
-
     const ua=navigator.userAgent;
     const appleMobile=/iPhone|iPad|iPod/i.test(ua) ||
       (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    const androidMobile=/Android/i.test(ua) && /Mobile/i.test(ua);
+    const mobileDevice=appleMobile || androidMobile;
+    const desktopDisplay=window.matchMedia('(display-mode: standalone)').matches;
+    let dismissed=false;
+    try { dismissed=window.sessionStorage.getItem('beautyflow-install-dismissed')==='1'; } catch {}
+    if(standalone || desktopDisplay || !mobileDevice || dismissed) return;
     setIos(appleMobile);
     if(appleMobile) setVisible(true);
 
@@ -40,7 +44,7 @@ export default function PWAInstallPrompt(){
   },[]);
 
   const dismiss=()=>{
-    sessionStorage.setItem('beautyflow-install-dismissed','1');
+    try { window.sessionStorage.setItem('beautyflow-install-dismissed','1'); } catch {}
     setVisible(false);
   };
   const install=async()=>{

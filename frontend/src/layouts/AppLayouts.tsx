@@ -34,7 +34,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
       { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
       { key: 'login', label: 'Entrar', href: '#/login', icon: 'user' },
-      { key: 'register', label: 'Soy profesional', href: '#/register', icon: 'sparkles' }
+      { key: 'register', label: 'Profesional', href: '#/register', icon: 'sparkles' }
     ];
   } else {
     links = [
