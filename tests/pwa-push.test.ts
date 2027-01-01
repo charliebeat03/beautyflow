@@ -16,7 +16,7 @@ describe('PWA and push foundations',()=>{
  });
  it('updates the app shell and removes previous BeautyFlow caches',()=>{
   expect(worker).toContain("self.skipWaiting()");
-  expect(worker).toContain("beautyflow-v12");
+  expect(worker).toContain("beautyflow-v13");
   expect(worker).toContain('self.clients.claim()');
   expect(worker).toContain("key.startsWith('beautyflow-') && key !== CACHE_NAME");
   expect(worker).toContain("if (request.mode === 'navigate')");
