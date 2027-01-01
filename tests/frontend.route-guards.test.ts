@@ -77,7 +77,13 @@ describe('frontend route access policy', () => {
 
   it('uses the rebuilt hero, readable brand mark and mobile-only install guidance', () => {
     expect(home).toContain('PublicHero');
-    expect(home).toContain('beautyflow-editorial.svg');
+    expect(home).toContain('bf-public-hero');
+    expect(home).toContain('bf-professional-empty');
+    expect(home).toContain('Aún no hay perfiles publicados');
+    expect(home).not.toContain('Tu espacio de belleza');
+    expect(home).not.toContain('Descubre talento cerca de ti');
+    expect(home).toContain("icon: 'nail-polish'");
+    expect(home).toContain("icon: 'foot'");
     expect(home).not.toContain('hero-eyebrow');
     const install = fs.readFileSync('frontend/src/components/PWAInstallPrompt.tsx', 'utf8');
     expect(install).toContain('!mobileDevice');

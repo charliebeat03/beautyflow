@@ -4,40 +4,58 @@ import { getMe,getProfileById,getServicesByProfile,getReservations,getProfession
 const logo='/brand/beautyflow-wordmark.svg';
 const localDateKey=(date:Date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 import hero from '../assets/hero/hero-home.webp';
-import heroArtwork from '../assets/hero/beautyflow-editorial.svg';
 import defaultUser from '../assets/defaults/default-user.jpg';
 
 type Props={profileOnly?:boolean};
 
 function Logo(){return <a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a>}
 
-function PublicHero({mobile=false}:{mobile?:boolean}){
- return <section className={mobile?'bf-home-hero bf-home-hero-mobile':'bf-home-hero'} aria-labelledby={mobile?'bf-mobile-hero-title':'bf-desktop-hero-title'}>
-  <div className="bf-home-hero-copy">
-   <span className="bf-home-hero-kicker"><span/> BEAUTYFLOW <i/> BELLEZA Y BIENESTAR</span>
-   <h1 id={mobile?'bf-mobile-hero-title':'bf-desktop-hero-title'}>{mobile?'Tu próximo momento favorito empieza aquí.':'Tu belleza merece un espacio propio.'}</h1>
-   <p>{mobile?'Descubre profesionales de belleza, explora sus trabajos y encuentra el servicio ideal para ti.':'Encuentra profesionales de confianza, descubre su trabajo y organiza tu próxima cita con una experiencia sencilla, cercana y hecha para ti.'}</p>
-   <div className="bf-home-hero-actions"><a className="bf-button bf-button-primary" href="#/directory">Descubrir profesionales <span aria-hidden="true">↗</span></a><a className="bf-home-hero-secondary" href="#/register">Soy profesional</a></div>
-   <div className="bf-home-hero-note"><span className="bf-home-hero-check">✓</span> Explora perfiles y servicios sin necesidad de registrarte.</div>
+const PUBLIC_CATEGORIES = [
+  { icon: 'nail-polish', label: 'Manicuristas', detail: 'Manos y uñas' },
+  { icon: 'eye', label: 'Lashistas', detail: 'Pestañas' },
+  { icon: 'brow', label: 'Cejas', detail: 'Diseño y perfilado' },
+  { icon: 'foot', label: 'Pedicuristas', detail: 'Cuidado de pies' },
+  { icon: 'brush', label: 'Maquillistas', detail: 'Maquillaje' }
+] as const;
+
+function PublicHero(){
+ return <section className="bf-public-hero" aria-labelledby="bf-public-hero-title">
+  <div className="bf-public-hero-copy">
+   <span className="bf-public-eyebrow">BEAUTYFLOW <span/> BELLEZA Y BIENESTAR</span>
+   <h1 id="bf-public-hero-title">Encuentra a tu próxima profesional de belleza.</h1>
+   <p>Explora especialistas, conoce sus servicios y elige quién te acompañará en tu próximo cambio de look.</p>
+   <div className="bf-public-actions">
+    <a className="bf-public-primary" href="#/directory">Explorar profesionales <Icon name="chevronRight" size={17}/></a>
+    <a className="bf-public-secondary" href="#/register">Ofrecer mis servicios</a>
+   </div>
+   <span className="bf-public-note">Consulta perfiles y servicios antes de crear tu cuenta.</span>
   </div>
-  <div className="bf-home-hero-visual"><img src={heroArtwork} alt="Ilustración editorial de belleza, cuidado de uñas y esmaltes" loading="eager"/><div className="bf-hero-float bf-hero-float-top"><span className="bf-hero-sparkle"><Icon name="sparkles" size={17}/></span><div><strong>Tu espacio de belleza</strong><small>Todo empieza aquí</small></div></div><div className="bf-hero-float bf-hero-float-bottom"><span className="bf-hero-float-dot"/> Descubre talento cerca de ti</div></div>
+  <div className="bf-public-hero-photo">
+   <img src={hero} alt="Profesional realizando cuidadosamente una manicura en un estudio de belleza" fetchPriority="high"/>
+   <span className="bf-photo-caption">Un espacio para descubrir y elegir</span>
+  </div>
  </section>
 }
 
-function MobilePublic({role}:{role:string|null}){
- const [pros,setPros]=useState<any[]>([]); const [loading,setLoading]=useState(true);
+function PublicExperience(){
+ const [pros,setPros]=useState<any[]>([]);
+ const [loading,setLoading]=useState(true);
  useEffect(()=>{let active=true;searchProfessionals({limit:4}).then((r:any)=>{if(active)setPros(r?.professionals||[])}).catch(()=>{if(active)setPros([])}).finally(()=>{if(active)setLoading(false)});return()=>{active=false}},[]);
- function search(){window.location.hash='#/directory'}
- return <section className="mobile-public">
-   <div className="mobile-top"><div className="mobile-topbar"><Logo/><a className="icon-button" href={role ? "#/notifications" : "#/login"} aria-label={role ? "Avisos" : "Iniciar sesión"}><Icon name="bell" size={16}/></a></div>
-     <div className="mobile-search"><input readOnly value="Provincia, municipio o especialidad" onClick={search} onFocus={search}/><button className="pink-search" onClick={search}><Icon name="search" size={17}/></button></div>
+ return <section className="bf-public-home">
+  <PublicHero/>
+  <section className="bf-public-section bf-category-section" aria-labelledby="bf-category-title">
+   <div className="bf-public-section-head"><div><span className="bf-section-overline">ENCUENTRA TU ESPECIALIDAD</span><h2 id="bf-category-title">Explora por categoría</h2></div><a href="#/directory">Ver todas <Icon name="chevronRight" size={15}/></a></div>
+   <div className="bf-category-grid">
+    {PUBLIC_CATEGORIES.map(category=><a className="bf-category-tile" href="#/directory" key={category.label}><span className="bf-category-symbol"><Icon name={category.icon as any} size={25} strokeWidth={1.65}/></span><span className="bf-category-name">{category.label}</span><span className="bf-category-detail">{category.detail}</span></a>)}
    </div>
-   <PublicHero mobile/>
-   <div className="mobile-section"><h3>Categorías</h3><div className="category-row">{[['sparkles','Manicuristas'],['eye','Lashistas'],['star','Cejas'],['heart','Pedicuristas'],['sparkles','Maquillistas']].map(([ic,n])=><a className="category" href="#/directory" key={n}><div className="category-icon"><Icon name={ic as any} size={18}/></div>{n}</a>)}</div></div>
-   <div className="mobile-section"><h3>Profesionales cerca de ti <a className="section-link" href="#/directory">Ver todas</a></h3><div className="pro-grid">{pros.slice(0,4).map((p,i)=><a className="pro-card" href={p.slug ? '#/pro/'+encodeURIComponent(p.slug) : '#/directory'} key={p.id||i}><img src={p.foto_portada||hero} alt={p.nombre_negocio||'Profesional de belleza'}/><div className="pro-card-body"><strong>{p.nombre_negocio||'Profesional'}</strong><span>{p.municipio_nombre||p.provincia_nombre||'Cuba'}</span><div className="mini-rating">★ {p.rating||'Nuevo perfil'}</div></div></a>)}
-   {loading&&<div className="empty">Buscando profesionales…</div>}{!loading&&pros.length===0&&<div className="empty">Todavía no hay profesionales publicados. Vuelve pronto para descubrir nuevos perfiles.</div>}</div></div>
+  </section>
+  <section className="bf-public-section bf-professionals-section" aria-labelledby="bf-professionals-title">
+   <div className="bf-public-section-head"><div><span className="bf-section-overline">PERFILES DE BELLEZA</span><h2 id="bf-professionals-title">Profesionales en BeautyFlow</h2><p>Conoce su trabajo y encuentra el servicio que buscas.</p></div><a href="#/directory">Explorar directorio <Icon name="chevronRight" size={15}/></a></div>
+   {loading?<div className="bf-professional-loading" aria-label="Cargando profesionales"><span/><span/><span/><span/></div>:pros.length>0?<div className="bf-professional-grid">{pros.slice(0,4).map((p,i)=><a className="bf-professional-card" href={p.slug?'#/pro/'+encodeURIComponent(p.slug):'#/directory'} key={p.id||i}><img src={p.foto_portada||hero} alt={p.nombre_negocio||'Profesional de belleza'}/><div><strong>{p.nombre_negocio||'Profesional'}</strong><span>{p.municipio_nombre||p.provincia_nombre||'Cuba'}</span></div></a>)}</div>:<div className="bf-professional-empty"><div className="bf-empty-mark"><Icon name="search" size={23}/></div><h3>Aún no hay perfiles publicados</h3><p>Estamos preparando el directorio de profesionales. Vuelve pronto para descubrir nuevos perfiles y servicios.</p><a href="#/directory">Explorar el directorio <Icon name="chevronRight" size={15}/></a></div>}
+  </section>
  </section>
 }
+
 function MobileProfessional(){
  const [me,setMe]=useState<any>(null),[profile,setProfile]=useState<any>(null),[reservations,setReservations]=useState<any[]>([]);
  useEffect(()=>{getMe().then(async(r:any)=>{setMe(r?.data?.user);const id=r?.data?.user?.perfil_id;if(id){const [p,rs]=await Promise.all([getProfileById(id),getReservations()]);setProfile(p?.data||p);setReservations(Array.isArray(rs)?rs:[])}}).catch(()=>{})},[]);
@@ -76,4 +94,4 @@ function ProfilePreview(){
 export default function Home({profileOnly=false}:Props){
  const [role,setRole]=useState<string|null>(null); useEffect(()=>{getMe().then((r:any)=>setRole(r?.data?.user?.rol_nombre||null)).catch(()=>setRole(null))},[]);
  if(profileOnly) return <ProfilePreview/>;
- return <>{role==='PROFESIONAL'||role==='SUPERADMIN'?<><div className="desktop-only"><Dashboard/></div><MobileProfessional/></>:<><MobilePublic role={role}/><div className="desktop-landing"><PublicHero/></div></> }</>}
+ return <>{role==='PROFESIONAL'||role==='SUPERADMIN'?<><div className="desktop-only"><Dashboard/></div><MobileProfessional/></>:<PublicExperience/>}</>}
