@@ -1103,3 +1103,7 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 .bf-professional-request-reason{display:grid;gap:6px;margin-top:14px;color:var(--muted);font-size:11px;font-weight:650}
 .bf-professional-request-reason textarea{width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);resize:vertical}
 @media(max-width:650px){.bf-professional-request-row{flex-direction:column}.bf-professional-request-row .bf-admin-payment-actions{width:100%}.bf-professional-request-row .bf-admin-payment-actions .bf-button{flex:1;justify-content:center}}
+
+.bf-state-spinner{display:block;width:21px;height:21px;border:2px solid var(--line);border-top-color:var(--pink);border-radius:50%;animation:bf-state-spin .75s linear infinite}
+@keyframes bf-state-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.bf-state-spinner{animation:none;border-top-color:var(--line);border-right-color:var(--pink)}}
