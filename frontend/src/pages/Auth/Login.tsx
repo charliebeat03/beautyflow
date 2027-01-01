@@ -37,7 +37,7 @@ export default function Login() {
               : false;
         if (role === 'SUPERADMIN') window.location.hash = allowedForRole && requested ? requested : '#/admin/dashboard'
         else if (role === 'PROFESIONAL') window.location.hash = user.perfil_id ? (allowedForRole && requested ? requested : '#/') : '#/onboarding'
-        else window.location.hash = allowedForRole && requested ? requested : '#'
+        else window.location.hash = allowedForRole && requested ? requested : '#/'
       } else {
         setError(result.message || 'Error al iniciar sesión')
       }
