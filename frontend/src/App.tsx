@@ -24,6 +24,7 @@ import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
 import TestersManagement from './pages/Admin/TestersManagement';
 import NotFound from './pages/NotFound';
+import ProfessionalRequests from './pages/Admin/ProfessionalRequests';
 import { ToastProvider, useToast } from './components/Toast';
 import { getMe } from './api';
 import { initSocket, disconnectSocket } from './lib/socket';
@@ -159,6 +160,7 @@ function AppContent(){
     route.name==='directory'?<DirectorySearch/>:
     route.name==='subscription'?<SubscriptionManager/>:
     route.name==='admin'&&route.id==='dashboard'?<AdminDashboard/>:
+    route.name==='admin'&&route.id==='requests'?<ProfessionalRequests/>:
     route.name==='admin'&&route.id==='testers'?<TestersManagement/>:
     route.name==='admin'?<AdminOperations section={route.id}/>:
     route.name==='beta'?<BetaFeatures/>:
