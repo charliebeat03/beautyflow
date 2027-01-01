@@ -27,7 +27,7 @@ function applyDocumentTheme(theme: Theme) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  meta?.setAttribute('content', dark ? '#17131b' : '#f8f5f8');
+  meta?.setAttribute('content', dark ? '#171319' : '#fbf8f6');
   window.setTimeout(() => document.documentElement.classList.remove('bf-theme-transitioning'), 520);
 }
 
