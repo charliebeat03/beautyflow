@@ -115,6 +115,7 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 | Eyebrow redundante y texto huérfano | OK | `frontend/src/pages/Home.tsx` |
 | CTA “Ofrecer mis servicios” sin jerarquía | OK | `frontend/src/styles.css` |
 | Categorías estrechas/cortadas | OK | `frontend/src/styles.css` |
+| Especialidades no habilitadas mostradas como activas | OK | `frontend/src/pages/Home.tsx`, `frontend/src/styles.css` |
 | Iconos de categorías | Parcial | `frontend/src/pages/Home.tsx`, `frontend/src/components/Icon.tsx` |
 | Barra inferior y safe area | Parcial | `frontend/src/layouts/AppLayouts.tsx`, `frontend/src/styles.css` |
 | Header ausente en Home móvil | OK | `frontend/src/layouts/AppLayouts.tsx` |
@@ -130,7 +131,7 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 | Foco accesible y reduced motion | Parcial | `frontend/src/styles.css` |
 | Tipografía display con personalidad | Parcial | `frontend/src/styles.css` |
 
-El Hero ahora recorta el WebP existente hacia la zona fotográfica derecha para ocultar el texto/UI incrustados. No se reemplazó el archivo fuente por una nueva fotografía original, por lo que este punto queda parcial y requiere una nueva imagen limpia optimizada si se exige sustitución física del asset.
+La migración inicial de categorías solo inserta Manicurista; las demás especialidades se marcan ahora como “Próximamente” y no son clicables. El Hero ahora recorta el WebP existente hacia la zona fotográfica derecha para ocultar el texto/UI incrustados. No se reemplazó el archivo fuente por una nueva fotografía original, por lo que este punto queda parcial y requiere una nueva imagen limpia optimizada si se exige sustitución física del asset.
 
 ## 7. Trabajo pendiente para certificar el producto
 
