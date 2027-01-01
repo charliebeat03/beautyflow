@@ -53,6 +53,9 @@ describe('frontend route access policy', () => {
     expect(layouts).toContain("if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER')");
     expect(layouts).toContain("links.splice(1, 0, { key: 'beta'");
     expect(layouts).toContain('className="route-nav-icon"');
+    expect(home).not.toContain('className="mobile-bottom"');
+    expect(layouts).toContain("label: 'Soy profesional'");
+    expect(layouts).toContain("key: 'admin.features'");
     expect(layouts).toContain('<MobileRouteNav route={route} role={role} isTester={isTester}/>');
     expect(nav).toContain("if(testerActive&&!isAdmin) links.push({path:'beta',label:'Programa beta',icon:'sparkles'})");
   });
