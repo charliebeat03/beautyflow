@@ -11,7 +11,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
   if (role === 'SUPERADMIN') {
     links = [
       { key: 'admin.dashboard', label: 'Panel', href: '#/admin/dashboard', icon: 'grid' },
-      { key: 'admin.users', label: 'Usuarios', href: '#/admin/users', icon: 'users' },
+      { key: 'admin.requests', label: 'Solicitudes', href: '#/admin/requests', icon: 'clipboard' },
       { key: 'admin.payments', label: 'Pagos', href: '#/admin/payments', icon: 'wallet' },
       { key: 'admin.features', label: 'Funciones', href: '#/admin/features', icon: 'sparkles' }
     ];
