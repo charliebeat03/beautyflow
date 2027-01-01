@@ -22,6 +22,7 @@ function PublicHero({mobile=false}:{mobile?:boolean}){
   </div>
   <div className="bf-home-hero-visual"><img src={heroArtwork} alt="Ilustración editorial de belleza, cuidado de uñas y esmaltes" loading="eager"/><div className="bf-hero-float bf-hero-float-top"><span className="bf-hero-sparkle"><Icon name="sparkles" size={17}/></span><div><strong>Tu espacio de belleza</strong><small>Todo empieza aquí</small></div></div><div className="bf-hero-float bf-hero-float-bottom"><span className="bf-hero-float-dot"/> Descubre talento cerca de ti</div></div>
  </section>
+}
 
 function MobilePublic({role}:{role:string|null}){
  const [pros,setPros]=useState<any[]>([]); const [loading,setLoading]=useState(true);
