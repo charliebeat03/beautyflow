@@ -1107,3 +1107,6 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 .bf-state-spinner{display:block;width:21px;height:21px;border:2px solid var(--line);border-top-color:var(--pink);border-radius:50%;animation:bf-state-spin .75s linear infinite}
 @keyframes bf-state-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.bf-state-spinner{animation:none;border-top-color:var(--line);border-right-color:var(--pink)}}
+
+.bf-category-tile.is-coming-soon{position:relative;opacity:.68;cursor:default;background:var(--surface-2)}
+.bf-category-status{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:9px;font-weight:700}
