@@ -35,7 +35,9 @@ describe('frontend route access policy', () => {
   it('refreshes role state after login, registration and logout', () => {
     expect(api).toContain("new Event('beautyflow:session-changed')");
     expect(app).toContain("window.addEventListener('beautyflow:session-changed',loadSession)");
-    expect(registerPage).toContain("window.location.hash = '#/'");
+    expect(registerPage).toContain("setAccountType('PROFESIONAL')");
+    expect(registerPage).toContain("'#/professional-request'");
+    expect(app).toContain("route.name==='professional-request'");
   });
 
   it('loads only the account fields required by the client account page', () => {
@@ -52,9 +54,13 @@ describe('frontend route access policy', () => {
     expect(app).toContain("setIsTester(Boolean(r?.data?.user?.es_tester))");
     expect(layouts).toContain("if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER')");
     expect(layouts).toContain("links.splice(1, 0, { key: 'beta'");
+    expect(layouts).toContain("label: 'Panel'");
+    expect(layouts).toContain("label: 'Cuenta'");
     expect(layouts).toContain('className="route-nav-icon"');
     expect(home).not.toContain('className="mobile-bottom"');
-    expect(layouts).toContain("label: 'Profesional'");
+    expect(layouts).not.toContain("label: 'Profesional'");
+    expect(layouts).toContain("label: 'Servicios'");
+    expect(layouts).toContain("label: 'Reservas'");
     expect(styles).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
     expect(layouts).toContain("key: 'admin.features'");
     expect(layouts).toContain('<MobileRouteNav route={route} role={role} isTester={isTester}/>');
@@ -85,12 +91,18 @@ describe('frontend route access policy', () => {
     expect(home).toContain("icon: 'nail-polish'");
     expect(home).toContain("icon: 'foot'");
     expect(home).not.toContain('hero-eyebrow');
+    expect(home).not.toContain('bf-public-eyebrow');
+    expect(home).toContain('No pudimos cargar los perfiles');
+    expect(home).toContain('bf-professional-error');
     const install = fs.readFileSync('frontend/src/components/PWAInstallPrompt.tsx', 'utf8');
     expect(install).toContain('!mobileDevice');
     expect(install).toContain('androidMobile');
+    expect(install).toContain('compactViewport');
     expect(styles).toContain('border-radius:38px');
     expect(styles).toContain('-webkit-tap-highlight-color:transparent');
     expect(styles).toContain('bf-theme-transitioning');
+    expect(styles).toContain('.bf-filter-sheet');
+    expect(styles).toContain('.bf-register-role');
   });
 
   it('does not grant testers administrator permissions', () => {
