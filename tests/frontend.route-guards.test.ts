@@ -74,6 +74,18 @@ describe('frontend route access policy', () => {
     expect(themeToggle).toContain("' is-active'");
   });
 
+  it('uses the rebuilt hero, readable brand mark and mobile-only install guidance', () => {
+    expect(home).toContain('PublicHero');
+    expect(home).toContain('beautyflow-editorial.svg');
+    expect(home).not.toContain('hero-eyebrow');
+    const install = fs.readFileSync('frontend/src/components/PWAInstallPrompt.tsx', 'utf8');
+    expect(install).toContain('!mobileDevice');
+    expect(install).toContain('androidMobile');
+    expect(styles).toContain('border-radius:38px');
+    expect(styles).toContain('-webkit-tap-highlight-color:transparent');
+    expect(styles).toContain('bf-theme-transitioning');
+  });
+
   it('does not grant testers administrator permissions', () => {
     expect(app).toContain("route.name === 'beta'") ;
     expect(app).toContain("if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN'");
