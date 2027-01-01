@@ -65,7 +65,6 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
 }
 
 function WorkspaceFrame({ children, route, role, variant, isTester = false }: { children: React.ReactNode; route: AppRoute; role: string | null; variant: string; isTester?: boolean }) {
-  const isHome = route.name === 'home' && role !== 'SUPERADMIN';
   return (
     <div className={`app-shell bf-layout-${variant} bf-route-${route.name}`}>
       <header className="responsive-topbar"><Nav mobile/></header>
