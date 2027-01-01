@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {getMe,getMyProfile,saveProfile,createProfessionalRequest,getMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar} from '../../api';
+import {getMe,getMyProfile,saveProfile,createProfessionalRequest,createProfessionalProfile,getMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar} from '../../api';
 import {useToast} from '../../components/Toast';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
@@ -11,6 +11,7 @@ const API_BASE=(import.meta.env.VITE_API_BASE||'http://localhost:3000').replace(
 function imageUrl(value:string){return value?(value.startsWith('http')?value:`${API_BASE}${value.startsWith('/')?'':'/'}${value}`):''}
 export default function ProfileEdit(){
  const [id,setId]=useState<string|null>(null);
+ const [role,setRole]=useState<string|null>(null);
  const [nombre,setNombre]=useState(''),[descripcion,setDescripcion]=useState(''),[whatsapp,setWhatsapp]=useState('');
  const [categoria,setCategoria]=useState(''),[provincia,setProvincia]=useState(''),[municipio,setMunicipio]=useState('');
  const [provincias,setProvincias]=useState<any[]>([]),[municipios,setMunicipios]=useState<any[]>([]),[categorias,setCategorias]=useState<any[]>([]);
@@ -23,6 +24,7 @@ export default function ProfileEdit(){
  useEffect(()=>{let active=true;(async()=>{setLoading(true);setLoadError('');try{
   const [me,ps,cs]=await Promise.all([getMe(),getProvincias(),getCategorias()]);
   if(!active)return;
+  setRole(me?.data?.user?.rol_nombre||null);
   setProvincias(Array.isArray(ps)?ps:ps?.provincias||[]);
   setCategorias(Array.isArray(cs)?cs:cs?.categorias||[]);
   setAvatar(me?.data?.user?.foto_perfil||'');
@@ -46,7 +48,8 @@ export default function ProfileEdit(){
   if(whatsapp.trim()&&!/^[+\d\s()-]{6,30}$/.test(whatsapp.trim())){show('Revisa el número de WhatsApp.','error');return}
   setSaving(true);
   try{
-   if(!id){await createProfessionalRequest({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined});setRequestStatus('PENDIENTE');show('Solicitud enviada para aprobación','success')}
+   if(!id&&role==='PROFESIONAL'){await createProfessionalProfile({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});show('Perfil profesional creado','success');window.dispatchEvent(new Event('beautyflow:session-changed'));window.location.hash='#/'}
+   else if(!id){await createProfessionalRequest({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined});setRequestStatus('PENDIENTE');show('Solicitud enviada para aprobación','success')}
    else{await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});if(avatar)await updateMyAvatar(avatar);show('Perfil guardado correctamente','success')}
   }catch(e:any){show(e?.message||'No se pudieron guardar los cambios','error')}
   finally{setSaving(false)}
@@ -54,8 +57,8 @@ export default function ProfileEdit(){
  if(loading)return <div className="bf-page"><PageHeader eyebrow="MI ESTUDIO" title="Mi perfil profesional"/><StatePanel kind="loading" title="Cargando tu perfil"/></div>;
  if(loadError)return <div className="bf-page"><PageHeader eyebrow="MI ESTUDIO" title="Mi perfil profesional"/><StatePanel kind="error" title="No se pudo cargar el perfil" description={loadError} actionLabel="Volver a intentar" onAction={()=>window.location.reload()}/></div>;
  return <div className="bf-page bf-profile-edit-page">
-  <PageHeader eyebrow="MI ESTUDIO" title={id?'Editar perfil profesional':'Solicitar perfil profesional'} description="Cuida la primera impresión: esta información ayuda a tus clientas a conocerte y encontrarte." action={id?{label:"Ver perfil público",href:'#/profile',variant:'secondary'}:undefined}/>
-  {!id&&requestStatus&&<div className="bf-profile-request-status"><span className="bf-profile-status-dot"/><div><strong>Solicitud {requestStatus.toLowerCase()}</strong><p>Tu solicitud ya está registrada. Puedes revisar o completar la información mientras se procesa.</p></div></div>}
+  <PageHeader eyebrow="MI ESTUDIO" title={id?'Editar perfil profesional':role==='PROFESIONAL'?'Completar perfil profesional':'Solicitar perfil profesional'} description={role==='PROFESIONAL'?'Completa la información básica de tu negocio para empezar a gestionar tus servicios.':'Cuida la primera impresión: esta información ayuda a tus clientas a conocerte y encontrarte.'} action={id?{label:"Ver perfil público",href:'#/profile',variant:'secondary'}:undefined}/>
+  {!id&&role!=='PROFESIONAL'&&requestStatus&&<div className="bf-profile-request-status"><span className="bf-profile-status-dot"/><div><strong>Solicitud {requestStatus.toLowerCase()}</strong><p>Tu solicitud ya está registrada. Puedes revisar o completar la información mientras se procesa.</p></div></div>}
   <form onSubmit={submit} className="bf-profile-edit-form">
    <section className="bf-profile-edit-card">
     <div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">IDENTIDAD VISUAL</span><h2>Las imágenes de tu estudio</h2><p>Usa fotografías claras y actuales. JPG, PNG o WebP, máximo 5 MB cada una.</p></div></div>
@@ -72,7 +75,7 @@ export default function ProfileEdit(){
      <label className="bf-profile-field bf-profile-field-wide">Descripción<textarea value={descripcion} onChange={e=>setDescripcion(e.target.value)} maxLength={1000} rows={5} placeholder="Cuéntales qué servicios ofreces, cómo trabajas y qué hace especial tu estudio."/><span>{descripcion.length}/1000 caracteres</span></label>
     </div>
    </section>
-   <div className="bf-profile-edit-actions"><a className="bf-button bf-button-secondary" href="#/">Cancelar</a><button className="bf-button bf-button-primary" disabled={saving||coverBusy||avatarBusy}>{saving?'Guardando…':id?'Guardar cambios':'Enviar solicitud'}</button></div>
+   <div className="bf-profile-edit-actions"><a className="bf-button bf-button-secondary" href="#/">Cancelar</a><button className="bf-button bf-button-primary" disabled={saving||coverBusy||avatarBusy}>{saving?'Guardando…':id?'Guardar cambios':role==='PROFESIONAL'?'Crear perfil':'Enviar solicitud'}</button></div>
   </form>
  </div>;
 }
