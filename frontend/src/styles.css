@@ -1051,3 +1051,24 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 :where(button,a,input,textarea,select):focus-visible{outline:3px solid color-mix(in srgb,var(--pink) 68%,white);outline-offset:2px}
 :where(button,a){touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Directory filters: compact trigger + accessible bottom sheet. */
+.bf-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 12px}
+.bf-directory-filter-trigger{min-height:46px;display:inline-flex;align-items:center;gap:9px}
+.bf-filter-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--pink);color:#fff;font-size:11px}
+.bf-directory-count{color:var(--muted);font-size:12px;font-weight:650}
+.bf-active-filter-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.bf-active-filter-chips button{min-height:36px;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);font-size:11px;font-weight:650}
+.bf-active-filter-chips .bf-clear-chips{border:0;background:transparent;color:var(--pink)}
+.bf-sheet-backdrop{position:fixed;z-index:300;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(22,16,23,.42);backdrop-filter:blur(5px)}
+.bf-filter-sheet{width:min(100%,560px);max-height:min(84vh,720px);overflow:auto;padding:22px;border:1px solid var(--line);border-radius:24px 24px 18px 18px;background:var(--surface);box-shadow:0 24px 80px rgba(0,0,0,.22)}
+.bf-filter-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.bf-filter-sheet h2{margin:4px 0 0;font-family:Georgia,"Times New Roman",serif;font-size:24px;letter-spacing:-.015em}
+.bf-filter-sheet>.bf-field{display:grid;gap:7px;margin:14px 0}
+.bf-filter-sheet>.bf-field select{width:100%;min-height:48px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--text)}
+.bf-filter-sheet>.bf-field select:disabled{opacity:1;color:var(--muted);background:var(--surface-2);cursor:not-allowed}
+.bf-filter-sheet>footer{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.bf-filter-sheet>footer .bf-button{min-height:46px}
+@media(min-width:761px){.bf-sheet-backdrop{align-items:center}.bf-filter-sheet{border-radius:24px}}
+@media(max-width:760px){.bf-filter-sheet{padding:19px 17px calc(18px + env(safe-area-inset-bottom))}.bf-directory-count{font-size:11px}}
