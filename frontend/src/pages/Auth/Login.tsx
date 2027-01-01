@@ -33,7 +33,7 @@ export default function Login() {
           : role === 'PROFESIONAL'
             ? user?.perfil_id && ['#/calendar','#/services','#/catalog','#/reservations','#/profile','#/profile/edit','#/notifications'].some(path => requested.startsWith(path))
             : role === 'CLIENTE' || role === 'TESTER'
-              ? ['#/favorites','#/reservations','#/profile','#/notifications','#/professional-request','#/directory','#/service','#/pro/'].some(path => requested.startsWith(path))
+              ? (['#/favorites','#/reservations','#/notifications','#/professional-request','#/directory','#/service','#/pro/'].some(path => requested.startsWith(path)) || requested === '#/profile' || (requested.startsWith('#/profile/') && !requested.startsWith('#/profile/edit')))
               : false;
         if (role === 'SUPERADMIN') window.location.hash = allowedForRole && requested ? requested : '#/admin/dashboard'
         else if (role === 'PROFESIONAL') window.location.hash = user.perfil_id ? (allowedForRole && requested ? requested : '#/') : '#/onboarding'
