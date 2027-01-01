@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import Icon from './Icon';
+import ThemeToggle from './ThemeToggle';
 import {getMe,logout,getUnreadCount} from '../api';
 import {initSocket} from '../lib/socket';
 const logo='/brand/beautyflow-wordmark.svg';
