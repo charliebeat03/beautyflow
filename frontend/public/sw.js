@@ -6,8 +6,7 @@ const APP_SHELL = [
   '/favicon.svg',
   '/brand/beautyflow-mark.svg',
   '/brand/beautyflow-maskable.svg',
-  '/brand/beautyflow-wordmark.svg',
-  '/src/assets/hero/beautyflow-editorial.svg'
+  '/brand/beautyflow-wordmark.svg'
 ];
 
 self.addEventListener('install', event => {
