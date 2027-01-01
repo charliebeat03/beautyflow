@@ -4,6 +4,7 @@ import {useToast} from '../../components/Toast';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
+import ThemeToggle from '../../components/ThemeToggle';
 import hero from '../../assets/hero/hero-home.webp';
 import defaultUser from '../../assets/defaults/default-user.jpg';
 
@@ -77,5 +78,6 @@ export default function ProfileEdit(){
    </section>
    <div className="bf-profile-edit-actions"><a className="bf-button bf-button-secondary" href="#/">Cancelar</a><button className="bf-button bf-button-primary" disabled={saving||coverBusy||avatarBusy}>{saving?'Guardando…':id?'Guardar cambios':role==='PROFESIONAL'?'Crear perfil':'Enviar solicitud'}</button></div>
   </form>
+  <section className="bf-account-preferences" aria-labelledby="bf-professional-appearance-title"><div><span className="bf-eyebrow">PREFERENCIAS</span><h2 id="bf-professional-appearance-title">Apariencia</h2><p>Elige cómo quieres ver tu espacio de trabajo.</p></div><ThemeToggle size="md" showLabel/></section>
  </div>;
 }
