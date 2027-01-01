@@ -36,7 +36,7 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 | Público | 404 | Añadida en rama | Ruta desconocida | Pantalla explícita, antes cualquier ruta desconocida acababa en Home. |
 | Profesional | Onboarding/solicitud | Parcial | `#/onboarding`, `#/professional-request` | Solicitud de CLIENTE para aprobación; alta de perfil para PROFESIONAL sin perfil añadida. |
 | Profesional | Panel/Resumen | Existe, parcial | `#/` | Dashboard desktop y resumen móvil son implementaciones separadas; algunas cifras demo dependen de VITE_DEMO_MODE. |
-| Profesional | Servicios | Parcial | `#/services` | Crear, editar, activar/pausar. La UI no ofrece eliminar aunque el endpoint existe. |
+| Profesional | Servicios | Parcial | `#/services` | Crear, editar, activar/pausar y eliminar. |
 | Profesional | Portafolio | Parcial | `#/catalog` | Crear, editar, eliminar, subir imagen. No hay ordenación/reordenación de trabajos. |
 | Profesional | Agenda/disponibilidad | Parcial | `#/calendar` | CRUD de slots por fecha. No hay plantilla semanal ni gestión de días libres recurrentes. |
 | Profesional | Reservas | Parcial | `#/reservations` | Lista y cancelación; faltan aceptar/rechazar/reprogramar. El backend marca CONFIRMADA al crear. |
@@ -77,6 +77,7 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 - `frontend/src/App.tsx`: rutas onboarding/solicitud, guardas, carga de sesión, redirección de profesionales sin perfil y mensaje al intentar entrar en rutas ajenas.
 - `frontend/src/layouts/AppLayouts.tsx`: Home usa layout por rol y navegación móvil coherente.
 - `frontend/src/pages/Admin/ProfessionalRequests.tsx`: el flujo de solicitud ahora tiene una pantalla SUPERADMIN real para aprobar/rechazar; se añadió a la navegación desktop y móvil.
+- `backend/src/app.ts`: se valida el encabezado Origin en mutaciones con cookies para reducir riesgo CSRF tras habilitar SameSite=None.
 
 ### Limitación operativa restante
 
@@ -86,6 +87,7 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 
 - `backend/src/app.ts`: CORS con allowlist exacta, credenciales habilitadas, `trust proxy = 1`, cabeceras de seguridad básicas.
 - `backend/src/middleware/auth.ts`: valida JWT y vuelve a consultar el usuario y rol en PostgreSQL; no confía únicamente en el rol del cliente.
+- `backend/src/app.ts`: las mutaciones con Origin presente deben provenir de la allowlist exacta; las peticiones sin Origin (server-to-server) no se bloquean por este control.
 - `backend/src/middleware/professionalAccess.ts`: comprueba rol profesional, SUPERADMIN y suscripción/beneficio especial.
 - Servicios, disponibilidad y catálogo: mutaciones usan auth + professionalAccess.
 - Perfil: creación comprueba PROFESIONAL/SUPERADMIN; edición comprueba ownership; la publicación no se deja cambiar por profesional ordinario.
