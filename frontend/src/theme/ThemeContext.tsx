@@ -8,8 +8,12 @@ interface ThemeProviderProps { children: React.ReactNode; defaultMode?: ThemeMod
 
 function readMode(fallback: ThemeMode): ThemeMode {
   if (typeof window === 'undefined') return fallback;
-  const saved = localStorage.getItem('beautyflow-theme-mode');
-  return saved === 'LIGHT' || saved === 'DARK' || saved === 'SYSTEM' ? saved : fallback;
+  try {
+    const saved = window.localStorage.getItem('beautyflow-theme-mode');
+    return saved === 'LIGHT' || saved === 'DARK' || saved === 'SYSTEM' ? saved : fallback;
+  } catch {
+    return fallback;
+  }
 }
 function resolve(mode: ThemeMode): Theme {
   if (mode === 'LIGHT') return lightTheme;
@@ -33,7 +37,7 @@ export function ThemeProvider({ children, defaultMode = 'SYSTEM' }: ThemeProvide
     const next = resolve(mode);
     setTheme(next);
     applyDocumentTheme(next);
-    localStorage.setItem('beautyflow-theme-mode', mode);
+    try { window.localStorage.setItem('beautyflow-theme-mode', mode); } catch { /* El tema sigue funcionando aunque el almacenamiento esté bloqueado. */ }
   }, [mode]);
 
   useEffect(() => {
