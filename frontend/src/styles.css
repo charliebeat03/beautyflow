@@ -1072,3 +1072,27 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 .bf-filter-sheet>footer .bf-button{min-height:46px}
 @media(min-width:761px){.bf-sheet-backdrop{align-items:center}.bf-filter-sheet{border-radius:24px}}
 @media(max-width:760px){.bf-filter-sheet{padding:19px 17px calc(18px + env(safe-area-inset-bottom))}.bf-directory-count{font-size:11px}}
+
+
+/* Professional reputation and service detail states. */
+.bf-rating-overview{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.3fr);gap:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface);margin-bottom:20px}
+.bf-rating-score{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.bf-rating-score>strong{font-family:Georgia,"Times New Roman",serif;font-size:52px;line-height:1}
+.bf-rating-score>span,.bf-rating-stars{display:flex;gap:3px}
+.bf-rating-score>small,.bf-rating-author time{color:var(--muted);font-size:11px}
+.bf-rating-bars{display:grid;gap:8px;align-content:center}
+.bf-rating-bars>div{display:grid;grid-template-columns:38px minmax(0,1fr) 24px;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
+.bf-rating-bars>div>span{display:flex;align-items:center;gap:3px}
+.bf-rating-bars i{height:7px;overflow:hidden;border-radius:999px;background:var(--surface-2)}
+.bf-rating-bars i b{display:block;height:100%;border-radius:inherit;background:#D69B35}
+.bf-rating-list{display:grid;gap:12px}
+.bf-rating-card{padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.bf-rating-author{display:flex;align-items:center;gap:10px;min-width:0}
+.bf-rating-author>div{display:grid;gap:3px;min-width:0;flex:1}
+.bf-rating-author strong{font-size:13px}
+.bf-rating-card>p{margin:12px 0 0;color:var(--text);font-size:13px;line-height:1.65}
+.bf-service-detail-card{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.bf-service-detail-card>strong{font-size:24px;color:var(--pink)}
+.bf-service-detail-card>span{color:var(--muted);font-size:13px}
+.bf-service-detail-card .bf-button{margin-left:auto}
+@media(max-width:600px){.bf-rating-overview{grid-template-columns:1fr;gap:18px}.bf-rating-score{align-items:center}.bf-rating-author{flex-wrap:wrap}.bf-rating-stars{margin-left:auto}.bf-service-detail-card{align-items:flex-start;flex-direction:column}.bf-service-detail-card .bf-button{margin-left:0;width:100%}}
