@@ -11,11 +11,11 @@ type Props={profileOnly?:boolean};
 function Logo(){return <a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a>}
 
 const PUBLIC_CATEGORIES = [
-  { icon: 'nail-polish', label: 'Manicuristas', detail: 'Manos y uñas' },
-  { icon: 'eye', label: 'Lashistas', detail: 'Pestañas' },
-  { icon: 'brow', label: 'Cejas', detail: 'Diseño y perfilado' },
-  { icon: 'foot', label: 'Pedicuristas', detail: 'Cuidado de pies' },
-  { icon: 'brush', label: 'Maquillistas', detail: 'Maquillaje' }
+  { icon: 'nail-polish', label: 'Manicuristas', detail: 'Manos y uñas', active: true },
+  { icon: 'eye', label: 'Lashistas', detail: 'Pestañas', active: false },
+  { icon: 'brow', label: 'Cejas', detail: 'Diseño y perfilado', active: false },
+  { icon: 'foot', label: 'Pedicuristas', detail: 'Cuidado de pies', active: false },
+  { icon: 'brush', label: 'Maquillistas', detail: 'Maquillaje', active: false }
 ] as const;
 
 function PublicHero(){
@@ -45,7 +45,7 @@ function PublicExperience(){
   <section className="bf-public-section bf-category-section" aria-labelledby="bf-category-title">
    <div className="bf-public-section-head"><div><span className="bf-section-overline">ENCUENTRA TU ESPECIALIDAD</span><h2 id="bf-category-title">Explora por categoría</h2></div><a href="#/directory">Ver todas <Icon name="chevronRight" size={15}/></a></div>
    <div className="bf-category-grid">
-    {PUBLIC_CATEGORIES.map(category=><a className="bf-category-tile" href="#/directory" key={category.label}><span className="bf-category-symbol"><Icon name={category.icon as any} size={25} strokeWidth={1.65}/></span><span className="bf-category-name">{category.label}</span><span className="bf-category-detail">{category.detail}</span></a>)}
+    {PUBLIC_CATEGORIES.map(category=>{const content=<><span className="bf-category-symbol"><Icon name={category.icon as any} size={25} strokeWidth={1.65}/></span><span className="bf-category-name">{category.label}</span><span className="bf-category-detail">{category.detail}</span>{!category.active&&<span className="bf-category-status">Próximamente</span>}</>;return category.active?<a className="bf-category-tile" href="#/directory" key={category.label}>{content}</a>:<div className="bf-category-tile is-coming-soon" key={category.label} aria-disabled="true">{content}</div>})}
    </div>
   </section>
   <section className="bf-public-section bf-professionals-section" aria-labelledby="bf-professionals-title">
