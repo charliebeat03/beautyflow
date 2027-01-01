@@ -1,6 +1,6 @@
 import React from 'react';
 
-type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'sun'|'moon'|'monitor'|'eye'|'image'|'shield'|'log-out';
+type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'sun'|'moon'|'monitor'|'eye'|'image'|'shield'|'log-out'|'nail-polish'|'brow'|'foot'|'brush';
 
 const paths: Record<IconName, React.ReactNode> = {
   grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
@@ -33,6 +33,10 @@ const paths: Record<IconName, React.ReactNode> = {
   sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></>,
   moon: <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/>,
   monitor: <><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></>,
+  'nail-polish': <><path d="M9 3h6v4H9z"/><path d="M10 7v2H8.5A2.5 2.5 0 0 0 6 11.5v7A2.5 2.5 0 0 0 8.5 21h7a2.5 2.5 0 0 0 2.5-2.5v-7A2.5 2.5 0 0 0 15.5 9H14V7"/><path d="M9 14h6"/></>,
+  brow: <><path d="M3 13c2.2-4.1 5.1-6.1 9-6.1 2.2 0 4.1.7 5.7 2.1"/><path d="M5 15.5c2-2.3 4.3-3.5 7-3.5 2.1 0 4 .7 5.8 2"/><path d="M19 8.5 21 7"/></>,
+  foot: <><path d="M9.2 20.8c-2.7-.3-4.3-2.4-3.5-5.1.5-1.8 1.7-3.3 2.3-5.1.4-1.3.3-2.5.8-3.5.5-1.1 1.6-1.6 2.5-1.2 1 .4 1.3 1.5 1.1 2.8-.2 1.8-.2 3.2.8 4.1 1.2 1.1 3.4 1.6 4.1 3.3 1.1 2.8-1.2 5.2-4.2 5.1l-3.9-.4Z"/><circle cx="7.2" cy="5.3" r="1.1"/><circle cx="9.8" cy="3.5" r="1.05"/><circle cx="12.4" cy="3.2" r=".95"/><circle cx="14.7" cy="4.1" r=".85"/></>,
+  brush: <><path d="m14.8 4.2 5 5-8.7 8.7-5-5z"/><path d="m6.1 12.9-2 2c-1.1 1.1-1.3 2.8-.5 4.1.8 1.3 2.4 1.7 3.7.9l2-1.2"/><path d="m14.8 4.2 2-2 5 5-2 2"/></>,
   sparkles: <><path d="m12 3 1.2 4.8L18 9l-4.8 1.2L12 15l-1.2-4.8L6 9l4.8-1.2z"/><path d="m19 15 .6 2.4L22 18l-2.4.6L19 21l-.6-2.4L16 18l2.4-.6z"/></>
 };
 
