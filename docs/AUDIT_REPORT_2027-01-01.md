@@ -45,8 +45,9 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 | Profesional | Ajustes de negocio/cuenta | Parcial | `#/profile/edit` | Edición de perfil y ajustes de tema accesibles desde escritorio; no hay pantalla unificada de cuenta profesional móvil. |
 | Profesional | Notificaciones | Existe | `#/notifications` | Carga, error, leído/no leído, borrar y Push. |
 | Admin | Dashboard | Existe | `#/admin/dashboard` | Protegido en backend por SUPERADMIN. |
-| Admin | Operaciones | Existe | `#/admin/:section` | Usuarios, profesionales, suscripciones, pagos, planes, beneficios y feature flags. |
+| Admin | Operaciones | Existe | `#/admin/:section` | Usuarios, profesionales, solicitudes, suscripciones, pagos, planes, beneficios y feature flags. |
 | Admin | Auditoría | Existe | `#/audit` | Pantalla y controlador; guard SUPERADMIN. |
+| Admin | Solicitudes profesionales | Añadida en rama | `#/admin/requests` | Cola pendiente con aprobar/rechazar y motivo opcional; usa endpoints existentes protegidos por SUPERADMIN. |
 | Admin | Gestión testers | Existe | `#/admin/testers` | Pantalla y controladores; los privilegios de tester no elevan a admin. |
 
 ## 3. Causa raíz del flujo profesional (Fase 1)
@@ -75,6 +76,7 @@ La existencia de un componente no demuestra que todas sus acciones estén conect
 - `frontend/src/pages/Profile/ProfileEdit.tsx`: permite crear perfil si una cuenta PROFESIONAL aprobada llega sin perfil.
 - `frontend/src/App.tsx`: rutas onboarding/solicitud, guardas, carga de sesión, redirección de profesionales sin perfil y mensaje al intentar entrar en rutas ajenas.
 - `frontend/src/layouts/AppLayouts.tsx`: Home usa layout por rol y navegación móvil coherente.
+- `frontend/src/pages/Admin/ProfessionalRequests.tsx`: el flujo de solicitud ahora tiene una pantalla SUPERADMIN real para aprobar/rechazar; se añadió a la navegación desktop y móvil.
 
 ### Limitación operativa restante
 
