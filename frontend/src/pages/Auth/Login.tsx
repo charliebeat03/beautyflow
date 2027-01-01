@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { login } from '../../api'
+import { login, getMe } from '../../api'
 import Header from '../../components/Header'
 import Form, { FormField } from '../../components/Form'
 import Card from '../../components/Card'
@@ -22,8 +22,12 @@ export default function Login() {
     try {
       const result = await login(email, password)
       if (result.success) {
+        const session = await getMe()
+        const user = session?.data?.user
         show('Sesión iniciada correctamente', 'success')
-        window.location.hash = '#/'
+        if (user?.rol_nombre === 'SUPERADMIN') window.location.hash = '#/admin/dashboard'
+        else if (user?.rol_nombre === 'PROFESIONAL') window.location.hash = user.perfil_id ? '#/' : '#/onboarding'
+        else window.location.hash = '#/'
       } else {
         setError(result.message || 'Error al iniciar sesión')
       }
