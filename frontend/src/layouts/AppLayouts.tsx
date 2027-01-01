@@ -5,7 +5,7 @@ import PWAInstallPrompt from '../components/PWAInstallPrompt';
 
 export type AppRoute = { name: string; id?: string; slug?: string };
 
-type MobileLink = { key: string; label: string; href: string; icon: 'home'|'search'|'heart'|'user'|'calendar'|'clipboard'|'grid'|'users'|'wallet'|'sparkles' };
+type MobileLink = { key: string; label: string; href: string; icon: 'home'|'search'|'heart'|'user'|'calendar'|'clipboard'|'grid'|'users'|'wallet'|'sparkles'|'briefcase' };
 function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: string | null; isTester: boolean }) {
   let links: MobileLink[];
   if (role === 'SUPERADMIN') {
