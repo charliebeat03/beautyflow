@@ -5,21 +5,21 @@ import PWAInstallPrompt from '../components/PWAInstallPrompt';
 
 export type AppRoute = { name: string; id?: string; slug?: string };
 
-type MobileLink = { key: string; label: string; href: string; icon: 'home'|'search'|'heart'|'user'|'calendar'|'clipboard'|'grid'|'users'|'wallet'|'sparkles' };
+type MobileLink = { key: string; label: string; href: string; icon: 'home'|'search'|'heart'|'user'|'calendar'|'clipboard'|'grid'|'users'|'wallet'|'sparkles'|'briefcase' };
 function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: string | null; isTester: boolean }) {
   let links: MobileLink[];
   if (role === 'SUPERADMIN') {
     links = [
       { key: 'admin.dashboard', label: 'Panel', href: '#/admin/dashboard', icon: 'grid' },
-      { key: 'admin.users', label: 'Usuarios', href: '#/admin/users', icon: 'users' },
+      { key: 'admin.requests', label: 'Solicitudes', href: '#/admin/requests', icon: 'clipboard' },
       { key: 'admin.payments', label: 'Pagos', href: '#/admin/payments', icon: 'wallet' },
       { key: 'admin.features', label: 'Funciones', href: '#/admin/features', icon: 'sparkles' }
     ];
   } else if (role === 'PROFESIONAL') {
     links = [
-      { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
+      { key: 'home', label: 'Panel', href: '#/', icon: 'grid' },
       { key: 'calendar', label: 'Agenda', href: '#/calendar', icon: 'calendar' },
-      { key: 'reservations', label: 'Reservas', href: '#/reservations', icon: 'clipboard' },
+      { key: 'services', label: 'Servicios', href: '#/services', icon: 'briefcase' },
       { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
   } else if (role === 'TESTER') {
@@ -33,15 +33,14 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
       { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
-      { key: 'login', label: 'Entrar', href: '#/login', icon: 'user' },
-      { key: 'register', label: 'Profesional', href: '#/register', icon: 'sparkles' }
+      { key: 'login', label: 'Entrar', href: '#/login', icon: 'user' }
     ];
   } else {
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
-      { key: 'directory', label: 'Buscar', href: '#/directory', icon: 'search' },
-      { key: 'favorites', label: 'Favoritos', href: '#/favorites', icon: 'heart' },
-      { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
+      { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
+      { key: 'reservations', label: 'Reservas', href: '#/reservations', icon: 'calendar' },
+      { key: 'profile', label: 'Cuenta', href: '#/profile', icon: 'user' }
     ];
   }
   if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER') {
@@ -66,10 +65,9 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
 }
 
 function WorkspaceFrame({ children, route, role, variant, isTester = false }: { children: React.ReactNode; route: AppRoute; role: string | null; variant: string; isTester?: boolean }) {
-  const isHome = route.name === 'home' && role !== 'SUPERADMIN';
   return (
     <div className={`app-shell bf-layout-${variant} bf-route-${route.name}`}>
-      {!isHome && <header className="responsive-topbar"><Nav mobile/></header>}
+      <header className="responsive-topbar"><Nav mobile/></header>
       <div className="desktop-layout">
         <aside className="sidebar"><Nav desktop/></aside>
         <main className="main-panel" id="main-content">{children}</main>

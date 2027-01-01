@@ -34,6 +34,17 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
 const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map(v=>v.trim()).filter(Boolean);
+// SameSite=None is required by Render's cross-site deployment. Validate browser
+// origins on every mutation so credentialed cookies cannot be abused by CSRF.
+app.use((req, res, next) => {
+  if (['POST','PUT','PATCH','DELETE'].includes(req.method)) {
+    const origin = req.get('origin');
+    if (origin && !allowedOrigins.includes(origin)) {
+      return res.status(403).json({ success: false, message: 'Origen no autorizado' });
+    }
+  }
+  next();
+});
 app.use(cors({ origin: (origin, callback) => { if (!origin || allowedOrigins.includes(origin)) return callback(null, true); return callback(new Error('CORS origin not allowed')); }, credentials: true }));
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');

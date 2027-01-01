@@ -32,8 +32,13 @@ export async function getMyPendingRequest(usuarioId: string) {
 
 export async function listPendingRequests(limit = 100, offset = 0) {
   const result = await query(
-    `SELECT s.*, u.nombre, u.apellido, u.email
-     FROM solicitudes_profesional s JOIN usuarios u ON u.id = s.usuario_id
+    `SELECT s.*, u.nombre, u.apellido, u.email,
+            c.nombre AS categoria_nombre, m.nombre AS municipio_nombre, pr.nombre AS provincia_nombre
+     FROM solicitudes_profesional s
+     JOIN usuarios u ON u.id = s.usuario_id
+     LEFT JOIN categorias_profesionales c ON c.id = s.categoria_id
+     LEFT JOIN municipios m ON m.id = s.municipio_id
+     LEFT JOIN provincias pr ON pr.id = m.provincia_id
      WHERE s.estado = 'PENDIENTE'
      ORDER BY s.created_at ASC LIMIT $1 OFFSET $2`, [limit, offset]
   );

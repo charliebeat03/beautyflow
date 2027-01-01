@@ -7,6 +7,7 @@ import { useTheme } from '../../hooks/useTheme'
 import { useToast } from '../../components/Toast'
 
 export default function Register() {
+  const [accountType, setAccountType] = useState<'CLIENTE' | 'PROFESIONAL'>('CLIENTE')
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -35,8 +36,8 @@ export default function Register() {
     try {
       const result = await register(nombre, email, password)
       if (result.success) {
-        show('Cuenta creada correctamente', 'success')
-        window.location.hash = '#/'
+        show(accountType === 'PROFESIONAL' ? 'Cuenta creada. Completa tu solicitud profesional.' : 'Cuenta creada correctamente', 'success')
+        window.location.hash = accountType === 'PROFESIONAL' ? '#/professional-request' : '#/'
       } else {
         setError(result.message || 'Error al registrarse')
       }
@@ -68,6 +69,18 @@ export default function Register() {
         )}
 
         <form onSubmit={handleSubmit}>
+          <fieldset className="bf-register-role" disabled={loading}>
+            <legend>¿Cómo quieres usar BeautyFlow?</legend>
+            <label className={accountType === 'CLIENTE' ? 'selected' : ''}>
+              <input type="radio" name="accountType" value="CLIENTE" checked={accountType === 'CLIENTE'} onChange={() => setAccountType('CLIENTE')} />
+              <span><strong>Quiero reservar</strong><small>Descubrir profesionales y organizar mis citas.</small></span>
+            </label>
+            <label className={accountType === 'PROFESIONAL' ? 'selected' : ''}>
+              <input type="radio" name="accountType" value="PROFESIONAL" checked={accountType === 'PROFESIONAL'} onChange={() => setAccountType('PROFESIONAL')} />
+              <span><strong>Ofrezco servicios</strong><small>Solicitar un espacio profesional en BeautyFlow.</small></span>
+            </label>
+            {accountType === 'PROFESIONAL' && <p>Las cuentas profesionales se habilitan tras revisar la solicitud. Primero crearás una cuenta y después completarás los datos de tu negocio.</p>}
+          </fieldset>
           <FormField
             label="Nombre"
             type="text"
@@ -122,7 +135,7 @@ export default function Register() {
               opacity: loading ? 0.6 : 1
             }}
           >
-            {loading ? 'Registrando...' : 'Crear Cuenta'}
+            {loading ? 'Registrando...' : accountType === 'PROFESIONAL' ? 'Continuar con mi solicitud' : 'Crear Cuenta'}
           </button>
         </form>
 

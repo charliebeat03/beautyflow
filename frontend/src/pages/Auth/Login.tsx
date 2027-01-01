@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { login } from '../../api'
+import { login, getMe } from '../../api'
 import Header from '../../components/Header'
 import Form, { FormField } from '../../components/Form'
 import Card from '../../components/Card'
@@ -22,8 +22,22 @@ export default function Login() {
     try {
       const result = await login(email, password)
       if (result.success) {
+        const session = await getMe()
+        const user = session?.data?.user
         show('Sesión iniciada correctamente', 'success')
-        window.location.hash = '#/'
+        let requested = '';
+        try { requested = window.sessionStorage.getItem('beautyflow:return-to') || ''; window.sessionStorage.removeItem('beautyflow:return-to'); } catch {}
+        const role = user?.rol_nombre;
+        const allowedForRole = role === 'SUPERADMIN'
+          ? requested.startsWith('#/admin') || requested.startsWith('#/audit')
+          : role === 'PROFESIONAL'
+            ? user?.perfil_id && ['#/calendar','#/services','#/catalog','#/reservations','#/profile','#/profile/edit','#/notifications'].some(path => requested.startsWith(path))
+            : role === 'CLIENTE' || role === 'TESTER'
+              ? (['#/favorites','#/reservations','#/notifications','#/professional-request','#/directory','#/service','#/pro/'].some(path => requested.startsWith(path)) || requested === '#/profile' || (requested.startsWith('#/profile/') && !requested.startsWith('#/profile/edit')))
+              : false;
+        if (role === 'SUPERADMIN') window.location.hash = allowedForRole && requested ? requested : '#/admin/dashboard'
+        else if (role === 'PROFESIONAL') window.location.hash = user.perfil_id ? (allowedForRole && requested ? requested : '#/') : '#/onboarding'
+        else window.location.hash = allowedForRole && requested ? requested : '#/'
       } else {
         setError(result.message || 'Error al iniciar sesión')
       }

@@ -3,6 +3,7 @@ import { getMe, logout } from '../../api';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
+import ThemeToggle from '../../components/ThemeToggle';
 
 type AccountUser = {
   nombre?: string;
@@ -90,6 +91,8 @@ export default function ClientAccount({ role }: { role: string | null }) {
             {role === 'TESTER' && <a href="#/beta"><span><Icon name="sparkles" size={18}/></span><div><strong>Funciones beta</strong><small>Prueba las novedades habilitadas</small></div><Icon name="chevronRight" size={16}/></a>}
             <a href="#/notifications"><span><Icon name="bell" size={18}/></span><div><strong>Notificaciones</strong><small>Actualizaciones de tus citas</small></div><Icon name="chevronRight" size={16}/></a>
           </section>
+
+          <section className="bf-account-preferences" aria-labelledby="bf-account-preferences-title"><div><span className="bf-eyebrow">PREFERENCIAS</span><h2 id="bf-account-preferences-title">Apariencia</h2><p>Elige cómo quieres ver BeautyFlow.</p></div><ThemeToggle size="md" showLabel/></section>
 
           <div className="bf-account-footer">
             <p>¿Quieres salir de BeautyFlow en este dispositivo?</p>
