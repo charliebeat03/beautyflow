@@ -23,6 +23,7 @@ import SubscriptionManager from './pages/Subscription/PlanSelector';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminOperations from './pages/Admin/AdminOperations';
 import TestersManagement from './pages/Admin/TestersManagement';
+import NotFound from './pages/NotFound';
 import { ToastProvider } from './components/Toast';
 import { getMe } from './api';
 import { initSocket, disconnectSocket } from './lib/socket';
@@ -51,10 +52,11 @@ function parseHash(): Route {
   if(p[0]==='onboarding') return {name:'onboarding'};
   if(p[0]==='profile') return {name:'profile',id:p[1]};
   if(p[0]==='service') return {name:'service',id:p[1]};
-  return {name:p[0],id:p[1]};
+  const known = new Set(['profile','service','services','catalog','calendar','reservations','favorites','ratings','notifications','directory','subscription','admin','beta','audit','professional-request','onboarding']);
+  return known.has(p[0]) ? {name:p[0],id:p[1]} : {name:'not-found'};
 }
 
-const PUBLIC_ROUTES = new Set(['home','login','register','directory','service']);
+const PUBLIC_ROUTES = new Set(['home','login','register','directory','service','not-found']);
 function isPublicRoute(route: Route): boolean {
   return PUBLIC_ROUTES.has(route.name) || (route.name === 'profile' && Boolean(route.id || route.slug));
 }
@@ -135,6 +137,7 @@ function AppContent(){
 
   const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
+    route.name==='not-found'?<NotFound/>:
     route.name==='register'?<Register/>:
     route.name==='profile'?(route.id||route.slug||role==='PROFESIONAL'?<ProfileView slug={route.slug} id={route.id}/>:<ClientAccount role={role}/>):
     route.name==='profile.edit'||route.name==='onboarding'||route.name==='professional-request'?<ProfileEdit/>:
