@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BeautyFlow">
-  <defs>
-    <linearGradient id="bg" x1="36" y1="24" x2="476" y2="492" gradientUnits="userSpaceOnUse"><stop stop-color="#382746"/><stop offset=".58" stop-color="#69466F"/><stop offset="1" stop-color="#A36B83"/></linearGradient>
-    <linearGradient id="line" x1="140" y1="100" x2="380" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDFB"/><stop offset="1" stop-color="#F4DDE8"/></linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="132" fill="url(#bg)"/>
-  <path d="M166 116h126c62 0 94 82 42 123 66 31 51 153-39 153H166V116Z" fill="none" stroke="url(#line)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M166 256h122" fill="none" stroke="#F6C9D9" stroke-width="26" stroke-linecap="round"/>
-  <path d="M350 96l11 28 28 11-28 11-11 28-11-28-28-11 28-11 11-28Z" fill="#F7D9E5"/>
-  <path d="M130 395c38 25 76 36 115 33" fill="none" stroke="#E9B5CC" stroke-width="13" stroke-linecap="round" opacity=".9"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BeautyFlow"><defs><linearGradient id="bg" x1="36" y1="20" x2="470" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#34233D"/><stop offset=".58" stop-color="#75436D"/><stop offset="1" stop-color="#C12D9C"/></linearGradient><linearGradient id="letter" x1="145" y1="115" x2="372" y2="395" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#FCEAF5"/></linearGradient></defs><rect width="512" height="512" rx="132" fill="url(#bg)"/><path d="M118 111h142c78 0 119 38 119 99 0 34-17 61-47 77 42 13 65 44 65 88 0 75-51 113-141 113H118V111Z" fill="url(#letter)"/><path d="M188 172h68c35 0 54 16 54 45s-19 46-54 46h-68V172Zm0 151h70c45 0 68 17 68 52s-23 53-68 53h-70V323Z" fill="#75436D"/><path d="M355 94c18 0 33 15 33 33s-15 33-33 33-33-15-33-33 15-33 33-33Z" fill="#F6C5E7"/><path d="M355 108v38M336 127h38" stroke="#75436D" stroke-width="8" stroke-linecap="round"/><path d="M116 427c54 29 111 42 171 38" fill="none" stroke="#F3B6DE" stroke-width="12" stroke-linecap="round" opacity=".9"/></svg>
