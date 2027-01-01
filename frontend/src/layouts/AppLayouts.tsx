@@ -13,7 +13,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
       { key: 'admin.dashboard', label: 'Panel', href: '#/admin/dashboard', icon: 'grid' },
       { key: 'admin.users', label: 'Usuarios', href: '#/admin/users', icon: 'users' },
       { key: 'admin.payments', label: 'Pagos', href: '#/admin/payments', icon: 'wallet' },
-      { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
+      { key: 'admin.features', label: 'Funciones', href: '#/admin/features', icon: 'sparkles' }
     ];
   } else if (role === 'PROFESIONAL') {
     links = [
@@ -29,12 +29,19 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
       { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
       { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
+  } else if (!role) {
+    links = [
+      { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
+      { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
+      { key: 'login', label: 'Entrar', href: '#/login', icon: 'user' },
+      { key: 'register', label: 'Soy profesional', href: '#/register', icon: 'sparkles' }
+    ];
   } else {
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
       { key: 'directory', label: 'Buscar', href: '#/directory', icon: 'search' },
-      { key: 'favorites', label: 'Favoritos', href: role ? '#/favorites' : '#/login', icon: 'heart' },
-      { key: 'profile', label: 'Perfil', href: role ? '#/profile' : '#/login', icon: 'user' }
+      { key: 'favorites', label: 'Favoritos', href: '#/favorites', icon: 'heart' },
+      { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
   }
   if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER') {
