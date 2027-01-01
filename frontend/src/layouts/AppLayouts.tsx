@@ -68,7 +68,7 @@ function WorkspaceFrame({ children, route, role, variant, isTester = false }: { 
   const isHome = route.name === 'home' && role !== 'SUPERADMIN';
   return (
     <div className={`app-shell bf-layout-${variant} bf-route-${route.name}`}>
-      {!isHome && <header className="responsive-topbar"><Nav mobile/></header>}
+      <header className="responsive-topbar"><Nav mobile/></header>
       <div className="desktop-layout">
         <aside className="sidebar"><Nav desktop/></aside>
         <main className="main-panel" id="main-content">{children}</main>
