@@ -1,6 +1,5 @@
 import React,{useEffect,useState} from 'react';
 import Icon from './Icon';
-import ThemeToggle from './ThemeToggle';
 import {getMe,logout,getUnreadCount} from '../api';
 import {initSocket} from '../lib/socket';
 const logo='/brand/beautyflow-wordmark.svg';
@@ -14,7 +13,7 @@ export default function Nav({desktop=false,mobile=false}:{desktop?:boolean;mobil
  const isPro=role==='PROFESIONAL';
  const isAdmin=role==='SUPERADMIN';
  const testerActive=isTester;
- if(mobile)return <div className="bf-mobile-brand"><a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a><div className="bf-mobile-actions">{role&&role!=="SUPERADMIN"&&<a className="bf-mobile-notification-link" href="#/notifications" aria-label="Notificaciones"><Icon name="bell" size={18}/>{unread>0&&<span>{unread>99?"99+":unread}</span>}</a>}{!role&&<a className="bf-login-link" href="#/login">Entrar</a>}{name&&<span>{name}</span>}<ThemeToggle size="sm" showLabel={false}/></div></div>;
+ if(mobile)return <div className="bf-mobile-brand"><a className="brand" href="#/" aria-label="BeautyFlow"><img className="brand-logo" src={logo} alt="BeautyFlow"/></a><div className="bf-mobile-actions">{role&&role!=="SUPERADMIN"&&<a className="bf-mobile-notification-link" href="#/notifications" aria-label="Notificaciones"><Icon name="bell" size={18}/>{unread>0&&<span>{unread>99?"99+":unread}</span>}</a>}{name&&<span>{name}</span>}</div></div>;
  if(!desktop)return null;
  const links:LinkItem[]=isAdmin?[]:isPro?[
   {path:'',label:'Resumen',icon:'grid'},{path:'calendar',label:'Calendario',icon:'calendar'},{path:'reservations',label:'Reservas',icon:'clipboard'},{path:'services',label:'Servicios',icon:'briefcase'},{path:'catalog',label:'Mi catálogo',icon:'image'},{path:'ratings',label:'Valoraciones',icon:'star'},{path:'subscription',label:'Suscripción',icon:'wallet'},{path:'profile/edit',label:'Mi perfil',icon:'settings'},{path:'notifications',label:'Avisos',icon:'bell'}
