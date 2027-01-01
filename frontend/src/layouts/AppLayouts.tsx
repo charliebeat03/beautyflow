@@ -17,9 +17,9 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
     ];
   } else if (role === 'PROFESIONAL') {
     links = [
-      { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
+      { key: 'home', label: 'Panel', href: '#/', icon: 'grid' },
       { key: 'calendar', label: 'Agenda', href: '#/calendar', icon: 'calendar' },
-      { key: 'reservations', label: 'Reservas', href: '#/reservations', icon: 'clipboard' },
+      { key: 'services', label: 'Servicios', href: '#/services', icon: 'briefcase' },
       { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
   } else if (role === 'TESTER') {
@@ -33,15 +33,14 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
       { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
-      { key: 'login', label: 'Entrar', href: '#/login', icon: 'user' },
-      { key: 'register', label: 'Profesional', href: '#/register', icon: 'sparkles' }
+      { key: 'login', label: 'Entrar', href: '#/login', icon: 'user' }
     ];
   } else {
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
-      { key: 'directory', label: 'Buscar', href: '#/directory', icon: 'search' },
-      { key: 'favorites', label: 'Favoritos', href: '#/favorites', icon: 'heart' },
-      { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
+      { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
+      { key: 'reservations', label: 'Reservas', href: '#/reservations', icon: 'calendar' },
+      { key: 'profile', label: 'Cuenta', href: '#/profile', icon: 'user' }
     ];
   }
   if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER') {
