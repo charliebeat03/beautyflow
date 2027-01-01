@@ -1012,7 +1012,7 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 
 /* Audit follow-up: role-aware registration, clean hero crop, accessible settings and responsive polish. */
 .bf-public-hero-photo{position:relative;overflow:hidden;min-width:0;aspect-ratio:1.45;background:var(--surface-2)}
-.bf-public-hero-photo img{display:block;width:200%;max-width:none;height:100%;object-fit:cover;object-position:top right;transform:translateX(-50%);filter:none}
+.bf-public-hero-photo img{display:block;width:200%;max-width:none;height:164%;object-fit:fill;object-position:top right;transform:translateX(-50%);filter:none}
 .bf-public-hero h1{letter-spacing:-.015em;line-height:1.12;font-family:Georgia,"Times New Roman",serif}
 .bf-public-eyebrow,.bf-public-note,.bf-photo-caption{display:none!important}
 .bf-public-actions{align-items:center;flex-wrap:wrap;gap:10px}
@@ -1041,7 +1041,7 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 .bf-account-preferences .bf-theme-control{flex:none}
 @media(max-width:760px){
  .bf-public-hero-photo{aspect-ratio:1.5;height:auto;min-height:0}
- .bf-public-hero-photo img{width:200%;height:100%;object-position:top right;transform:translateX(-50%)}
+ .bf-public-hero-photo img{width:200%;height:164%;object-fit:fill;object-position:top right;transform:translateX(-50%)}
  .bf-category-grid{margin-right:-16px;padding-right:16px}
  .bf-category-tile{flex-basis:104px;min-height:104px}
  .bf-category-detail{display:block;font-size:9px}
