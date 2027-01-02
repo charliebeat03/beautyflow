@@ -37,17 +37,17 @@ export async function register(req: Request, res: Response) {
     return res.status(400).json({ success: false, message: parsed.error.message });
   }
 
-  const { nombre, apellido, email, telefono, password } = parsed.data;
+  const { nombre, apellido, email, telefono, password, accountType } = parsed.data;
   const existing = await authService.findUserByEmail(email);
   if (existing) return res.status(409).json({ success: false, message: 'Email already registered' });
 
-  const role = await authService.findRoleByName('CLIENTE');
+  const role = await authService.findRoleByName(accountType === 'PROFESIONAL' ? 'PROFESIONAL' : 'CLIENTE');
   const userId=randomUUID();
   let user;
   try {
-    user = await runWithDbContext({userId,role:'CLIENTE'},()=>authService.createUser({
-      id:userId,nombre, apellido, email, telefono, password, rol_id: role?.id || null
-    }));
+    user = await runWithDbContext({userId,role:accountType},()=>accountType === 'PROFESIONAL'
+      ? authService.createProfessionalAccount({id:userId,nombre,apellido,email,telefono,password,rol_id:role?.id})
+      : authService.createUser({id:userId,nombre,apellido,email,telefono,password,rol_id:role?.id||null}));
   } catch (error: any) {
     if (error?.code === '23505') {
       return res.status(409).json({ success: false, message: 'Email already registered' });
@@ -58,7 +58,7 @@ export async function register(req: Request, res: Response) {
   const payload = { sub: user.id, email: user.email, role: role?.nombre || 'CLIENTE' };
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken(payload);
-  await runWithDbContext({userId:user.id,role:'CLIENTE'},()=>authService.saveRefreshToken(user.id, refreshToken, getTokenExpiryIso(refreshToken)));
+  await runWithDbContext({userId:user.id,role:role?.nombre||'CLIENTE'},()=>authService.saveRefreshToken(user.id, refreshToken, getTokenExpiryIso(refreshToken)));
 
   const cookieOptions = getCookieOptions();
   res.cookie('accessToken', accessToken, cookieOptions as any);
