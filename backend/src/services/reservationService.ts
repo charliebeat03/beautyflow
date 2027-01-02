@@ -39,7 +39,7 @@ export async function createReservation(data: {
     const inserted = await client.query(
       `INSERT INTO reservas
        (cliente_id, profesional_id, perfil_id, servicio_id, disponibilidad_id, estado, notas, foto_referencia, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,'CONFIRMADA',$6,$7,now(),now())
+       VALUES ($1,$2,$3,$4,$5,'PENDIENTE',$6,$7,now(),now())
        RETURNING *`,
       [data.cliente_id, slot.profesional_id, slot.perfil_id, data.servicio_id || null, data.disponibilidad_id, data.notas || null, data.foto_referencia || null]
     );
@@ -92,8 +92,8 @@ export async function createReservation(data: {
 
   const clientPayload = {
     ...reservationPayload,
-    titulo: 'Reserva confirmada',
-    mensaje: 'Tu reserva de ' + serviceName + ' para ' + dateTime + ' fue confirmada.',
+    titulo: 'Solicitud de reserva recibida',
+    mensaje: 'Tu solicitud de ' + serviceName + ' para ' + dateTime + ' fue enviada. Te avisaremos cuando el profesional responda.',
     url: '/#/reservations'
   };
   try {
