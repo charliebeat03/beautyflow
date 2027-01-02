@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import Icon from '../../components/Icon';
-import {createAvailability,getAvailability,getMe,deleteAvailability,updateAvailability} from '../../api';
+import {createAvailability,getMyAvailability,getMe,deleteAvailability,updateAvailability,getWeeklySchedule,saveWeeklySchedule,addDayOff} from '../../api';
 import {useToast} from '../../components/Toast';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
@@ -24,6 +24,8 @@ export default function CalendarView(){
  const [end,setEnd]=useState('10:00');
  const [editingId,setEditingId]=useState('');
  const [busyId,setBusyId]=useState('');
+ const [weeklyDays,setWeeklyDays]=useState<number[]>([1,2,3,4,5]);
+ const [weeklyStart,setWeeklyStart]=useState('09:00'),[weeklyEnd,setWeeklyEnd]=useState('17:00'),[slotMinutes,setSlotMinutes]=useState(60),[weeklySaving,setWeeklySaving]=useState(false);
  const {show}=useToast();
  const today=dateKey(new Date());
  const isPast=selectedDate<today;
@@ -31,13 +33,14 @@ export default function CalendarView(){
  const load=useCallback(async(id=profileId,date=selectedDate)=>{
   if(!id)return;
   setLoading(true);setError('');
-  try{const result=await getAvailability(id,date);setSlots(normalizeSlots(result))}
+  try{const result=await getMyAvailability(id,date);setSlots(normalizeSlots(result))}
   catch(e:any){setError(e?.message||'No se pudo cargar la disponibilidad')}
   finally{setLoading(false)}
  },[profileId,selectedDate]);
 
  useEffect(()=>{let active=true;getMe().then((r:any)=>{if(!active)return;const id=r?.data?.user?.perfil_id||'';setProfileId(id);if(!id){setLoading(false);setError('Tu cuenta todavía no tiene un perfil profesional asociado.');}}).catch((e:any)=>{if(active){setLoading(false);setError(e?.message||'No se pudo identificar tu perfil')}});return()=>{active=false}},[]);
  useEffect(()=>{if(profileId)load(profileId,selectedDate)},[profileId,selectedDate,load]);
+ useEffect(()=>{if(!profileId)return;let active=true;getWeeklySchedule(profileId).then((r:any)=>{if(!active)return;const rows=Array.isArray(r)?r:r?.data||[];if(rows.length){setWeeklyDays([...new Set(rows.map((x:any)=>Number(x.dia_semana)))]);setWeeklyStart(String(rows[0].hora_inicio).slice(0,5));setWeeklyEnd(String(rows[0].hora_fin).slice(0,5));setSlotMinutes(Number(rows[0].duracion_slot_minutos)||60)}}).catch(()=>{});return()=>{active=false}},[profileId]);
 
  const week=useMemo(()=>{const selected=fromKey(selectedDate);const day=(selected.getDay()+6)%7;const monday=new Date(selected);monday.setDate(selected.getDate()-day);return Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return dateKey(d)})},[selectedDate]);
  const activeSlots=slots.filter(s=>String(s.estado||'DISPONIBLE').toUpperCase()==='DISPONIBLE').length;
@@ -57,6 +60,8 @@ export default function CalendarView(){
   }catch(e:any){show(e?.message||'No se pudo guardar el horario. Comprueba que no coincida con otro.','error')}
   finally{setSaving(false)}
  }
+ async function saveWeekly(e:React.FormEvent){e.preventDefault();if(!profileId||!weeklyDays.length||weeklyStart>=weeklyEnd)return;setWeeklySaving(true);try{const entries=weeklyDays.map(dia_semana=>({dia_semana,hora_inicio:weeklyStart,hora_fin:weeklyEnd,duracion_slot_minutos:slotMinutes}));await saveWeeklySchedule(profileId,entries);show('Agenda semanal guardada. Se generaron horarios para las próximas seis semanas.','success');await load(profileId,selectedDate)}catch(e:any){show(e?.message||'No se pudo guardar la agenda semanal.','error')}finally{setWeeklySaving(false)}}
+ async function markDayOff(){if(!profileId)return;if(!window.confirm('¿Marcar este día como libre? No se puede hacer si ya tiene reservas.'))return;try{await addDayOff(profileId,selectedDate);show('Día libre registrado.','success');await load(profileId,selectedDate)}catch(e:any){show(e?.message||'No se pudo marcar el día libre.','error')}}
  async function removeSlot(slot:Slot){
   if(!window.confirm('¿Eliminar este horario disponible?'))return;
   setBusyId(slot.id);
@@ -67,6 +72,7 @@ export default function CalendarView(){
 
  return <div className="bf-page bf-calendar-page">
   <PageHeader eyebrow="MI ESTUDIO" title="Calendario y disponibilidad" description="Organiza tus horarios y consulta de un vistazo la jornada seleccionada." action={{label:"Ver reservas",href:"#/reservations",variant:"secondary"}}/>
+  <section className="bf-calendar-panel bf-weekly-template"><div className="bf-calendar-heading"><div><span className="bf-calendar-eyebrow">HORARIO HABITUAL</span><h2>Disponibilidad semanal</h2><p>BeautyFlow crea horarios reales con anticipación para que tus clientes reserven solo espacios libres.</p></div></div><form onSubmit={saveWeekly} className="bf-weekly-form"><div className="bf-weekday-checks">{['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map((label,index)=><label key={label}><input type="checkbox" checked={weeklyDays.includes(index)} onChange={e=>setWeeklyDays(v=>e.target.checked?[...v,index]:v.filter(x=>x!==index))}/><span>{label}</span></label>)}</div><div className="bf-weekly-fields"><label>Desde<input type="time" value={weeklyStart} onChange={e=>setWeeklyStart(e.target.value)}/></label><label>Hasta<input type="time" value={weeklyEnd} onChange={e=>setWeeklyEnd(e.target.value)}/></label><label>Duración de cada cita<select value={slotMinutes} onChange={e=>setSlotMinutes(Number(e.target.value))}><option value={30}>30 minutos</option><option value={45}>45 minutos</option><option value={60}>1 hora</option><option value={90}>1 hora 30 min</option><option value={120}>2 horas</option></select></label></div><button className="bf-button bf-button-primary" disabled={weeklySaving||!weeklyDays.length}>{weeklySaving?'Guardando…':'Guardar horario semanal'}</button></form></section>
   <section className="bf-calendar-overview" aria-label="Resumen de disponibilidad">
    <div><span>Fecha seleccionada</span><strong>{formatDay(selectedDate,{weekday:'long',day:'numeric',month:'long'})}</strong></div>
    <div><span>Horarios disponibles</span><strong>{loading?'…':activeSlots}</strong></div>
@@ -77,7 +83,7 @@ export default function CalendarView(){
     <div><span className="bf-calendar-eyebrow">TU AGENDA</span><h2>{formatDay(selectedDate,{month:'long',year:'numeric'})}</h2></div>
     <div className="bf-calendar-controls">
      <button type="button" className="bf-icon-control" aria-label="Día anterior" onClick={()=>setSelectedDate(v=>shiftDate(v,-1))}>‹</button>
-     <button type="button" className="bf-button bf-button-secondary" onClick={()=>setSelectedDate(today)}>Hoy</button>
+     <button type="button" className="bf-button bf-button-secondary" onClick={()=>setSelectedDate(today)}>Hoy</button><button type="button" className="bf-button bf-button-secondary" onClick={markDayOff}>Marcar día libre</button>
      <button type="button" className="bf-icon-control" aria-label="Día siguiente" onClick={()=>setSelectedDate(v=>shiftDate(v,1))}>›</button>
     </div>
    </div>
