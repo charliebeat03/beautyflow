@@ -5,7 +5,7 @@ import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
 import ThemeToggle from '../../components/ThemeToggle';
-import hero from '../../assets/hero/hero-home.webp';
+import hero from '../../assets/defaults/default-cover.png.jpg';
 import defaultUser from '../../assets/defaults/default-user.jpg';
 
 const API_BASE=(import.meta.env.VITE_API_BASE||'http://localhost:3000').replace(/\/$/,'');
