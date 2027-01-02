@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.VITE_API_BASE || 'http://localhost:3000').replace(/\/$/, '');
+const BASE = (import.meta.env.VITE_API_BASE ?? (import.meta.env.DEV ? 'http://localhost:3000' : '')).replace(/\/$/, '');
 
 async function apiCall(method: string, endpoint: string, body?: unknown, retry = true): Promise<any> {
   const options: RequestInit = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'include' };
