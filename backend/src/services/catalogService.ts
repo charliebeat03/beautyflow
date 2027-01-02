@@ -2,9 +2,9 @@ import { query } from '../db/index';
 
 export async function createCatalogItem(perfil_id: string, data: any) {
   const res = await query(
-    `INSERT INTO catalogo (perfil_id, titulo, descripcion, precio_estimado, creado_por, created_at, updated_at)
-     VALUES ($1,$2,$3,$4,$5, now(), now()) RETURNING *`,
-    [perfil_id, data.titulo, data.descripcion ?? null, data.precio_estimado ?? null, data.creado_por || null]
+    `INSERT INTO catalogo (perfil_id, titulo, descripcion, precio_estimado, creado_por, orden, created_at, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6, now(), now()) RETURNING *`,
+    [perfil_id, data.titulo, data.descripcion ?? null, data.precio_estimado ?? null, data.creado_por || null, data.orden ?? 0]
   );
   return res.rows[0];
 }
@@ -12,10 +12,10 @@ export async function createCatalogItem(perfil_id: string, data: any) {
 export async function updateCatalogItem(id: string, perfil_id: string, data: any) {
   const res = await query(
     `UPDATE catalogo
-     SET titulo=$3, descripcion=$4, precio_estimado=$5, updated_at=now()
+     SET titulo=$3, descripcion=$4, precio_estimado=$5, orden=COALESCE($6,orden), updated_at=now()
      WHERE id=$1 AND perfil_id=$2
      RETURNING *`,
-    [id, perfil_id, data.titulo, data.descripcion ?? null, data.precio_estimado ?? null]
+    [id, perfil_id, data.titulo, data.descripcion ?? null, data.precio_estimado ?? null, data.orden ?? null]
   );
   return res.rows[0];
 }
@@ -69,7 +69,7 @@ export async function listCatalogByProfile(perfil_id: string, publicOnly = true)
      JOIN perfiles_profesionales p ON p.id = c.perfil_id
      WHERE c.perfil_id = $1 ${visibilityFilter}
      GROUP BY c.id
-     ORDER BY c.created_at DESC`,
+     ORDER BY c.orden ASC,c.created_at DESC`,
     [perfil_id]
   );
   return res.rows;
