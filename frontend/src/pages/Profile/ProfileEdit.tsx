@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {getMe,getMyProfile,saveProfile,createProfessionalRequest,createProfessionalProfile,getMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar} from '../../api';
+import {getMe,getMyProfile,saveProfile,createProfessionalRequest,createProfessionalProfile,getMyProfessionalRequest,submitMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar} from '../../api';
 import {useToast} from '../../components/Toast';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
@@ -30,7 +30,7 @@ export default function ProfileEdit(){
   setCategorias(Array.isArray(cs)?cs:cs?.categorias||[]);
   setAvatar(me?.data?.user?.foto_perfil||'');
   const pid=me?.data?.user?.perfil_id;
-  if(pid){const r=await getMyProfile();if(!active)return;const p=r?.data||r;setId(pid);setNombre(p.nombre_negocio||'');setDescripcion(p.descripcion||'');setWhatsapp(p.whatsapp||'');setCover(p.foto_portada||'');setCategoria(p.categoria_id||'');setProvincia(p.provincia_id||'');setMunicipio(p.municipio_id||'')}
+  if(pid){const r=await getMyProfile();if(!active)return;const p=r?.data||r;setId(pid);setNombre(p.nombre_negocio||'');setDescripcion(p.descripcion||'');setWhatsapp(p.whatsapp||'');setCover(p.foto_portada||'');setCategoria(p.categoria_id||'');setProvincia(p.provincia_id||'');setMunicipio(p.municipio_id||'');const q=await getMyProfessionalRequest().catch(()=>null);if(!active)return;setRequestStatus(q?.data?.estado||q?.estado||p.estado_publicacion||null)}
   else{const q=await getMyProfessionalRequest().catch(()=>null);if(!active)return;setRequestStatus(q?.data?.estado||q?.estado||null)}
  }catch(e:any){if(active)setLoadError(e?.message||'No se pudo cargar tu información')}finally{if(active)setLoading(false)}})();return()=>{active=false}},[]);
  useEffect(()=>{if(!provincia){setMunicipios([]);return}let active=true;getMunicipios(provincia).then((r:any)=>{if(active)setMunicipios(Array.isArray(r)?r:r?.municipios||[])}).catch((e:any)=>{if(active)show(e?.message||'No se pudieron cargar los municipios','error')});return()=>{active=false}},[provincia]);
@@ -43,6 +43,18 @@ export default function ProfileEdit(){
   try{const result=await uploadImage(file);const url=imageUrl(result?.url||'');if(!url)throw new Error('El servidor no devolvió la dirección de la imagen');if(kind==='cover')setCover(url);else setAvatar(url);show(kind==='cover'?'Portada actualizada':'Foto de perfil actualizada','success')}
   catch(e:any){show(e?.message||'No se pudo subir la imagen','error')}
   finally{setBusy(false)}
+ }
+ async function submitForReview(){
+  if(!id){show('Guarda primero tu perfil profesional.','error');return}
+  if(!nombre.trim()||!categoria||!municipio||!whatsapp.trim()){show('Completa nombre del negocio, especialidad, municipio y WhatsApp.','error');return}
+  setSaving(true);
+  try{
+   await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria,municipio_id:municipio,foto_portada:cover||undefined});
+   const result=await submitMyProfessionalRequest();
+   setRequestStatus(result?.data?.estado||'PENDIENTE');
+   show('Tu perfil se envió al equipo para revisión.','success');
+  }catch(e:any){show(e?.message||'No se pudo enviar el perfil a revisión.','error')}
+  finally{setSaving(false)}
  }
  async function submit(e:React.FormEvent){
   e.preventDefault();if(!nombre.trim()){show('El nombre del negocio es obligatorio','error');return}
@@ -59,7 +71,9 @@ export default function ProfileEdit(){
  if(loadError)return <div className="bf-page"><PageHeader eyebrow="MI ESTUDIO" title="Mi perfil profesional"/><StatePanel kind="error" title="No se pudo cargar el perfil" description={loadError} actionLabel="Volver a intentar" onAction={()=>window.location.reload()}/></div>;
  return <div className="bf-page bf-profile-edit-page">
   <PageHeader eyebrow="MI ESTUDIO" title={id?'Editar perfil profesional':role==='PROFESIONAL'?'Completar perfil profesional':'Solicitar perfil profesional'} description={role==='PROFESIONAL'?'Completa la información básica de tu negocio para empezar a gestionar tus servicios.':'Cuida la primera impresión: esta información ayuda a tus clientas a conocerte y encontrarte.'} action={id?{label:"Ver perfil público",href:'#/profile',variant:'secondary'}:undefined}/>
-  {!id&&role!=='PROFESIONAL'&&requestStatus&&<div className="bf-profile-request-status"><span className="bf-profile-status-dot"/><div><strong>Solicitud {requestStatus.toLowerCase()}</strong><p>Tu solicitud ya está registrada. Puedes revisar o completar la información mientras se procesa.</p></div></div>}
+  {!id&&role!=='PROFESIONAL'&&requestStatus&&<div className="bf-profile-request-status"><div><strong>Solicitud {requestStatus.toLowerCase()}</strong><p>Tu solicitud ya está registrada.</p></div></div>}
+  {role==='PROFESIONAL'&&id&&<section className="bf-profile-request-status" aria-live="polite"><div><strong>{requestStatus==='PENDIENTE'?'Perfil enviado a revisión':requestStatus==='PUBLICADO'?'Perfil aprobado y publicado':requestStatus==='RECHAZADA'?'El perfil necesita cambios':'Perfil en borrador'}</strong><p>{requestStatus==='PENDIENTE'?'El perfil no aparece en el directorio mientras el equipo lo revisa.':requestStatus==='PUBLICADO'?'Tu perfil puede recibir visitas y reservas.':requestStatus==='RECHAZADA'?'Revisa los datos y vuelve a enviarlo.':'Completa los datos y envíalo cuando esté listo. El perfil seguirá privado hasta su aprobación.'}</p></div>{['BORRADOR','RECHAZADA'].includes(requestStatus||'')&&<button type="button" className="bf-button bf-button-primary" onClick={submitForReview} disabled={saving}>Enviar a revisión</button>}</section>}
+
   <form onSubmit={submit} className="bf-profile-edit-form">
    <section className="bf-profile-edit-card">
     <div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">IDENTIDAD VISUAL</span><h2>Las imágenes de tu estudio</h2><p>Usa fotografías claras y actuales. JPG, PNG o WebP, máximo 5 MB cada una.</p></div></div>
