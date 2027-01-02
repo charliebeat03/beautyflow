@@ -153,7 +153,7 @@ function AppContent(){
   }
   if(protectedRoute && !allowed) return <PublicLayout route={route} role={role} isTester={isTester}><main className="bf-page bf-session-check" role="status"><h1>Redirigiendo a tu espacio…</h1></main></PublicLayout>;
 
-  const page = <RouteErrorBoundary>{route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
+  const page = <RouteErrorBoundary key={route.name+':'+(route.id||route.slug||'')}>{route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='not-found'?<NotFound/>:
     route.name==='register'?<Register/>:
