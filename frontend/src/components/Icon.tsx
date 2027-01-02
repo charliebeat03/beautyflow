@@ -1,6 +1,6 @@
 import React from 'react';
 
-type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'sun'|'moon'|'monitor'|'eye'|'image'|'shield'|'log-out'|'nail-polish'|'brow'|'foot'|'brush';
+type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'sun'|'moon'|'monitor'|'eye'|'eye-off'|'image'|'shield'|'log-out'|'nail-polish'|'brow'|'foot'|'brush';
 
 const paths: Record<IconName, React.ReactNode> = {
   grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
@@ -26,6 +26,7 @@ const paths: Record<IconName, React.ReactNode> = {
   plus: <><path d="M12 5v14M5 12h14"/></>,
   check: <path d="m5 12 4 4L19 6"/>,
   close: <><path d="m6 6 12 12M18 6 6 18"/></>,
+  'eye-off': <><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6 0 9.5 7 9.5 7a16 16 0 0 1-3 3.8M6.2 6.2C3.9 7.8 2.5 12 2.5 12s3.5 7 9.5 7c1.4 0 2.6-.3 3.7-.9"/></>,
   eye: <><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5z"/><circle cx="12" cy="12" r="2.5"/></>,
   image: <><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></>,
   shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/></>,
