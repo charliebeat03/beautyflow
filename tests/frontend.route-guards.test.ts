@@ -65,7 +65,7 @@ describe('frontend route access policy', () => {
     expect(styles).toContain("grid-template-columns:repeat(4,minmax(0,1fr))");
     expect(layouts).toContain("key: 'admin.features'");
     expect(layouts).toContain('<MobileRouteNav route={route} role={role} isTester={isTester}/>');
-    expect(nav).toContain("if(testerActive&&!isAdmin) links.push({path:'beta',label:'Programa beta',icon:'sparkles'})");
+    expect(nav).toContain("if(testerActive&&!isAdmin) links.push({path:'beta',label:'Programa beta',icon:'shield'})");
   });
 
   it('uses restrained Liquid Glass, ambient gradients and reduced-motion fallbacks', () => {
