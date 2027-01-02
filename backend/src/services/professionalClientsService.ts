@@ -5,10 +5,9 @@ export async function listProfessionalClients(professionalId:string,profileId:st
   `SELECT u.id,u.nombre,u.apellido,u.telefono,u.foto_perfil,
     COUNT(DISTINCT r.id)::int AS total_reservas,
     MAX(r.created_at) AS ultima_reserva,
-    COALESCE(json_agg(json_build_object('id',n.id,'nota',n.nota,'created_at',n.created_at) ORDER BY n.created_at DESC) FILTER(WHERE n.id IS NOT NULL),'[]'::json) AS notas
+    COALESCE((SELECT json_agg(json_build_object('id',n2.id,'nota',n2.nota,'created_at',n2.created_at) ORDER BY n2.created_at DESC) FROM notas_clientes n2 WHERE n2.cliente_id=u.id AND n2.perfil_id=$2),'[]'::json) AS notas
    FROM reservas r
    JOIN usuarios u ON u.id=r.cliente_id
-   LEFT JOIN notas_clientes n ON n.cliente_id=u.id AND n.perfil_id=$2
    WHERE r.profesional_id=$1 AND r.perfil_id=$2
    GROUP BY u.id
    ORDER BY MAX(r.created_at) DESC NULLS LAST,u.nombre ASC`,
