@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTheme } from '../hooks/useTheme';
+import Icon from './Icon';
 
 interface FormFieldProps {
   label?: string;
@@ -21,6 +22,8 @@ interface FormProps {
 
 function FormField({ label, type = 'text', placeholder, value, onChange, error, required, disabled }: FormFieldProps) {
   const { theme } = useTheme();
+  const [showPassword,setShowPassword] = useState(false);
+  const passwordField = type === 'password';
 
   return (
     <div style={{ marginBottom: 16 }}>
@@ -36,15 +39,16 @@ function FormField({ label, type = 'text', placeholder, value, onChange, error, 
           {label} {required && <span style={{ color: theme.colors.error }}>*</span>}
         </label>
       )}
+      <div style={{position:'relative'}}>
       <input
-        type={type}
+        type={passwordField && showPassword ? 'text' : type}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         style={{
           width: '100%',
-          padding: '10px 12px',
+          padding: passwordField ? '10px 44px 10px 12px' : '10px 12px',
           borderRadius: 8,
           border: error ? `2px solid ${theme.colors.error}` : `1px solid ${theme.colors.border}`,
           fontSize: 14,
@@ -66,6 +70,8 @@ function FormField({ label, type = 'text', placeholder, value, onChange, error, 
           }
         }}
       />
+      {passwordField && <button type="button" aria-label={showPassword?'Ocultar contraseña':'Mostrar contraseña'} aria-pressed={showPassword} disabled={disabled} onMouseDown={e=>e.preventDefault()} onClick={()=>setShowPassword(v=>!v)} style={{position:'absolute',right:8,top:'50%',transform:'translateY(-50%)',width:36,height:36,display:'grid',placeItems:'center',border:0,background:'transparent',color:theme.colors.textSecondary,cursor:'pointer'}}><Icon name={showPassword?'eye-off':'eye'} size={18}/></button>}
+      </div>
       {error && (
         <p style={{ marginTop: 4, fontSize: 12, color: theme.colors.error, margin: '4px 0 0 0', transition: `color ${theme.transition}` }}>
           {error}
