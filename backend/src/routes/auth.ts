@@ -14,6 +14,7 @@ router.post('/auth/login', loginLimiter, controller.login);
 router.post('/auth/refresh', authLimiter, controller.refresh);
 router.post('/auth/logout', controller.logout);
 router.get('/auth/me', authMiddleware, controller.me);
+router.get('/auth/socket-token', authMiddleware, controller.socketToken);
 router.patch('/auth/me', authMiddleware, controller.updateMyAccount);
 router.put('/auth/me/avatar', authMiddleware, controller.updateMyAvatar);
 router.delete('/auth/account', authMiddleware, controller.deleteAccount);
