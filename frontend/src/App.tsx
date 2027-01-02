@@ -13,6 +13,7 @@ import ProfileEdit from './pages/Profile/ProfileEdit';
 import ServiceDetail from './pages/Service/ServiceDetail';
 import ServicesManager from './pages/Service/ServicesManager';
 import CatalogManager from './pages/Catalog/CatalogManager';
+import ProfessionalClients from './pages/Clients/ProfessionalClients';
 import CalendarView from './pages/Calendar/CalendarView';
 import ReservationsList from './pages/Reservations/ReservationsList';
 import BetaFeatures from './pages/Testers/BetaFeatures';
@@ -57,7 +58,7 @@ function parseHash(): Route {
   if(p[0]==='onboarding') return {name:'onboarding'};
   if(p[0]==='profile') return {name:'profile',id:p[1]};
   if(p[0]==='service') return {name:'service',id:p[1]};
-  const known = new Set(['profile','service','services','catalog','calendar','reservations','favorites','ratings','notifications','directory','subscription','admin','beta','audit','professional-request','onboarding']);
+  const known = new Set(['profile','service','services','catalog','clients','calendar','reservations','favorites','ratings','notifications','directory','subscription','admin','beta','audit','professional-request','onboarding']);
   return known.has(p[0]) ? {name:p[0],id:p[1]} : {name:'not-found'};
 }
 
@@ -73,7 +74,7 @@ function canAccessRoute(route: Route, role: string | null, isTester = false): bo
   if (!role) return false;
   if (route.name === 'admin' || route.name === 'audit') return role === 'SUPERADMIN';
   if (route.name === 'beta') return isTester || role === 'SUPERADMIN';
-  if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
+  if (route.name === 'calendar' || route.name === 'services' || route.name === 'catalog' || route.name === 'clients' || route.name === 'ratings' || route.name === 'subscription' || route.name === 'profile.edit') {
     return role === 'PROFESIONAL';
   }
   if (route.name === 'favorites') return role === 'CLIENTE';
@@ -164,6 +165,7 @@ function AppContent(){
     route.name==='service'?<ServiceDetail id={route.id}/>:
     route.name==='services'?<ServicesManager/>:
     route.name==='catalog'?<CatalogManager/>:
+    route.name==='clients'?<ProfessionalClients/>:
     route.name==='calendar'?<CalendarView/>:
     route.name==='reservations'?<ReservationsList/>:
     route.name==='favorites'?<FavoritesList/>:
