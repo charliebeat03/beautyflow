@@ -14,7 +14,7 @@ function imageUrl(value:string){return value?(value.startsWith('http')?value:`${
 export default function ProfileEdit(){
  const [id,setId]=useState<string|null>(null);
  const [role,setRole]=useState<string|null>(null);
- const [nombre,setNombre]=useState(''),[descripcion,setDescripcion]=useState(''),[whatsapp,setWhatsapp]=useState('');
+ const [nombre,setNombre]=useState(''),[descripcion,setDescripcion]=useState(''),[whatsapp,setWhatsapp]=useState(''),[direccion,setDireccion]=useState(''),[instagram,setInstagram]=useState(''),[experiencia,setExperiencia]=useState(0),[modalidad,setModalidad]=useState<'LOCAL'|'DOMICILIO'|'AMBOS'>('LOCAL');
  const [categoria,setCategoria]=useState(''),[provincia,setProvincia]=useState(''),[municipio,setMunicipio]=useState('');
  const [provincias,setProvincias]=useState<any[]>([]),[municipios,setMunicipios]=useState<any[]>([]),[categorias,setCategorias]=useState<any[]>([]);
  const [loading,setLoading]=useState(true),[loadError,setLoadError]=useState('');
@@ -33,7 +33,7 @@ export default function ProfileEdit(){
   setCategorias(Array.isArray(cs)?cs:cs?.categorias||[]);
   setAvatar(me?.data?.user?.foto_perfil||'');setAccountName(me?.data?.user?.nombre||'');setAccountSurname(me?.data?.user?.apellido||'');setAccountPhone(me?.data?.user?.telefono||'');setAccountEmail(me?.data?.user?.email||'');
   const pid=me?.data?.user?.perfil_id;
-  if(pid){const r=await getMyProfile();if(!active)return;const p=r?.data||r;setId(pid);setNombre(p.nombre_negocio||'');setDescripcion(p.descripcion||'');setWhatsapp(p.whatsapp||'');setCover(p.foto_portada||'');setCategoria(p.categoria_id||'');setProvincia(p.provincia_id||'');setMunicipio(p.municipio_id||'');const q=await getMyProfessionalRequest().catch(()=>null);if(!active)return;setRequestStatus(q?.data?.estado||q?.estado||p.estado_publicacion||null)}
+  if(pid){const r=await getMyProfile();if(!active)return;const p=r?.data||r;setId(pid);setNombre(p.nombre_negocio||'');setDescripcion(p.descripcion||'');setWhatsapp(p.whatsapp||'');setDireccion(p.direccion_referencia||'');setInstagram(p.instagram||'');setExperiencia(Number(p.anios_experiencia)||0);setModalidad(p.modalidad_servicio||'LOCAL');setCover(p.foto_portada||'');setCategoria(p.categoria_id||'');setProvincia(p.provincia_id||'');setMunicipio(p.municipio_id||'');const q=await getMyProfessionalRequest().catch(()=>null);if(!active)return;setRequestStatus(q?.data?.estado||q?.estado||p.estado_publicacion||null)}
   else{const q=await getMyProfessionalRequest().catch(()=>null);if(!active)return;setRequestStatus(q?.data?.estado||q?.estado||null)}
  }catch(e:any){if(active)setLoadError(e?.message||'No se pudo cargar tu información')}finally{if(active)setLoading(false)}})();return()=>{active=false}},[]);
  useEffect(()=>{if(!provincia){setMunicipios([]);return}let active=true;getMunicipios(provincia).then((r:any)=>{if(active)setMunicipios(Array.isArray(r)?r:r?.municipios||[])}).catch((e:any)=>{if(active)show(e?.message||'No se pudieron cargar los municipios','error')});return()=>{active=false}},[provincia]);
@@ -58,7 +58,7 @@ export default function ProfileEdit(){
   if(!nombre.trim()||!categoria||!municipio||!whatsapp.trim()){show('Completa nombre del negocio, especialidad, municipio y WhatsApp.','error');return}
   setSaving(true);
   try{
-   await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria,municipio_id:municipio,foto_portada:cover||undefined});
+   await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),direccion_referencia:direccion.trim(),instagram:instagram.trim()||undefined,anios_experiencia:experiencia,modalidad_servicio:modalidad,categoria_id:categoria,municipio_id:municipio,foto_portada:cover||undefined});
    const result=await submitMyProfessionalRequest();
    setRequestStatus(result?.data?.estado||'PENDIENTE');
    show('Tu perfil se envió al equipo para revisión.','success');
@@ -70,7 +70,7 @@ export default function ProfileEdit(){
   if(whatsapp.trim()&&!/^[+\d\s()-]{6,30}$/.test(whatsapp.trim())){show('Revisa el número de WhatsApp.','error');return}
   setSaving(true);
   try{
-   if(!id&&role==='PROFESIONAL'){await createProfessionalProfile({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});show('Perfil profesional creado','success');window.dispatchEvent(new Event('beautyflow:session-changed'));window.location.hash='#/'}
+   if(!id&&role==='PROFESIONAL'){await createProfessionalProfile({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),direccion_referencia:direccion.trim(),instagram:instagram.trim()||undefined,anios_experiencia:experiencia,modalidad_servicio:modalidad,categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});show('Perfil profesional creado','success');window.dispatchEvent(new Event('beautyflow:session-changed'));window.location.hash='#/'}
    else if(!id){await createProfessionalRequest({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined});setRequestStatus('PENDIENTE');show('Solicitud enviada para aprobación','success')}
    else{await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});if(avatar)await updateMyAvatar(avatar);show('Perfil guardado correctamente','success')}
   }catch(e:any){show(e?.message||'No se pudieron guardar los cambios','error')}
@@ -95,6 +95,10 @@ export default function ProfileEdit(){
      <label className="bf-profile-field bf-profile-field-wide">Nombre del negocio<input value={nombre} onChange={e=>setNombre(e.target.value)} required maxLength={120} placeholder="Ej. Yeli Nails Studio"/></label>
      <label className="bf-profile-field">Especialidad<select value={categoria} onChange={e=>setCategoria(e.target.value)}><option value="">Selecciona una categoría</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select></label>
      <label className="bf-profile-field">WhatsApp<input value={whatsapp} onChange={e=>setWhatsapp(e.target.value)} placeholder="Ej. +53 5000 0000" maxLength={30} inputMode="tel"/></label>
+     <label className="bf-profile-field">Instagram (opcional)<input value={instagram} onChange={e=>setInstagram(e.target.value)} placeholder="@tuestudio" maxLength={120}/></label>
+     <label className="bf-profile-field">Años de experiencia<input type="number" min={0} max={80} value={experiencia} onChange={e=>setExperiencia(Math.max(0,Math.min(80,Number(e.target.value)||0)))}/></label>
+     <label className="bf-profile-field">Modalidad de servicio<select value={modalidad} onChange={e=>setModalidad(e.target.value as any)}><option value="LOCAL">En mi local</option><option value="DOMICILIO">A domicilio</option><option value="AMBOS">En mi local y a domicilio</option></select></label>
+     <label className="bf-profile-field bf-profile-field-wide">Dirección o referencia (opcional si trabajas a domicilio)<input value={direccion} onChange={e=>setDireccion(e.target.value)} maxLength={250} placeholder="Calle, número, reparto o referencia"/></label>
      <label className="bf-profile-field">Provincia<select value={provincia} onChange={e=>{setProvincia(e.target.value);setMunicipio('')}}><option value="">Selecciona una provincia</option>{provincias.map(p=><option key={p.id} value={p.id}>{p.nombre}</option>)}</select></label>
      <label className="bf-profile-field">Municipio<select value={municipio} disabled={!provincia} onChange={e=>setMunicipio(e.target.value)}><option value="">Selecciona un municipio</option>{municipios.map(m=><option key={m.id} value={m.id}>{m.nombre}</option>)}</select></label>
      <label className="bf-profile-field bf-profile-field-wide">Descripción<textarea value={descripcion} onChange={e=>setDescripcion(e.target.value)} maxLength={1000} rows={5} placeholder="Cuéntales qué servicios ofreces, cómo trabajas y qué hace especial tu estudio."/><span>{descripcion.length}/1000 caracteres</span></label>
