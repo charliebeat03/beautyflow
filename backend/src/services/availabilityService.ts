@@ -104,7 +104,7 @@ async function materializeRecurringSlots(perfilId:string,fromDate:string,toDate:
      const slotStart=toTime(minute),slotEnd=toTime(minute+step);
      const overlap=await client.query('SELECT id FROM disponibilidad WHERE perfil_id=$1 AND fecha=$2 AND hora_inicio<$4 AND hora_fin>$3 LIMIT 1',[perfilId,date,slotStart,slotEnd]);
      if(overlap.rows[0])continue;
-     await client.query("INSERT INTO disponibilidad(perfil_id,fecha,hora_inicio,hora_fin,estado,created_at,updated_at) VALUES($1,$2,$3,$4,'DISPONIBLE',now(),now())",[perfilId,date,slotStart,slotEnd]);
+     await client.query("INSERT INTO disponibilidad(perfil_id,fecha,hora_inicio,hora_fin,estado,origen,created_at,updated_at) VALUES($1,$2,$3,$4,'DISPONIBLE','RECURRENTE',now(),now())",[perfilId,date,slotStart,slotEnd]);
     }
    }
   }
@@ -139,6 +139,7 @@ export async function saveWeeklySchedule(perfilId:string,entries:Array<{dia_sema
  return withTransaction(async client=>{
   await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text),hashtext($2::text))',[perfilId,'weekly-template']);
   const future=await client.query("SELECT count(*)::int AS total FROM disponibilidad WHERE perfil_id=$1 AND estado='RESERVADO' AND fecha>=CURRENT_DATE",[perfilId]);
+  await client.query("DELETE FROM disponibilidad WHERE perfil_id=$1 AND origen='RECURRENTE' AND estado='DISPONIBLE' AND fecha>=CURRENT_DATE",[perfilId]);
   await client.query('DELETE FROM disponibilidad_semanal WHERE perfil_id=$1',[perfilId]);
   for(const entry of entries){
    if(entry.dia_semana<0||entry.dia_semana>6||entry.hora_inicio>=entry.hora_fin||entry.duracion_slot_minutos<15||entry.duracion_slot_minutos>240)throw new Error('Hay un horario semanal no válido.');
