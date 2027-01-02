@@ -1,8 +1,9 @@
 import React from 'react';
 
-type IconName = 'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'sun'|'moon'|'monitor'|'eye'|'eye-off'|'image'|'shield'|'log-out'|'nail-polish'|'brow'|'foot'|'brush';
+type IconName = 'hand'|'grid'|'calendar'|'clipboard'|'briefcase'|'users'|'wallet'|'settings'|'bell'|'message'|'search'|'heart'|'home'|'user'|'chevronLeft'|'chevronRight'|'star'|'clock'|'mapPin'|'whatsapp'|'menu'|'plus'|'check'|'close'|'sparkles'|'sun'|'moon'|'monitor'|'eye'|'eye-off'|'image'|'shield'|'log-out'|'nail-polish'|'brow'|'foot'|'brush';
 
 const paths: Record<IconName, React.ReactNode> = {
+  hand: <><path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11"/><path d="M11 10V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M14 10V7a1.5 1.5 0 0 1 3 0v6"/><path d="M8 11 6.7 9.8a1.5 1.5 0 0 0-2.2 2l4.2 6A5 5 0 0 0 12.8 20h2.1a4.1 4.1 0 0 0 4.1-4.1V13a1.5 1.5 0 0 0-3 0"/></>,
   grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></>,
   calendar: <><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9h18"/></>,
   clipboard: <><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 9h8M8 13h8M8 17h5"/></>,
