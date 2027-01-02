@@ -61,6 +61,12 @@ export async function createService(payload: unknown) { return post('/api/v1/ser
 export async function updateService(id:string,payload:unknown){return apiCall('PUT',`/api/v1/services/${id}`,payload);}
 export async function deleteService(id:string){return del(`/api/v1/services/${id}`);}
 export async function getAvailability(perfilId: string, fecha?: string) { return get(`/api/v1/availability/perfil/${perfilId}${fecha ? `?fecha=${encodeURIComponent(fecha)}` : ''}`); }
+export async function getMyAvailability(perfilId:string,fecha?:string){return get(`/api/v1/availability/my/${perfilId}${fecha?'?fecha='+encodeURIComponent(fecha):''}`)}
+export async function getWeeklySchedule(perfilId:string){return get(`/api/v1/availability/weekly/${perfilId}`)}
+export async function saveWeeklySchedule(perfilId:string,entries:any[]){return apiCall('PUT',`/api/v1/availability/weekly/${perfilId}`,{entries})}
+export async function addDayOff(perfilId:string,fecha:string,nota?:string){return post(`/api/v1/availability/days-off/${perfilId}`,{fecha,nota})}
+export async function removeDayOff(perfilId:string,fecha:string){return del(`/api/v1/availability/days-off/${perfilId}/${fecha}`)}
+
 export async function createAvailability(payload: unknown) { return post('/api/v1/availability', payload); }
 export async function updateAvailability(id:string,payload:unknown){return apiCall('PUT',`/api/v1/availability/${id}`,payload);}
 export async function deleteAvailability(id:string){return del(`/api/v1/availability/${id}`);}
