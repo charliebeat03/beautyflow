@@ -53,13 +53,20 @@ pnpm run seed:demo:clear
 
 El seed no borra cuentas ajenas. Las imágenes del portafolio demo son ilustrativas y usan URLs públicas externas. No se crean pagos reales.
 
-## Sesión y cookies
+## Sesión, cookies y proxy de mismo origen
 
-Variable de compatibilidad del backend: `AUTH_COOKIE_SAMESITE=none` (valor seguro por defecto para la topología actual). Solo después de implantar y comprobar un reverse proxy de mismo origen se podrá cambiar a `AUTH_COOKIE_SAMESITE=lax`.
+El Blueprint de Render ahora define una regla de rewrite en el Static Site:
 
-El despliegue actual utiliza dos servicios de Render en dominios `onrender.com` distintos. El navegador los trata como cross-site. Mientras se mantenga esa topología, la cookie debe seguir siendo `SameSite=None; Secure; HttpOnly` en producción y las llamadas deben utilizar `credentials: 'include'`.
+- `/api/*` → `https://beautyflow-api.onrender.com/api/*`
+- `/*` → `/index.html` (fallback SPA)
 
-Cambiar a `SameSite=Lax` sin colocar API y frontend bajo el mismo origen rompería el login en navegadores que bloqueen cookies de terceros. La regla rewrite del Static Site de Render solo sirve para SPA y no es un reverse proxy hacia el servicio API. La migración a un gateway web de mismo origen requiere cambiar el tipo de servicio frontend y revisar el proxy de Socket.IO; no se debe aplicar una regla rewrite que simplemente apunte a `/api` dentro del Static Site.
+La primera regla debe permanecer antes del fallback. Render documenta rewrites a destinos URL públicos completos y los sirve bajo la URL original del sitio, sin redirigir al navegador. El frontend compila con `VITE_API_BASE=""`, por lo que las llamadas API usan rutas relativas `/api/...` del propio origen.
+
+Para el canal realtime, `VITE_SOCKET_URL` conserva el URL externo del backend. El cliente solicita `/api/v1/auth/socket-token` a través del mismo origen y entrega ese token de corta duración en el handshake de Socket.IO. Así el socket no necesita depender de una cookie de terceros.
+
+En el backend, `AUTH_COOKIE_SAMESITE=lax` está configurado para las llamadas API same-origin. Si se retira el rewrite o se vuelve al frontend/API cross-site, cambia esa variable a `none` para conservar la compatibilidad anterior. La cookie continúa siendo `Secure` en producción y siempre `HttpOnly`.
+
+El backend mantiene CORS con el origen exacto de `CLIENT_ORIGIN` y `credentials: true`. No uses comodines. La URL destino del rewrite debe coincidir con el URL público real del servicio `beautyflow-api` de Render; si el nombre de servicio o dominio cambia, actualiza ese destino en `render.yaml` y vuelve a desplegar el frontend.
 
 ## Push
 
