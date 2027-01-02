@@ -12,6 +12,7 @@ import {
 import { getCookieOptions } from '../lib/cookies';
 import { comparePassword } from '../lib/password';
 import { deleteStoredImage } from './mediaController';
+import * as passwordResetService from '../services/passwordResetService';
 
 function safeUser(user: any) {
   if (!user) return null;
@@ -29,6 +30,22 @@ function clearAuthCookies(res: Response) {
   };
   res.clearCookie('accessToken', clearOptions as any);
   res.clearCookie('refreshToken', clearOptions as any);
+}
+
+export async function requestPasswordReset(req:Request,res:Response){
+ const email=String(req.body?.email||'').trim().toLowerCase();
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))return res.status(400).json({success:false,message:'Introduce un correo electrónico válido.'});
+ try{
+  await passwordResetService.requestPasswordReset(email);
+  return res.json({success:true,message:'Si existe una cuenta asociada, recibirás un enlace para restablecer tu contraseña.'});
+ }catch(err:any){return res.status(503).json({success:false,message:err?.message||'No se pudo enviar el correo. Inténtalo más tarde.'})}
+}
+export async function resetPassword(req:Request,res:Response){
+ const token=String(req.body?.token||'');
+ const password=String(req.body?.password||'');
+ if(token.length<30||password.length<8)return res.status(400).json({success:false,message:'El enlace o la nueva contraseña no son válidos.'});
+ try{await passwordResetService.resetPassword(token,password);clearAuthCookies(res);return res.json({success:true,message:'Tu contraseña se actualizó. Inicia sesión con la nueva contraseña.'})}
+ catch(err:any){return res.status(400).json({success:false,message:err?.message||'No se pudo restablecer la contraseña.'})}
 }
 
 export async function register(req: Request, res: Response) {
