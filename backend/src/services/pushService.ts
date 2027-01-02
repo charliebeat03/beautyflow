@@ -60,14 +60,17 @@ export async function sendPushNotification(userId: string, title: string, option
       options: {
         body: options.body || '',
         icon: '/web-app-manifest-192x192.png',
-        badge: '/web-app-manifest-192x192.png',
+        badge: '/brand/beautyflow-badge.svg',
+        silent: false,
+        vibrate: [120,60,120],
+        renotify: true,
         ...options
       }
     });
 
     for (const item of subscriptions) {
       try {
-        await webpush.sendNotification(item.subscription, payload);
+        await webpush.sendNotification(item.subscription, payload, { TTL: 3600, urgency: 'high' });
         result.sent += 1;
       } catch (err: any) {
         result.failed += 1;
