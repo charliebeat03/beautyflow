@@ -5,7 +5,7 @@ const APP_SHELL = [
   '/site.webmanifest',
   '/favicon.svg',
   '/brand/beautyflow-mark.svg',
-  '/brand/beautyflow-badge.svg',
+  '/brand/beautyflow-badge-96.png',
   '/brand/beautyflow-maskable.svg',
   '/brand/beautyflow-wordmark.svg'
 ];
