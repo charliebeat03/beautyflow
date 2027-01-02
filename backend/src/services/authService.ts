@@ -52,6 +52,26 @@ export async function createProfessionalAccount(data: { id:string; nombre:string
     return user.rows[0];
   });
 }
+export async function bootstrapFirstSuperadmin() {
+  const email = process.env.SUPERADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SUPERADMIN_PASSWORD;
+  if (!email && !password) return { created:false, reason:'not_configured' };
+  if (!email || !password || password.length < 12) throw new Error('SUPERADMIN_EMAIL y SUPERADMIN_PASSWORD deben configurarse juntos; la contraseña debe tener al menos 12 caracteres.');
+  const passwordHash = await hashPassword(password);
+  return withTransaction(async client => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('beautyflow-first-superadmin'))");
+    const role = await client.query("SELECT id FROM roles WHERE nombre='SUPERADMIN' LIMIT 1");
+    if (!role.rows[0]) throw new Error('El rol SUPERADMIN no existe después de las migraciones.');
+    const existing = await client.query("SELECT id FROM usuarios u JOIN roles r ON r.id=u.rol_id WHERE r.nombre='SUPERADMIN' AND u.deleted_at IS NULL LIMIT 1");
+    if (existing.rows[0]) return {created:false,reason:'already_exists'};
+    const user = await client.query(
+      "INSERT INTO usuarios (id,rol_id,nombre,email,password_hash,activo,email_verificado,created_at,updated_at) VALUES (gen_random_uuid(),$1,'Administrador',$2,$3,true,true,now(),now()) RETURNING id,email",
+      [role.rows[0].id,email,passwordHash]
+    );
+    return {created:true,user:user.rows[0]};
+  });
+}
+
 export async function saveRefreshToken(usuario_id: string, token: string, expires_at: string | null) {
   const token_hash = hashRefreshToken(token);
   await query(
