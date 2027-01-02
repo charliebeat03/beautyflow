@@ -18,9 +18,9 @@
     "typecheck:frontend": "pnpm --dir frontend typecheck",
     "check": "pnpm run build:backend && pnpm run typecheck:frontend",
     "test:billing:integration": "node scripts/run-billing-integration.cjs",
-    "create-superadmin": "pnpm --filter backend exec ts-node scripts/create-superadmin.ts",
-    "seed:demo": "pnpm --filter backend exec ts-node scripts/seed-demo.ts",
-    "seed:demo:clear": "pnpm --filter backend exec ts-node scripts/seed-demo.ts --clear"
+    "create-superadmin": "ts-node scripts/create-superadmin.ts",
+    "seed:demo": "ts-node scripts/seed-demo.ts",
+    "seed:demo:clear": "ts-node scripts/seed-demo.ts --clear"
   },
   "dependencies": {
     "cookie-parser": "^1.4.6",
