@@ -151,6 +151,8 @@ export async function updateAdminPlan(id:string,data:unknown){return patch(`/api
 export async function suspendUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/suspend`);}
 export async function activateUser(id:string){return apiCall('PUT',`/api/v1/admin/users/${id}/activate`);}
 export async function createSpecialBenefit(data:unknown){return post('/api/v1/admin/benefits',data);}
+export async function getAdminBenefits(){return get('/api/v1/admin/benefits')}
+export async function revokeSpecialBenefit(id:string){return del('/api/v1/admin/benefits/'+id)}
 export async function createFeatureFlag(data:unknown){return post('/api/v1/admin/feature-flags',data);}
 export async function deleteFeatureFlag(id:string){return del(`/api/v1/admin/feature-flags/${id}`);}
 export async function sendTesterFeedback(data:unknown){return post('/api/v1/features/tester/feedback',data);}
