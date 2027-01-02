@@ -167,6 +167,14 @@ export async function deleteAccount(req:Request,res:Response){
  clearAuthCookies(res);
  return res.json({success:true});
 }
+
+export async function socketToken(req:Request,res:Response){
+ const user=req.user;
+ if(!user)return res.status(401).json({success:false,message:'Not authenticated'});
+ const token=signAccessToken({sub:user.id,email:user.email,role:user.rol_nombre||'CLIENTE'});
+ return res.json({success:true,data:{token,expiresIn:900}});
+}
+
 export async function me(req:Request,res:Response){
  const user=req.user;
  if(!user)return res.status(401).json({success:false,message:'Not authenticated'});
