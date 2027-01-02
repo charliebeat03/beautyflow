@@ -50,7 +50,7 @@ export default function ClientAccount({ role }: { role: string | null }) {
 
   async function signOut() {
     await logout().catch(() => undefined);
-    window.location.hash = '#/login';
+    window.location.hash = '#/';
   }
 
   const fullName = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Mi cuenta';
