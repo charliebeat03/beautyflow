@@ -37,8 +37,7 @@ jobs:
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 10.34.1
+        # Version is pinned by package.json packageManager.
 
       - name: Generate lockfile from workspace manifests
         run: pnpm install --lockfile-only --no-frozen-lockfile
