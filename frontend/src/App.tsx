@@ -78,6 +78,12 @@ function canAccessRoute(route: Route, role: string | null, isTester = false): bo
   return false;
 }
 
+class RouteErrorBoundary extends React.Component<{children:React.ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){if(this.state.failed)return <main className="bf-page bf-error-state"><section><h1>No pudimos mostrar esta pantalla</h1><p>Tu información sigue protegida. Puedes volver a intentarlo o regresar al inicio.</p><button onClick={()=>this.setState({failed:false})}>Reintentar</button><a className="bf-button bf-button-secondary" href="#/">Ir al inicio</a></section></main>;return this.props.children;}
+}
+
 function AppContent(){
   const {show}=useToast();
   const [route,setRoute]=useState<Route>(parseHash);
@@ -119,6 +125,11 @@ function AppContent(){
     };
   },[]);
 
+  useEffect(()=>{
+    if(sessionLoading || role!=='PROFESIONAL' || profileId || route.name==='onboarding') return;
+    window.location.hash='#/onboarding';
+  },[sessionLoading,role,profileId,route.name]);
+
   const protectedRoute = !isPublicRoute(route);
   const allowed = canAccessRoute(route, role, isTester);
 
@@ -134,16 +145,11 @@ function AppContent(){
   },[sessionLoading,protectedRoute,allowed,role,route.name,show]);
 
   if(protectedRoute && sessionLoading) {
-    return <AuthLayout><main className="bf-page bf-session-check" role="status" aria-live="polite"><span className="bf-eyebrow">BEAUTYFLOW</span><h1>Comprobando tu sesión</h1><p>Estamos preparando tu espacio seguro.</p><div className="bf-loading-line" aria-hidden="true"/></main></AuthLayout>;
+    return <PublicLayout route={route} role={role} isTester={isTester}><main className="bf-page bf-session-check" role="status" aria-live="polite"><span className="bf-eyebrow">BEAUTYFLOW</span><h1>Comprobando tu sesión</h1><p>Estamos preparando tu espacio seguro.</p><div className="bf-loading-line" aria-hidden="true"/></main></PublicLayout>;
   }
   if(protectedRoute && !allowed) return <AuthLayout><main className="bf-page bf-session-check" role="status"><h1>Redirigiendo a tu espacio…</h1></main></AuthLayout>;
 
-  useEffect(()=>{
-    if(sessionLoading || role!=='PROFESIONAL' || profileId || route.name==='onboarding') return;
-    window.location.hash='#/onboarding';
-  },[sessionLoading,role,profileId,route.name]);
-
-  const page = route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
+  const page = <RouteErrorBoundary>{route.name==='home'?(role==='SUPERADMIN'?<AdminDashboard/>:<Home/>):
     route.name==='login'?<Login/>:
     route.name==='not-found'?<NotFound/>:
     route.name==='register'?<Register/>:
@@ -164,10 +170,10 @@ function AppContent(){
     route.name==='admin'&&route.id==='testers'?<TestersManagement/>:
     route.name==='admin'?<AdminOperations section={route.id}/>:
     route.name==='beta'?<BetaFeatures/>:
-    route.name==='audit'?<AuditLogs/>:<Home/>;
+    route.name==='audit'?<AuditLogs/>:<Home/>}</RouteErrorBoundary>;
 
   const simple=['login','register'].includes(route.name);
-  if(simple) return <AuthLayout>{page}</AuthLayout>;
+  if(simple) return <PublicLayout route={route} role={role} isTester={isTester}>{page}</PublicLayout>;
   const publicRoute=isPublicRoute(route) && route.name!=='home';
   if(route.name==='home' && role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role} isTester={isTester}>{page}</ProfessionalLayout>;
   if(route.name==='home' && role==='SUPERADMIN') return <AdminLayout route={route} role={role} isTester={isTester}>{page}</AdminLayout>;
