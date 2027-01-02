@@ -6,6 +6,8 @@ import { authMiddleware } from '../middleware/auth';
 const router = express.Router();
 
 router.post('/auth/register', authLimiter, controller.register);
+router.post('/auth/password/forgot', authLimiter, controller.requestPasswordReset);
+router.post('/auth/password/reset', authLimiter, controller.resetPassword);
 router.post('/auth/login', loginLimiter, controller.login);
 router.post('/auth/refresh', authLimiter, controller.refresh);
 router.post('/auth/logout', controller.logout);
