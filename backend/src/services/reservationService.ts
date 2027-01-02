@@ -120,7 +120,8 @@ export async function manageProfessionalReservation(id:string,professionalId:str
   const currentResult=await client.query('SELECT * FROM reservas WHERE id=$1 AND profesional_id=$2 FOR UPDATE',[id,professionalId]);
   const current=currentResult.rows[0];
   if(!current)throw new Error('Reserva no encontrada.');
-  if(current.estado!=='PENDIENTE' && action!=='RESCHEDULE')throw new Error('Esta reserva ya fue procesada.');
+  if(action==='RESCHEDULE'&&!['PENDIENTE','CONFIRMADA'].includes(current.estado))throw new Error('Esta reserva ya no puede reprogramarse.');
+  if(action!=='RESCHEDULE'&&current.estado!=='PENDIENTE')throw new Error('Esta reserva ya fue procesada.');
   if(action==='ACCEPT'){
    const r=await client.query("UPDATE reservas SET estado='CONFIRMADA',updated_at=now() WHERE id=$1 RETURNING *",[id]);
    return r.rows[0];
