@@ -1,4 +1,5 @@
 import { query, withTransaction } from '../db/index';
+import { toSlug } from '../lib/slug';
 import { hashPassword } from '../lib/password';
 import { hashRefreshToken } from '../lib/tokenHash';
 
@@ -40,6 +41,17 @@ export async function createUser(data: {
   return result.rows[0];
 }
 
+export async function createProfessionalAccount(data: { id:string; nombre:string; apellido?:string; email:string; telefono?:string; password:string; rol_id:string }) {
+  const password_hash = await hashPassword(data.password);
+  return withTransaction(async client => {
+    const user = await client.query('INSERT INTO usuarios (id,rol_id,nombre,apellido,email,telefono,password_hash,created_at,updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,now(),now()) RETURNING id,rol_id,nombre,apellido,email,telefono,foto_perfil,activo,email_verificado,created_at,updated_at,deleted_at', [data.id,data.rol_id,data.nombre,data.apellido||null,data.email,data.telefono||null,password_hash]);
+    const profileName = data.nombre.trim() + (data.apellido ? ' ' + data.apellido.trim() : '');
+    const baseSlug = toSlug(profileName) || 'profesional-' + data.id.slice(0,8);
+    await client.query('INSERT INTO perfiles_profesionales (usuario_id,slug,nombre_negocio,estado_publicacion,visible,created_at,updated_at) VALUES ($1,$2,$3,\'BORRADOR\',false,now(),now())', [data.id,baseSlug + '-' + data.id.slice(0,6),profileName]);
+    await client.query('INSERT INTO solicitudes_profesional (usuario_id,nombre_negocio,estado,created_at,updated_at) VALUES ($1,$2,\'PENDIENTE\',now(),now())', [data.id,profileName]);
+    return user.rows[0];
+  });
+}
 export async function saveRefreshToken(usuario_id: string, token: string, expires_at: string | null) {
   const token_hash = hashRefreshToken(token);
   await query(
