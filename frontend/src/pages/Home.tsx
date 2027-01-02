@@ -3,7 +3,6 @@ import Icon from '../components/Icon';
 import { getMe,getProfileById,getServicesByProfile,getReservations,getProfessionalStats,getProfessionalStatsByProfile,searchProfessionals } from '../api';
 const logo='/brand/beautyflow-wordmark.svg';
 const localDateKey=(date:Date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-import hero from '../assets/defaults/default-cover.png.jpg';
 import defaultUser from '../assets/defaults/default-user.jpg';
 
 type Props={profileOnly?:boolean};
@@ -24,9 +23,7 @@ function PublicHero(){
     <a className="bf-public-secondary" href="#/register">Ofrecer mis servicios</a>
    </div>
   </div>
-  <div className="bf-public-hero-photo">
-   <img src={hero} alt="Profesional realizando cuidadosamente una manicura en un estudio de belleza" fetchPriority="high"/>
-  </div>
+  <div className="bf-hero-composition" aria-hidden="true"><span className="bf-hero-orbit bf-hero-orbit-one"/><span className="bf-hero-orbit bf-hero-orbit-two"/><span className="bf-hero-disc"/><span className="bf-hero-line"/><span className="bf-hero-label">BEAUTYFLOW <i/> STUDIO DIRECTORY</span></div>
  </section>
 }
 
