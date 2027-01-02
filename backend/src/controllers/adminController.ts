@@ -44,3 +44,5 @@ export async function revokeTester(req:Request,res:Response){
 export async function featureFlags(req:Request,res:Response){if(!guard(req,res))return;const {listFlags}=await import('../services/testersService');res.json({flags:await listFlags()});}
 
 export async function revokeBenefit(req:Request,res:Response){if(!guard(req,res))return;const row=await admin.deactivateBenefit(req.params.id);if(!row)return res.status(404).json({message:'Beneficio no encontrado o ya desactivado'});await audit(req.user!.id,'SPECIAL_BENEFIT_REVOKED',{beneficio_id:req.params.id});return res.json({success:true,data:row});}
+
+export async function listBenefits(req:Request,res:Response){if(!guard(req,res))return;return res.json({success:true,data:await admin.listBenefits()});}
