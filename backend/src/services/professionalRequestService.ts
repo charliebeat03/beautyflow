@@ -23,6 +23,32 @@ export async function createRequest(usuarioId: string, data: {
   return result.rows[0];
 }
 
+export async function submitMyRequest(usuarioId: string) {
+  return withTransaction(async client => {
+    const profile = await client.query(
+      `SELECT id,nombre_negocio,categoria_id,municipio_id,whatsapp FROM perfiles_profesionales WHERE usuario_id=$1 FOR UPDATE`,
+      [usuarioId]
+    );
+    const p = profile.rows[0];
+    if (!p) throw new Error('Completa primero tu perfil profesional.');
+    if (!p.nombre_negocio || !p.categoria_id || !p.municipio_id || !p.whatsapp) {
+      throw new Error('Completa el nombre del negocio, especialidad, municipio y WhatsApp antes de enviar a revisión.');
+    }
+    const request = await client.query(
+      `UPDATE solicitudes_profesional SET estado='PENDIENTE',nombre_negocio=$1,categoria_id=$2,municipio_id=$3,whatsapp=$4,updated_at=now()
+       WHERE usuario_id=$5 AND estado IN ('BORRADOR','RECHAZADA') RETURNING *`,
+      [p.nombre_negocio,p.categoria_id,p.municipio_id,p.whatsapp,usuarioId]
+    );
+    if (!request.rows[0]) {
+      const existing = await client.query('SELECT * FROM solicitudes_profesional WHERE usuario_id=$1 ORDER BY created_at DESC LIMIT 1',[usuarioId]);
+      if (existing.rows[0]?.estado === 'PENDIENTE') return existing.rows[0];
+      throw new Error('No se pudo enviar la solicitud. Contacta con soporte.');
+    }
+    await client.query(`UPDATE perfiles_profesionales SET estado_publicacion='BORRADOR',visible=false,updated_at=now() WHERE usuario_id=$1`,[usuarioId]);
+    return request.rows[0];
+  });
+}
+
 export async function getMyPendingRequest(usuarioId: string) {
   const result = await query(
     `SELECT * FROM solicitudes_profesional WHERE usuario_id = $1 ORDER BY created_at DESC LIMIT 1`, [usuarioId]
