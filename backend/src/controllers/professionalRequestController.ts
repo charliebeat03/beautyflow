@@ -17,6 +17,19 @@ export async function createRequestHandler(req: Request, res: Response) {
   }
 }
 
+export async function submitMyRequestHandler(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({success:false,message:'Not authenticated'});
+  if (user.rol_nombre !== 'PROFESIONAL') return res.status(403).json({success:false,message:'Solo profesionales pueden enviar su perfil a revisión.'});
+  try {
+    const request = await service.submitMyRequest(user.id);
+    await logAction(user.id,'PROFESSIONAL_PROFILE_SUBMITTED',{request_id:request.id});
+    return res.json({success:true,data:request});
+  } catch (err:any) {
+    return res.status(400).json({success:false,message:err?.message||'No se pudo enviar a revisión.'});
+  }
+}
+
 export async function getMyRequestHandler(req: Request, res: Response) {
   const user = req.user;
   if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
