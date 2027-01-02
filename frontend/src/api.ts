@@ -195,3 +195,5 @@ export async function deleteProfessionalClientNote(noteId:string){return del('/a
 
 export async function requestEmailChange(email:string){return post('/api/v1/auth/email/change-request',{email})}
 export async function confirmEmailChange(token:string){return post('/api/v1/auth/email/confirm',{token})}
+
+export async function getSocketToken(){const r=await get('/api/v1/auth/socket-token');return r?.data?.token||r?.token}
