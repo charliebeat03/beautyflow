@@ -1160,3 +1160,7 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 .bf-client-notes form label{font-size:13px;font-weight:650}
 .bf-client-notes textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);resize:vertical}
 .bf-client-notes form .bf-button{justify-self:start}
+
+/* Smooth, restrained theme interpolation. Motion is disabled for users who request it. */
+html,body,#root,.bf-page,.bf-app-shell,.bf-main-content,.bf-card,.bf-profile-edit-card,.bf-calendar-panel,.bf-public-hero,.bf-sidebar,.bf-bottom-nav,.bf-header{transition:background-color 220ms ease,color 220ms ease,border-color 220ms ease,box-shadow 220ms ease}
+@media(prefers-reduced-motion:reduce){html,body,#root,.bf-page,.bf-app-shell,.bf-main-content,.bf-card,.bf-profile-edit-card,.bf-calendar-panel,.bf-public-hero,.bf-sidebar,.bf-bottom-nav,.bf-header{transition:none!important}}
