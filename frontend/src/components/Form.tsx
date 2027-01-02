@@ -20,7 +20,7 @@ interface FormProps {
   isLoading?: boolean;
 }
 
-function FormField({ label, type = 'text', placeholder, value, onChange, error, required, disabled }: FormFieldProps) {
+export function FormField({ label, type = 'text', placeholder, value, onChange, error, required, disabled }: FormFieldProps) {
   const { theme } = useTheme();
   const [showPassword,setShowPassword] = useState(false);
   const passwordField = type === 'password';
