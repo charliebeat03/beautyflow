@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {getMe,getMyProfile,saveProfile,createProfessionalRequest,createProfessionalProfile,getMyProfessionalRequest,submitMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar,updateMyAccount} from '../../api';
+import {getMe,getMyProfile,saveProfile,createProfessionalRequest,createProfessionalProfile,getMyProfessionalRequest,submitMyProfessionalRequest,getProvincias,getMunicipios,getCategorias,uploadImage,updateMyAvatar,updateMyAccount,requestEmailChange} from '../../api';
 import {FormField} from '../../components/Form';
 import {useToast} from '../../components/Toast';
 import Icon from '../../components/Icon';
@@ -22,7 +22,7 @@ export default function ProfileEdit(){
  const [cover,setCover]=useState(''),[avatar,setAvatar]=useState('');
  const [coverBusy,setCoverBusy]=useState(false),[avatarBusy,setAvatarBusy]=useState(false),[saving,setSaving]=useState(false);
  const [requestStatus,setRequestStatus]=useState<string|null>(null),[reviewReason,setReviewReason]=useState(''),[profileVisible,setProfileVisible]=useState(false);
- const [accountName,setAccountName]=useState(''),[accountSurname,setAccountSurname]=useState(''),[accountPhone,setAccountPhone]=useState(''),[accountEmail,setAccountEmail]=useState('');
+ const [accountName,setAccountName]=useState(''),[accountSurname,setAccountSurname]=useState(''),[accountPhone,setAccountPhone]=useState(''),[accountEmail,setAccountEmail]=useState(''),[emailToChange,setEmailToChange]=useState(''),[emailSaving,setEmailSaving]=useState(false);
  const [currentPassword,setCurrentPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[accountSaving,setAccountSaving]=useState(false);
  const {show}=useToast();
 
@@ -47,6 +47,12 @@ export default function ProfileEdit(){
   try{const optimized=await compressImage(file);const result=await uploadImage(optimized);const url=imageUrl(result?.url||'');if(!url)throw new Error('El servidor no devolvió la dirección de la imagen');if(kind==='cover')setCover(url);else setAvatar(url);show(kind==='cover'?'Portada actualizada':'Foto de perfil actualizada','success')}
   catch(e:any){show(e?.message||'No se pudo subir la imagen','error')}
   finally{setBusy(false)}
+ }
+ async function sendEmailChange(){
+  setEmailSaving(true);
+  try{await requestEmailChange(emailToChange);setEmailToChange('');show('Te enviamos un enlace para confirmar el nuevo correo.','success')}
+  catch(e:any){show(e?.message||'No se pudo solicitar el cambio de correo.','error')}
+  finally{setEmailSaving(false)}
  }
  async function saveAccount(e:React.FormEvent){
   e.preventDefault();setAccountSaving(true);
@@ -90,7 +96,7 @@ export default function ProfileEdit(){
   {!id&&role!=='PROFESIONAL'&&requestStatus&&<div className="bf-profile-request-status"><div><strong>Solicitud {requestStatus.toLowerCase()}</strong><p>Tu solicitud ya está registrada.</p></div></div>}
   {role==='PROFESIONAL'&&id&&<section className="bf-profile-request-status" aria-live="polite"><div><strong>{requestStatus==='PENDIENTE'?'Perfil enviado a revisión':requestStatus==='PUBLICADO'?(profileVisible?'Perfil aprobado y publicado':'Perfil aprobado, pero oculto'):requestStatus==='RECHAZADA'?'El perfil necesita cambios':'Perfil en borrador'}</strong><p>{requestStatus==='PENDIENTE'?'El perfil no aparece en el directorio mientras el equipo lo revisa.':requestStatus==='PUBLICADO'?'Tu perfil puede recibir visitas y reservas.':requestStatus==='RECHAZADA'?'Revisa los datos y vuelve a enviarlo.':'Completa los datos y envíalo cuando esté listo. El perfil seguirá privado hasta su aprobación.'}</p>{requestStatus==='RECHAZADA'&&reviewReason&&<p><strong>Motivo indicado por el equipo:</strong> {reviewReason}</p>}</div>{['BORRADOR','RECHAZADA'].includes(requestStatus||'')&&<button type="button" className="bf-button bf-button-primary" onClick={submitForReview} disabled={saving}>Enviar a revisión</button>}{requestStatus==='PUBLICADO'&&<button type="button" className="bf-button bf-button-secondary" onClick={togglePublicProfile} disabled={saving}>{profileVisible?'Ocultar perfil':'Volver a publicar'}</button>}</section>}
 
-  <section className="bf-profile-edit-card bf-account-edit-section"><div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">CUENTA PERSONAL</span><h2>Tus datos de acceso</h2><p>Estos datos identifican a la persona propietaria del negocio.</p></div></div><form onSubmit={saveAccount} className="bf-account-edit-form"><FormField label="Nombre" value={accountName} onChange={setAccountName} required disabled={accountSaving}/><FormField label="Apellidos" value={accountSurname} onChange={setAccountSurname} disabled={accountSaving}/><FormField label="Teléfono" value={accountPhone} onChange={setAccountPhone} disabled={accountSaving}/><label className="bf-profile-field">Correo electrónico<input value={accountEmail} readOnly disabled/><small>El cambio de correo requiere verificación y se habilitará en el flujo de seguridad de cuenta.</small></label><FormField label="Contraseña actual (para cambiarla)" type="password" value={currentPassword} onChange={setCurrentPassword} disabled={accountSaving}/><FormField label="Nueva contraseña" type="password" value={newPassword} onChange={setNewPassword} disabled={accountSaving}/><button className="bf-button bf-button-secondary" disabled={accountSaving}>{accountSaving?'Guardando…':'Guardar datos personales'}</button></form></section>
+  <section className="bf-profile-edit-card bf-account-edit-section"><div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">CUENTA PERSONAL</span><h2>Tus datos de acceso</h2><p>Estos datos identifican a la persona propietaria del negocio.</p></div></div><form onSubmit={saveAccount} className="bf-account-edit-form"><FormField label="Nombre" value={accountName} onChange={setAccountName} required disabled={accountSaving}/><FormField label="Apellidos" value={accountSurname} onChange={setAccountSurname} disabled={accountSaving}/><FormField label="Teléfono" value={accountPhone} onChange={setAccountPhone} disabled={accountSaving}/><label className="bf-profile-field">Correo actual<input value={accountEmail} readOnly disabled/></label><FormField label="Nuevo correo" type="email" value={emailToChange} onChange={setEmailToChange} disabled={emailSaving}/><button type="button" className="bf-button bf-button-secondary" disabled={emailSaving||!emailToChange.trim()} onClick={sendEmailChange}>{emailSaving?'Enviando…':'Enviar verificación de correo'}</button><FormField label="Contraseña actual (para cambiarla)" type="password" value={currentPassword} onChange={setCurrentPassword} disabled={accountSaving}/><FormField label="Nueva contraseña" type="password" value={newPassword} onChange={setNewPassword} disabled={accountSaving}/><button className="bf-button bf-button-secondary" disabled={accountSaving}>{accountSaving?'Guardando…':'Guardar datos personales'}</button></form></section>
   <form onSubmit={submit} className="bf-profile-edit-form">
    <section className="bf-profile-edit-card">
     <div className="bf-profile-edit-section-head"><div><span className="bf-calendar-eyebrow">IDENTIDAD VISUAL</span><h2>Las imágenes de tu estudio</h2><p>Usa fotografías claras y actuales. JPG, PNG o WebP, máximo 5 MB cada una.</p></div></div>
