@@ -58,13 +58,13 @@ export async function sendPushNotification(userId: string, title: string, option
     const payload = JSON.stringify({
       title,
       options: {
+        ...options,
         body: options.body || '',
         icon: '/web-app-manifest-192x192.png',
         badge: '/brand/beautyflow-badge-96.png',
         silent: false,
-        vibrate: [120,60,120],
-        renotify: true,
-        ...options
+        vibrate: options.vibrate || [120,60,120],
+        renotify: true
       }
     });
 
