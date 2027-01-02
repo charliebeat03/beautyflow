@@ -5,6 +5,8 @@ import { ThemeProvider } from './theme/ThemeContext';
 import Home from './pages/Home';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
+import ForgotPassword from './pages/Auth/ForgotPassword';
+import ResetPassword from './pages/Auth/ResetPassword';
 import ProfileView from './pages/Profile/ProfileView';
 import ClientAccount from './pages/Profile/ClientAccount';
 import ProfileEdit from './pages/Profile/ProfileEdit';
@@ -47,6 +49,8 @@ function parseHash(): Route {
   if(!p[0]) return {name:'home'};
   if(p[0]==='login') return {name:'login'};
   if(p[0]==='register') return {name:'register'};
+  if(p[0]==='forgot-password') return {name:'forgot-password'};
+  if(p[0].startsWith('reset-password')) return {name:'reset-password'};
   if(p[0]==='pro'&&p[1]) return {name:'profile',slug:decodeURIComponent(p[1])};
   if(p[0]==='profile'&&p[1]==='edit') return {name:'profile.edit'};
   if(p[0]==='professional-request') return {name:'professional-request'};
@@ -57,7 +61,7 @@ function parseHash(): Route {
   return known.has(p[0]) ? {name:p[0],id:p[1]} : {name:'not-found'};
 }
 
-const PUBLIC_ROUTES = new Set(['home','login','register','directory','service','not-found']);
+const PUBLIC_ROUTES = new Set(['home','login','register','forgot-password','reset-password','directory','service','not-found']);
 function isPublicRoute(route: Route): boolean {
   return PUBLIC_ROUTES.has(route.name) || (route.name === 'profile' && Boolean(route.id || route.slug));
 }
@@ -153,6 +157,8 @@ function AppContent(){
     route.name==='login'?<Login/>:
     route.name==='not-found'?<NotFound/>:
     route.name==='register'?<Register/>:
+    route.name==='forgot-password'?<ForgotPassword/>:
+    route.name==='reset-password'?<ResetPassword/>:
     route.name==='profile'?(route.id||route.slug||role==='PROFESIONAL'?<ProfileView slug={route.slug} id={route.id}/>:<ClientAccount role={role}/>):
     route.name==='profile.edit'||route.name==='onboarding'||route.name==='professional-request'?<ProfileEdit/>:
     route.name==='service'?<ServiceDetail id={route.id}/>:
@@ -172,7 +178,7 @@ function AppContent(){
     route.name==='beta'?<BetaFeatures/>:
     route.name==='audit'?<AuditLogs/>:<Home/>}</RouteErrorBoundary>;
 
-  const simple=['login','register'].includes(route.name);
+  const simple=['login','register','forgot-password','reset-password'].includes(route.name);
   if(simple) return <PublicLayout route={route} role={role} isTester={isTester}>{page}</PublicLayout>;
   const publicRoute=isPublicRoute(route) && route.name!=='home';
   if(route.name==='home' && role==='PROFESIONAL') return <ProfessionalLayout route={route} role={role} isTester={isTester}>{page}</ProfessionalLayout>;
