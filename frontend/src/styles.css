@@ -1137,3 +1137,8 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 .bf-weekly-fields label{display:grid;gap:7px;color:var(--text-secondary);font-size:13px;font-weight:600}
 .bf-weekly-fields input,.bf-weekly-fields select{min-height:44px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text)}
 @media(max-width:600px){.bf-weekly-template{padding:16px}.bf-weekday-checks{gap:5px}.bf-weekday-checks label{font-size:12px;flex-direction:column;gap:3px}.bf-weekly-fields{grid-template-columns:1fr 1fr}.bf-weekly-fields label:last-child{grid-column:1/-1}}
+
+.bf-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.94}
+.bf-hero-composition:has(.bf-hero-photo){background:linear-gradient(90deg,transparent 35%,rgba(25,16,25,.18)),var(--surface)}
+.bf-hero-composition:has(.bf-hero-photo) .bf-hero-disc,.bf-hero-composition:has(.bf-hero-photo) .bf-hero-orbit,.bf-hero-composition:has(.bf-hero-photo) .bf-hero-line{opacity:.22}
+.bf-hero-composition:has(.bf-hero-photo) .bf-hero-label{z-index:1;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
