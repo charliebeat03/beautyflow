@@ -48,7 +48,7 @@ export async function createProfessionalAccount(data: { id:string; nombre:string
     const profileName = data.nombre.trim() + (data.apellido ? ' ' + data.apellido.trim() : '');
     const baseSlug = toSlug(profileName) || 'profesional-' + data.id.slice(0,8);
     await client.query('INSERT INTO perfiles_profesionales (usuario_id,slug,nombre_negocio,estado_publicacion,visible,created_at,updated_at) VALUES ($1,$2,$3,\'BORRADOR\',false,now(),now())', [data.id,baseSlug + '-' + data.id.slice(0,6),profileName]);
-    await client.query('INSERT INTO solicitudes_profesional (usuario_id,nombre_negocio,estado,created_at,updated_at) VALUES ($1,$2,\'PENDIENTE\',now(),now())', [data.id,profileName]);
+    await client.query('INSERT INTO solicitudes_profesional (usuario_id,nombre_negocio,estado,created_at,updated_at) VALUES ($1,$2,\'BORRADOR\',now(),now())', [data.id,profileName]);
     return user.rows[0];
   });
 }
