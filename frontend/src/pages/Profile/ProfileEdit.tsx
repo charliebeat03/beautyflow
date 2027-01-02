@@ -9,7 +9,7 @@ import ThemeToggle from '../../components/ThemeToggle';
 import hero from '../../assets/defaults/default-cover.png.jpg';
 import defaultUser from '../../assets/defaults/default-user.jpg';
 
-const API_BASE=(import.meta.env.VITE_API_BASE||'http://localhost:3000').replace(/\/$/,'');
+const API_BASE=(import.meta.env.VITE_API_BASE??(import.meta.env.DEV?'http://localhost:3000':'')).replace(/\/$/,'');
 function imageUrl(value:string){return value?(value.startsWith('http')?value:`${API_BASE}${value.startsWith('/')?'':'/'}${value}`):''}
 export default function ProfileEdit(){
  const [id,setId]=useState<string|null>(null);
