@@ -7,6 +7,8 @@ const router = express.Router();
 
 router.post('/auth/register', authLimiter, controller.register);
 router.post('/auth/password/forgot', authLimiter, controller.requestPasswordReset);
+router.post('/auth/email/change-request', authMiddleware, authLimiter, controller.requestEmailChange);
+router.post('/auth/email/confirm', authLimiter, controller.confirmEmailChange);
 router.post('/auth/password/reset', authLimiter, controller.resetPassword);
 router.post('/auth/login', loginLimiter, controller.login);
 router.post('/auth/refresh', authLimiter, controller.refresh);
