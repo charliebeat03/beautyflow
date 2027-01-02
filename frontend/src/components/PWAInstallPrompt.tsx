@@ -22,7 +22,7 @@ export default function PWAInstallPrompt(){
     const desktopDisplay=window.matchMedia('(display-mode: standalone)').matches;
     let dismissed=false;
     try { dismissed=window.sessionStorage.getItem('beautyflow-install-dismissed')==='1'; } catch {}
-    const compactViewport=window.matchMedia('(max-width: 900px)').matches;
+    const compactViewport=window.matchMedia('(max-width: 600px)').matches && window.innerWidth<=600;
     if(standalone || desktopDisplay || !mobileDevice || !compactViewport || dismissed) return;
     setIos(appleMobile);
     if(appleMobile) setVisible(true);
