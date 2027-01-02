@@ -72,7 +72,7 @@ export default function ProfileEdit(){
   try{
    if(!id&&role==='PROFESIONAL'){await createProfessionalProfile({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),direccion_referencia:direccion.trim(),instagram:instagram.trim()||undefined,anios_experiencia:experiencia,modalidad_servicio:modalidad,categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});show('Perfil profesional creado','success');window.dispatchEvent(new Event('beautyflow:session-changed'));window.location.hash='#/'}
    else if(!id){await createProfessionalRequest({nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined});setRequestStatus('PENDIENTE');show('Solicitud enviada para aprobación','success')}
-   else{await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});if(avatar)await updateMyAvatar(avatar);show('Perfil guardado correctamente','success')}
+   else{await saveProfile(id,{nombre_negocio:nombre.trim(),descripcion:descripcion.trim(),whatsapp:whatsapp.trim(),direccion_referencia:direccion.trim(),instagram:instagram.trim()||undefined,anios_experiencia:experiencia,modalidad_servicio:modalidad,categoria_id:categoria||undefined,municipio_id:municipio||undefined,foto_portada:cover||undefined});if(avatar)await updateMyAvatar(avatar);show('Perfil guardado correctamente','success')}
   }catch(e:any){show(e?.message||'No se pudieron guardar los cambios','error')}
   finally{setSaving(false)}
  }
