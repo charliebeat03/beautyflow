@@ -45,6 +45,7 @@ export async function refreshToken() { return post('/api/v1/auth/refresh'); }
 export async function requestPasswordReset(email:string){return post('/api/v1/auth/password/forgot',{email})}
 export async function resetPassword(token:string,password:string){return post('/api/v1/auth/password/reset',{token,password})}
 export async function getMe() { return get('/api/v1/auth/me'); }
+export async function updateMyAccount(data:{nombre?:string;apellido?:string;telefono?:string;currentPassword?:string;newPassword?:string}){const result=await patch('/api/v1/auth/me',data);notifySessionChanged();return result}
 export async function updateMyAvatar(url:string){return apiCall('PUT','/api/v1/auth/me/avatar',{url});}
 export async function deleteAccount(){const result=await del('/api/v1/auth/account');notifySessionChanged();return result;}
 
