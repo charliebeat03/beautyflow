@@ -97,7 +97,7 @@ export async function createReservation(data: {
     url: '/#/reservations'
   };
   try {
-    await createNotification(created.cliente_id, 'RESERVA_CONFIRMADA', clientPayload, `reservation:${created.id}:client`);
+    await createNotification(created.cliente_id, 'SISTEMA', clientPayload, `reservation:${created.id}:client`);
   } catch (err) {
     console.warn('Could not persist client reservation notification:', err);
   }
