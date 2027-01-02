@@ -5,6 +5,7 @@ import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
 import ThemeToggle from '../../components/ThemeToggle';
+import {useToast} from '../../components/Toast';
 
 type AccountUser = {
   nombre?: string;
@@ -21,6 +22,7 @@ function initials(user: AccountUser) {
 }
 
 export default function ClientAccount({ role }: { role: string | null }) {
+  const {show}=useToast();
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
