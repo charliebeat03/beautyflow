@@ -55,6 +55,8 @@ El seed no borra cuentas ajenas. Las imágenes del portafolio demo son ilustrati
 
 ## Sesión y cookies
 
+Variable de compatibilidad del backend: `AUTH_COOKIE_SAMESITE=none` (valor seguro por defecto para la topología actual). Solo después de implantar y comprobar un reverse proxy de mismo origen se podrá cambiar a `AUTH_COOKIE_SAMESITE=lax`.
+
 El despliegue actual utiliza dos servicios de Render en dominios `onrender.com` distintos. El navegador los trata como cross-site. Mientras se mantenga esa topología, la cookie debe seguir siendo `SameSite=None; Secure; HttpOnly` en producción y las llamadas deben utilizar `credentials: 'include'`.
 
 Cambiar a `SameSite=Lax` sin colocar API y frontend bajo el mismo origen rompería el login en navegadores que bloqueen cookies de terceros. La regla rewrite del Static Site de Render solo sirve para SPA y no es un reverse proxy hacia el servicio API. La migración a un gateway web de mismo origen requiere cambiar el tipo de servicio frontend y revisar el proxy de Socket.IO; no se debe aplicar una regla rewrite que simplemente apunte a `/api` dentro del Static Site.
