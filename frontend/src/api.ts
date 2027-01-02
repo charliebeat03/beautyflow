@@ -26,8 +26,8 @@ export const del = (endpoint: string) => apiCall('DELETE', endpoint);
 function notifySessionChanged() {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('beautyflow:session-changed'));
 }
-export async function register(nombre: string, email: string, password: string) {
-  const result = await post('/api/v1/auth/register', { nombre, email, password });
+export async function register(nombre: string, email: string, password: string, accountType: 'CLIENTE'|'PROFESIONAL' = 'CLIENTE') {
+  const result = await post('/api/v1/auth/register', { nombre, email, password, accountType });
   if (result?.success) notifySessionChanged();
   return result;
 }
