@@ -1,10 +1,11 @@
-const CACHE_NAME = 'beautyflow-v14';
+const CACHE_NAME = 'beautyflow-v15';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/site.webmanifest',
   '/favicon.svg',
   '/brand/beautyflow-mark.svg',
+  '/brand/beautyflow-badge-96.png',
   '/brand/beautyflow-maskable.svg',
   '/brand/beautyflow-wordmark.svg'
 ];
@@ -76,12 +77,17 @@ self.addEventListener('push', event => {
   const options = {
     body: supplied.body || data.body || 'Tienes una actualización en BeautyFlow.',
     icon: supplied.icon || '/web-app-manifest-192x192.png',
-    badge: supplied.badge || '/web-app-manifest-192x192.png',
+    badge: supplied.badge || '/brand/beautyflow-badge.svg',
     tag: supplied.tag || 'beautyflow-notification',
-    renotify: Boolean(supplied.renotify),
+    renotify: true,
+    silent: false,
+    vibrate: [120, 60, 120],
     data: supplied.data || data.data || { url: '/' },
     timestamp: Date.now(),
-    ...supplied
+    ...supplied,
+    silent: false,
+    vibrate: supplied.vibrate || [120, 60, 120],
+    renotify: true
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });

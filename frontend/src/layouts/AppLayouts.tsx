@@ -5,7 +5,7 @@ import PWAInstallPrompt from '../components/PWAInstallPrompt';
 
 export type AppRoute = { name: string; id?: string; slug?: string };
 
-type MobileLink = { key: string; label: string; href: string; icon: 'home'|'search'|'heart'|'user'|'calendar'|'clipboard'|'grid'|'users'|'wallet'|'sparkles'|'briefcase' };
+type MobileLink = { key: string; label: string; href: string; icon: 'home'|'search'|'heart'|'user'|'calendar'|'clipboard'|'grid'|'users'|'wallet'|'briefcase'|'shield'|'settings' };
 function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: string | null; isTester: boolean }) {
   let links: MobileLink[];
   if (role === 'SUPERADMIN') {
@@ -13,7 +13,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
       { key: 'admin.dashboard', label: 'Panel', href: '#/admin/dashboard', icon: 'grid' },
       { key: 'admin.requests', label: 'Solicitudes', href: '#/admin/requests', icon: 'clipboard' },
       { key: 'admin.payments', label: 'Pagos', href: '#/admin/payments', icon: 'wallet' },
-      { key: 'admin.features', label: 'Funciones', href: '#/admin/features', icon: 'sparkles' }
+      { key: 'admin.features', label: 'Funciones', href: '#/admin/features', icon: 'settings' }
     ];
   } else if (role === 'PROFESIONAL') {
     links = [
@@ -25,7 +25,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
   } else if (role === 'TESTER') {
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
-      { key: 'beta', label: 'Beta', href: '#/beta', icon: 'sparkles' },
+      { key: 'beta', label: 'Beta', href: '#/beta', icon: 'shield' },
       { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
       { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
@@ -44,7 +44,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
     ];
   }
   if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER') {
-    links.splice(1, 0, { key: 'beta', label: 'Beta', href: '#/beta', icon: 'sparkles' });
+    links.splice(1, 0, { key: 'beta', label: 'Beta', href: '#/beta', icon: 'shield' });
     if (links.length > 4) links.splice(3, 1);
   }
   const isActive = (key: string) => {

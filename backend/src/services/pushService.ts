@@ -58,16 +58,19 @@ export async function sendPushNotification(userId: string, title: string, option
     const payload = JSON.stringify({
       title,
       options: {
+        ...options,
         body: options.body || '',
         icon: '/web-app-manifest-192x192.png',
-        badge: '/web-app-manifest-192x192.png',
-        ...options
+        badge: '/brand/beautyflow-badge-96.png',
+        silent: false,
+        vibrate: options.vibrate || [120,60,120],
+        renotify: true
       }
     });
 
     for (const item of subscriptions) {
       try {
-        await webpush.sendNotification(item.subscription, payload);
+        await webpush.sendNotification(item.subscription, payload, { TTL: 3600, urgency: 'high' });
         result.sent += 1;
       } catch (err: any) {
         result.failed += 1;

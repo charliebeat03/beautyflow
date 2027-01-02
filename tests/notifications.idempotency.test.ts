@@ -22,7 +22,10 @@ describe('notification delivery and idempotency',()=>{
   expect(socket).toContain('socket.data as any).user');
   expect(socket).toContain('socket.join(`user_${connectedUser.id}`)');
   expect(socket).toContain('credentials: true');
-  expect(clientSocket).toContain('withCredentials: true');
+  expect(clientSocket).toContain('getSocketToken');
+  expect(clientSocket).toContain('auth:(callback)');
+  expect(clientSocket).toContain('withCredentials:false');
+  expect(socket).toContain('socket.handshake.auth?.token');
  });
  it('centralizes reservation push delivery and uses stable event keys',()=>{
   expect(reservations).toContain('reservation:${created.id}:professional');

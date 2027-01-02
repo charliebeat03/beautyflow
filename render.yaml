@@ -13,6 +13,8 @@ services:
         value: 20.19.0
       - key: NODE_ENV
         value: production
+      - key: AUTH_COOKIE_SAMESITE
+        value: lax
       - key: CLIENT_ORIGIN
         fromService:
           name: beautyflow-web
@@ -35,10 +37,15 @@ services:
     autoDeploy: true
     routes:
       - type: rewrite
+        source: /api/*
+        destination: https://beautyflow-api.onrender.com/api/*
+      - type: rewrite
         source: /*
         destination: /index.html
     envVars:
       - key: VITE_API_BASE
+        value: ""
+      - key: VITE_SOCKET_URL
         fromService:
           name: beautyflow-api
           type: web

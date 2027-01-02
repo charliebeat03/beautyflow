@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { getMe, logout } from '../../api';
+import { getMe, logout, updateMyAccount,requestEmailChange } from '../../api';
+import {FormField} from '../../components/Form';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
 import StatePanel from '../../components/ui/StatePanel';
 import ThemeToggle from '../../components/ThemeToggle';
+import {useToast} from '../../components/Toast';
 
 type AccountUser = {
   nombre?: string;
@@ -20,9 +22,13 @@ function initials(user: AccountUser) {
 }
 
 export default function ClientAccount({ role }: { role: string | null }) {
+  const {show}=useToast();
   const [user, setUser] = useState<AccountUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editing,setEditing]=useState(false);
+  const [nombre,setNombre]=useState(''),[apellido,setApellido]=useState(''),[telefono,setTelefono]=useState('');
+  const [currentPassword,setCurrentPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[emailToChange,setEmailToChange]=useState(''),[emailSaving,setEmailSaving]=useState(false),[saving,setSaving]=useState(false);
 
   useEffect(() => {
     let active = true;
@@ -31,7 +37,7 @@ export default function ClientAccount({ role }: { role: string | null }) {
         if (!active) return;
         const account = result?.data?.user;
         if (!account) throw new Error('No se pudo recuperar la información de tu cuenta.');
-        setUser(account);
+        setUser(account);setNombre(account.nombre||'');setApellido(account.apellido||'');setTelefono(account.telefono||'');
       })
       .catch((reason: any) => {
         if (active) setError(reason?.message || 'No se pudo cargar tu cuenta.');
@@ -42,9 +48,13 @@ export default function ClientAccount({ role }: { role: string | null }) {
     return () => { active = false; };
   }, []);
 
+  async function saveAccount(e:React.FormEvent){e.preventDefault();setSaving(true);try{const result=await updateMyAccount({nombre,apellido,telefono,...(newPassword?{currentPassword,newPassword}:{})});const updated=result?.data;if(updated)setUser(prev=>prev?{...prev,...updated}:updated);setCurrentPassword('');setNewPassword('');setEditing(false);}catch(err:any){setError(err?.message||'No se pudieron guardar los cambios.')}finally{setSaving(false)}}
+
+  async function sendEmailChange(){setEmailSaving(true);try{await requestEmailChange(emailToChange);setEmailToChange('');show('Te enviamos un enlace para confirmar el nuevo correo.','success')}catch(e:any){setError(e?.message||'No se pudo solicitar el cambio de correo.')}finally{setEmailSaving(false)}}
+
   async function signOut() {
     await logout().catch(() => undefined);
-    window.location.hash = '#/login';
+    window.location.hash = '#/';
   }
 
   const fullName = [user?.nombre, user?.apellido].filter(Boolean).join(' ') || 'Mi cuenta';
@@ -84,6 +94,20 @@ export default function ClientAccount({ role }: { role: string | null }) {
             <div><span>Teléfono</span><strong>{user.telefono || 'No añadido'}</strong></div>
           </section>
 
+          <section className="bf-account-edit-section">
+            <div className="bf-account-section-heading"><div><span className="bf-eyebrow">DATOS PERSONALES</span><h2>Información de tu cuenta</h2></div><button type="button" className="bf-button bf-button-secondary" onClick={()=>setEditing(v=>!v)}>{editing?'Cancelar':'Editar datos'}</button></div>
+            {editing?<form onSubmit={saveAccount} className="bf-account-edit-form">
+              <FormField label="Nombre" value={nombre} onChange={setNombre} required disabled={saving}/>
+              <FormField label="Apellidos" value={apellido} onChange={setApellido} disabled={saving}/>
+              <FormField label="Teléfono" value={telefono} onChange={setTelefono} disabled={saving}/>
+              <label className="bf-account-email-current">Correo actual<input value={user?.email||''} readOnly disabled/></label>
+              <FormField label="Nuevo correo" type="email" value={emailToChange} onChange={setEmailToChange} disabled={emailSaving}/>
+              <button type="button" className="bf-button bf-button-secondary" onClick={sendEmailChange} disabled={emailSaving||!emailToChange.trim()}>{emailSaving?'Enviando…':'Enviar verificación de correo'}</button>
+              <FormField label="Contraseña actual (solo si deseas cambiarla)" type="password" value={currentPassword} onChange={setCurrentPassword} disabled={saving}/>
+              <FormField label="Nueva contraseña" type="password" value={newPassword} onChange={setNewPassword} disabled={saving}/>
+              <button className="bf-button bf-button-primary" type="submit" disabled={saving}>{saving?'Guardando…':'Guardar cambios'}</button>
+            </form>:<p>Puedes actualizar tu nombre, teléfono y contraseña. El nuevo correo solo se aplicará después de abrir el enlace de verificación.</p>}
+          </section>
           <div className="bf-account-section-heading"><div><span className="bf-eyebrow">ACCESO RÁPIDO</span><h2>Tu actividad</h2></div></div>
           <section className="bf-account-shortcuts">
             <a href="#/favorites"><span><Icon name="heart" size={18}/></span><div><strong>Mis favoritos</strong><small>Profesionales que has guardado</small></div><Icon name="chevronRight" size={16}/></a>

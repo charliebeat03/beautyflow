@@ -1110,3 +1110,66 @@ html.bf-theme-transitioning body,html.bf-theme-transitioning #root,html.bf-theme
 
 .bf-category-tile.is-coming-soon{position:relative;opacity:.68;cursor:default;background:var(--surface-2)}
 .bf-category-status{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:9px;font-weight:700}
+
+/* BeautyFlow editorial hero: no embedded screenshots, text or third-party UI. */
+.bf-public-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.75fr);min-height:clamp(390px,42vw,540px);overflow:hidden;border:1px solid var(--line);border-radius:28px;background:var(--surface);box-shadow:0 14px 42px rgba(55,35,48,.055)}
+.bf-public-hero-copy{position:relative;z-index:2;padding:clamp(28px,5vw,68px)}
+.bf-public-hero h1{max-width:700px;margin:0;font-size:clamp(36px,4.1vw,62px);line-height:1.1;letter-spacing:-.025em;font-weight:760}
+.bf-public-hero-copy>p{max-width:500px;line-height:1.7}
+.bf-hero-composition{position:relative;min-height:100%;overflow:hidden;background:radial-gradient(ellipse at 68% 34%,color-mix(in srgb,var(--pink) 16%,var(--surface)),transparent 52%),linear-gradient(145deg,var(--surface),color-mix(in srgb,var(--pink) 7%,var(--surface)))}
+.bf-hero-orbit{position:absolute;display:block;border:1px solid color-mix(in srgb,var(--pink) 32%,transparent);border-radius:50%;transform:rotate(-28deg)}
+.bf-hero-orbit-one{width:360px;height:500px;right:3%;top:-4%}
+.bf-hero-orbit-two{width:250px;height:390px;right:19%;top:12%;border-color:color-mix(in srgb,var(--text) 13%,transparent)}
+.bf-hero-disc{position:absolute;width:clamp(170px,22vw,290px);aspect-ratio:1;border-radius:50%;right:13%;top:22%;background:linear-gradient(145deg,color-mix(in srgb,var(--pink) 22%,var(--surface)),color-mix(in srgb,var(--pink) 5%,var(--surface)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pink) 18%,transparent),0 24px 70px rgba(50,30,45,.07)}
+.bf-hero-line{position:absolute;width:140%;height:1px;right:-8%;top:50%;background:color-mix(in srgb,var(--text) 16%,transparent);transform:rotate(-35deg)}
+.bf-hero-label{position:absolute;right:9%;bottom:12%;display:flex;align-items:center;gap:10px;color:var(--muted);font-size:9px;letter-spacing:.18em;font-weight:700}.bf-hero-label i{width:5px;height:5px;border-radius:50%;background:var(--pink)}
+@media(max-width:760px){.bf-public-hero{grid-template-columns:1fr;min-height:0}.bf-public-hero-copy{padding:30px 24px 24px}.bf-public-hero h1{font-size:clamp(34px,9vw,46px)}.bf-hero-composition{min-height:170px}.bf-hero-disc{width:150px;right:26%;top:5%}.bf-hero-orbit-one{width:220px;height:300px;right:16%;top:-25%}.bf-hero-orbit-two{width:160px;height:260px;right:29%;top:-15%}.bf-hero-label{right:7%;bottom:12%}}
+
+/* Weekly schedule controls: compact, accessible and aligned with the calendar surface. */
+.bf-weekly-template{margin:0 0 22px;padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.bf-weekly-template .bf-calendar-heading{margin-bottom:16px}
+.bf-weekly-template .bf-calendar-heading p{max-width:620px;color:var(--muted);line-height:1.55}
+.bf-weekly-form{display:grid;gap:18px}
+.bf-weekday-checks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.bf-weekday-checks label{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 5px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.bf-weekday-checks input{accent-color:var(--primary);width:17px;height:17px}
+.bf-weekly-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bf-weekly-fields label{display:grid;gap:7px;color:var(--text-secondary);font-size:13px;font-weight:600}
+.bf-weekly-fields input,.bf-weekly-fields select{min-height:44px;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text)}
+@media(max-width:600px){.bf-weekly-template{padding:16px}.bf-weekday-checks{gap:5px}.bf-weekday-checks label{font-size:12px;flex-direction:column;gap:3px}.bf-weekly-fields{grid-template-columns:1fr 1fr}.bf-weekly-fields label:last-child{grid-column:1/-1}}
+
+.bf-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.94}
+.bf-hero-composition:has(.bf-hero-photo){background:linear-gradient(90deg,transparent 35%,rgba(25,16,25,.18)),var(--surface)}
+.bf-hero-composition:has(.bf-hero-photo) .bf-hero-disc,.bf-hero-composition:has(.bf-hero-photo) .bf-hero-orbit,.bf-hero-composition:has(.bf-hero-photo) .bf-hero-line{opacity:.22}
+.bf-hero-composition:has(.bf-hero-photo) .bf-hero-label{z-index:1;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+
+.bf-client-list{display:grid;gap:16px}
+.bf-client-card{padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--surface)}
+.bf-client-card>header{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.bf-client-avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--surface-muted);font-weight:700}
+.bf-client-avatar img{width:100%;height:100%;object-fit:cover}
+.bf-client-card h2{margin:0 0 4px;font-size:17px}
+.bf-client-card header p,.bf-client-card header small{margin:0;color:var(--muted);font-size:13px}
+.bf-client-notes{padding-top:16px;display:grid;gap:12px}
+.bf-client-notes h3{margin:0;font-size:14px}
+.bf-client-note{padding:11px 12px;border-radius:12px;background:var(--surface-muted);display:grid;grid-template-columns:1fr auto;gap:5px 12px}
+.bf-client-note p{margin:0;white-space:pre-wrap;line-height:1.5}
+.bf-client-note small{color:var(--muted)}
+.bf-client-note button{grid-column:2;grid-row:1/3;border:0;background:transparent;color:var(--muted);text-decoration:underline;cursor:pointer}
+.bf-client-notes form{display:grid;gap:9px}
+.bf-client-notes form label{font-size:13px;font-weight:650}
+.bf-client-notes textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);resize:vertical}
+.bf-client-notes form .bf-button{justify-self:start}
+
+/* Smooth, restrained theme interpolation. Motion is disabled for users who request it. */
+html,body,#root,.bf-page,.bf-app-shell,.bf-main-content,.bf-card,.bf-profile-edit-card,.bf-calendar-panel,.bf-public-hero,.bf-sidebar,.bf-bottom-nav,.bf-header{transition:background-color 220ms ease,color 220ms ease,border-color 220ms ease,box-shadow 220ms ease}
+@media(prefers-reduced-motion:reduce){html,body,#root,.bf-page,.bf-app-shell,.bf-main-content,.bf-card,.bf-profile-edit-card,.bf-calendar-panel,.bf-public-hero,.bf-sidebar,.bf-bottom-nav,.bf-header{transition:none!important}}
+
+/* Native blue tap flash is replaced by an intentional accessible focus treatment. */
+button,a,[role="button"],input,select,textarea{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+
+/* Desktop/tablet layout: keep the three-column shell from wrapping its context rail. */
+@media(min-width:761px) and (max-width:1100px){.desktop-layout{grid-template-columns:220px minmax(0,1fr)!important}.right-panel{display:none!important}.main-panel{min-width:0;width:100%;overflow:visible;padding:28px clamp(18px,3vw,32px)}}
+@media(min-width:1101px){.desktop-layout{grid-template-columns:232px minmax(0,1fr) 320px!important}.right-panel{display:block;min-width:0}.main-panel{min-width:0;overflow:visible}}

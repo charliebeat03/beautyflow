@@ -2,7 +2,7 @@ import {Request,Response} from 'express';import * as admin from '../services/adm
 async function audit(actorId:string,action:string,details:any){try{await logAction(actorId,action,details)}catch(err){console.warn('Could not write superadmin audit event:',action,err)}}
 function guard(req:Request,res:Response){if(!req.user)return res.status(401).json({message:'Not authenticated'});if(req.user.rol_nombre!=='SUPERADMIN')return res.status(403).json({message:'Forbidden'});return true;}
 export async function dashboard(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.dashboard())}
-export async function users(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.users({rol:req.query.rol as string,activo:req.query.estado as string,provincia:req.query.provincia as string},Math.min(Number(req.query.limit)||50,100),Math.max(Number(req.query.offset)||0,0)))}
+export async function users(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.users({rol:req.query.rol as string,activo:req.query.estado as string,provincia:req.query.provincia as string,search:req.query.q as string},Math.min(Number(req.query.limit)||50,100),Math.max(Number(req.query.offset)||0,0)))}
 export async function professionals(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.professionals(Math.min(Number(req.query.limit)||50,100),Math.max(Number(req.query.offset)||0,0)))}
 export async function subscriptions(req:Request,res:Response){if(!guard(req,res))return;res.json(await admin.subscriptions(Math.min(Number(req.query.limit)||50,100),Math.max(Number(req.query.offset)||0,0)))}
 export async function suspend(req:Request,res:Response){if(!guard(req,res))return;const r=await admin.suspendUser(req.params.id);if(!r)return res.status(404).json({message:'User not found'});await audit(req.user!.id,'USER_SUSPENDED',{usuario_id:req.params.id});res.json(r)}
@@ -42,3 +42,7 @@ export async function revokeTester(req:Request,res:Response){
  await audit(req.user!.id,'TESTER_REVOKED',{usuario_id:req.params.id});return res.json({success:true});
 }
 export async function featureFlags(req:Request,res:Response){if(!guard(req,res))return;const {listFlags}=await import('../services/testersService');res.json({flags:await listFlags()});}
+
+export async function revokeBenefit(req:Request,res:Response){if(!guard(req,res))return;const row=await admin.deactivateBenefit(req.params.id);if(!row)return res.status(404).json({message:'Beneficio no encontrado o ya desactivado'});await audit(req.user!.id,'SPECIAL_BENEFIT_REVOKED',{beneficio_id:req.params.id});return res.json({success:true,data:row});}
+
+export async function listBenefits(req:Request,res:Response){if(!guard(req,res))return;return res.json({success:true,data:await admin.listBenefits()});}

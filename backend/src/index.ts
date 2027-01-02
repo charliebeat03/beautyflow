@@ -9,11 +9,15 @@ import {runWithDbContext,updateDbContext} from './db/context';
 import {expireActiveSubscriptions,sendSubscriptionExpiryReminders} from './services/subscriptionService';
 import {checkPersistentStorage} from './controllers/mediaController';
 import {validatePushConfiguration} from './services/pushService';
+import {bootstrapFirstSuperadmin} from './services/authService';
 dotenv.config();
 const port=process.env.PORT?Number(process.env.PORT):4000;
 async function start(){
  try{
   await runMigrations();
+  const bootstrap=await runWithDbContext({system:true,role:'SYSTEM'},()=>bootstrapFirstSuperadmin());
+  if(bootstrap.created)console.log('Initial SUPERADMIN account created for configured email.');
+  else if(bootstrap.reason==='already_exists')console.log('SUPERADMIN bootstrap skipped: an administrator already exists.');
   const dbRole=await query(`SELECT current_user AS role, r.rolsuper AS is_superuser, r.rolbypassrls AS bypasses_rls FROM pg_roles r WHERE r.rolname=current_user`);
   const role=dbRole.rows[0];
   if(role?.is_superuser||role?.bypasses_rls)console.error('SECURITY WARNING: runtime database role bypasses RLS; tenant isolation must be enforced by the API until APP_DATABASE_URL uses a NOBYPASSRLS role.');

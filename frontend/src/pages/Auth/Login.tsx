@@ -109,6 +109,7 @@ export default function Login() {
           </button>
         </form>
 
+        <p style={{textAlign:'right',margin:'12px 0 0',fontSize:13}}><a href="#/forgot-password" style={{color:theme.colors.primary,textDecoration:'none',fontWeight:600}}>¿Olvidaste tu contraseña?</a></p>
         <p style={{ textAlign: 'center', margin: '16px 0 0 0', fontSize: 13, color: theme.colors.textSecondary }}>
           ¿No tienes cuenta?{' '}
           <a

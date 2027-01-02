@@ -73,7 +73,7 @@ export async function sendTestPushHandler(req: Request, res: Response) {
   if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
   try {
     const result = await pushSvc.sendPushNotification(user.id, 'BeautyFlow está conectado', {
-      body: 'Esta es una notificación de prueba en este dispositivo.',
+      body: 'Tienes todo listo para seguir usando BeautyFlow.',
       tag: 'beautyflow-push-test',
       data: { url: '/#/notifications' }
     });

@@ -39,7 +39,7 @@ export async function createReservation(data: {
     const inserted = await client.query(
       `INSERT INTO reservas
        (cliente_id, profesional_id, perfil_id, servicio_id, disponibilidad_id, estado, notas, foto_referencia, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,'CONFIRMADA',$6,$7,now(),now())
+       VALUES ($1,$2,$3,$4,$5,'PENDIENTE',$6,$7,now(),now())
        RETURNING *`,
       [data.cliente_id, slot.profesional_id, slot.perfil_id, data.servicio_id || null, data.disponibilidad_id, data.notas || null, data.foto_referencia || null]
     );
@@ -92,12 +92,12 @@ export async function createReservation(data: {
 
   const clientPayload = {
     ...reservationPayload,
-    titulo: 'Reserva confirmada',
-    mensaje: 'Tu reserva de ' + serviceName + ' para ' + dateTime + ' fue confirmada.',
+    titulo: 'Solicitud de reserva recibida',
+    mensaje: 'Tu solicitud de ' + serviceName + ' para ' + dateTime + ' fue enviada. Te avisaremos cuando el profesional responda.',
     url: '/#/reservations'
   };
   try {
-    await createNotification(created.cliente_id, 'RESERVA_CONFIRMADA', clientPayload, `reservation:${created.id}:client`);
+    await createNotification(created.cliente_id, 'SISTEMA', clientPayload, `reservation:${created.id}:client`);
   } catch (err) {
     console.warn('Could not persist client reservation notification:', err);
   }
@@ -113,6 +113,39 @@ export async function createReservation(data: {
   }
 
   return created;
+}
+
+export async function manageProfessionalReservation(id:string,professionalId:string,action:'ACCEPT'|'REJECT'|'RESCHEDULE',reason?:string,newAvailabilityId?:string){
+ const updated = await withTransaction(async client=>{
+  const currentResult=await client.query('SELECT * FROM reservas WHERE id=$1 AND profesional_id=$2 FOR UPDATE',[id,professionalId]);
+  const current=currentResult.rows[0];
+  if(!current)throw new Error('Reserva no encontrada.');
+  if(action==='RESCHEDULE'&&!['PENDIENTE','CONFIRMADA'].includes(current.estado))throw new Error('Esta reserva ya no puede reprogramarse.');
+  if(action!=='RESCHEDULE'&&current.estado!=='PENDIENTE')throw new Error('Esta reserva ya fue procesada.');
+  if(action==='ACCEPT'){
+   const r=await client.query("UPDATE reservas SET estado='CONFIRMADA',updated_at=now() WHERE id=$1 RETURNING *",[id]);
+   return r.rows[0];
+  }
+  if(action==='REJECT'){
+   const r=await client.query("UPDATE reservas SET estado='CANCELADA',cancelled_at=now(),cancelada_por=$2,notas=concat_ws(E'\\n',notas,$3),updated_at=now() WHERE id=$1 RETURNING *",[id,professionalId,reason?('Motivo de rechazo: '+reason):null]);
+   if(current.disponibilidad_id)await client.query("UPDATE disponibilidad SET estado='DISPONIBLE',updated_at=now() WHERE id=$1 AND estado='RESERVADO' AND ((fecha+hora_inicio) AT TIME ZONE 'America/Havana')>now()",[current.disponibilidad_id]);
+   return r.rows[0];
+  }
+  if(!newAvailabilityId)throw new Error('Selecciona un nuevo horario.');
+  const slotResult=await client.query("SELECT * FROM disponibilidad WHERE id=$1 AND perfil_id=$2 AND estado='DISPONIBLE' AND ((fecha+hora_inicio) AT TIME ZONE 'America/Havana')>now() FOR UPDATE",[newAvailabilityId,current.perfil_id]);
+  const slot=slotResult.rows[0];
+  if(!slot)throw new Error('El nuevo horario ya no está disponible.');
+  const conflict=await client.query("SELECT id FROM reservas WHERE disponibilidad_id=$1 AND estado<>'CANCELADA' AND id<>$2 LIMIT 1",[newAvailabilityId,id]);
+  if(conflict.rows[0])throw new Error('El nuevo horario ya está reservado.');
+  await client.query("UPDATE disponibilidad SET estado='DISPONIBLE',updated_at=now() WHERE id=$1 AND estado='RESERVADO'",[current.disponibilidad_id]);
+  await client.query("UPDATE disponibilidad SET estado='RESERVADO',updated_at=now() WHERE id=$1",[newAvailabilityId]);
+  const r=await client.query("UPDATE reservas SET disponibilidad_id=$1,estado='PENDIENTE',notas=concat_ws(E'\\n',notas,'Horario propuesto por el profesional'),updated_at=now() WHERE id=$2 RETURNING *",[newAvailabilityId,id]);
+  return r.rows[0];
+ });
+ const notificationType=action==='REJECT'?'RESERVA_CANCELADA':action==='RESCHEDULE'?'SISTEMA':'RESERVA_CONFIRMADA';
+ const message=action==='ACCEPT'?'Tu reserva fue aceptada.':action==='REJECT'?'Tu profesional no puede atender esta reserva.' :'Tu profesional propuso un nuevo horario. Revisa los detalles de la reserva.';
+ try{await createNotification(updated.cliente_id,notificationType,{reserva_id:id,titulo:action==='ACCEPT'?'Reserva aceptada':action==='REJECT'?'Reserva rechazada':'Cambio de horario',mensaje:message+(reason?' Motivo: '+reason:''),url:'/#/reservations'},'reservation:'+id+':professional:'+action+':'+updated.updated_at)}catch(err){console.warn('Could not notify client about professional reservation action:',err)}
+ return updated;
 }
 
 export async function findReservationById(id: string, userId?: string) {

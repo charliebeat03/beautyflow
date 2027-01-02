@@ -1,4 +1,5 @@
 import { query, withTransaction } from '../db/index';
+import {runWithDbContext} from '../db/context';
 
 export async function createAvailability(data: any) {
   return withTransaction(async (client) => {
@@ -81,10 +82,83 @@ export async function deleteAvailability(id: string) {
   return (res.rowCount ?? 0) > 0;
 }
 
-export async function getAvailabilityByProfile(perfil_id: string, fecha?: string) {
-  const params: any[] = [perfil_id];
-  let where = 'WHERE d.perfil_id = $1 AND p.visible = true AND p.estado_publicacion = \'PUBLICADO\'';
-  if (fecha) { params.push(fecha); where += ' AND d.fecha = $2'; }
-  const res = await query(`SELECT d.* FROM disponibilidad d JOIN perfiles_profesionales p ON p.id=d.perfil_id ${where} ORDER BY d.fecha,d.hora_inicio`, params);
-  return res.rows;
+async function materializeRecurringSlots(perfilId:string,fromDate:string,toDate:string,owner=false){
+ const templates=await query('SELECT dia_semana,hora_inicio,hora_fin,duracion_slot_minutos FROM disponibilidad_semanal WHERE perfil_id=$1 AND activo=true ORDER BY dia_semana,hora_inicio',[perfilId]);
+ if(!templates.rows.length)return;
+ const exceptions=await query('SELECT fecha::text,tipo,hora_inicio,hora_fin FROM excepciones_disponibilidad WHERE perfil_id=$1 AND fecha BETWEEN $2 AND $3',[perfilId,fromDate,toDate]);
+ const exceptionMap=new Map(exceptions.rows.map((x:any)=>[String(x.fecha),x]));
+ const start=new Date(fromDate+'T12:00:00Z'),end=new Date(toDate+'T12:00:00Z');
+ await runWithDbContext({system:true,role:'SYSTEM'},()=>withTransaction(async client=>{
+  for(let cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
+   const date=cursor.toISOString().slice(0,10),weekday=cursor.getUTCDay(),exception:any=exceptionMap.get(date);
+   if(exception?.tipo==='DIA_LIBRE')continue;
+   const dayTemplates=templates.rows.filter((x:any)=>Number(x.dia_semana)===weekday);
+   let ranges=dayTemplates;
+   if(exception?.tipo==='HORARIO_ESPECIAL')ranges=[{hora_inicio:exception.hora_inicio,hora_fin:exception.hora_fin,duracion_slot_minutos:60}];
+   if(!ranges.length)continue;
+   await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text),hashtext($2::text))',[perfilId,date]);
+   for(const item of ranges){
+    const startTime=String(item.hora_inicio).slice(0,5),endTime=String(item.hora_fin).slice(0,5),step=Number(item.duracion_slot_minutos)||60;
+    const toMinutes=(v:string)=>Number(v.slice(0,2))*60+Number(v.slice(3,5));
+    const toTime=(v:number)=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+    for(let minute=toMinutes(startTime);minute+step<=toMinutes(endTime);minute+=step){
+     const slotStart=toTime(minute),slotEnd=toTime(minute+step);
+     const overlap=await client.query('SELECT id FROM disponibilidad WHERE perfil_id=$1 AND fecha=$2 AND hora_inicio<$4 AND hora_fin>$3 LIMIT 1',[perfilId,date,slotStart,slotEnd]);
+     if(overlap.rows[0])continue;
+     await client.query("INSERT INTO disponibilidad(perfil_id,fecha,hora_inicio,hora_fin,estado,origen,created_at,updated_at) VALUES($1,$2,$3,$4,'DISPONIBLE','RECURRENTE',now(),now())",[perfilId,date,slotStart,slotEnd]);
+    }
+   }
+  }
+ }));
+}
+
+export async function getAvailabilityByProfile(perfil_id:string,fecha?:string){
+ const start=fecha||new Date().toISOString().slice(0,10);
+ const end=fecha||(()=>{const d=new Date(start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+45);return d.toISOString().slice(0,10)})();
+ await materializeRecurringSlots(perfil_id,start,end,false);
+ const params:any[]=[perfil_id];let where="WHERE d.perfil_id=$1 AND p.visible=true AND p.estado_publicacion='PUBLICADO'";
+ if(fecha){params.push(fecha);where+=' AND d.fecha=$2'}
+ const result=await query('SELECT d.* FROM disponibilidad d JOIN perfiles_profesionales p ON p.id=d.perfil_id '+where+' ORDER BY d.fecha,d.hora_inicio',params);
+ return result.rows;
+}
+
+export async function getAvailabilityByProfileForOwner(perfil_id:string,fecha?:string){
+ const start=fecha||new Date().toISOString().slice(0,10);
+ const end=fecha||(()=>{const d=new Date(start+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+45);return d.toISOString().slice(0,10)})();
+ await materializeRecurringSlots(perfil_id,start,end,true);
+ const params:any[]=[perfil_id];let where='WHERE d.perfil_id=$1';
+ if(fecha){params.push(fecha);where+=' AND d.fecha=$2'}
+ const result=await query('SELECT d.* FROM disponibilidad d '+where+' ORDER BY d.fecha,d.hora_inicio',params);
+ return result.rows;
+}
+
+export async function listWeeklySchedule(perfilId:string){
+ const result=await query('SELECT * FROM disponibilidad_semanal WHERE perfil_id=$1 ORDER BY dia_semana,hora_inicio',[perfilId]);
+ return result.rows;
+}
+export async function saveWeeklySchedule(perfilId:string,entries:Array<{dia_semana:number;hora_inicio:string;hora_fin:string;duracion_slot_minutos:number}>){
+ return withTransaction(async client=>{
+  await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text),hashtext($2::text))',[perfilId,'weekly-template']);
+  const future=await client.query("SELECT count(*)::int AS total FROM disponibilidad WHERE perfil_id=$1 AND estado='RESERVADO' AND fecha>=CURRENT_DATE",[perfilId]);
+  await client.query("DELETE FROM disponibilidad WHERE perfil_id=$1 AND origen='RECURRENTE' AND estado='DISPONIBLE' AND fecha>=CURRENT_DATE",[perfilId]);
+  await client.query('DELETE FROM disponibilidad_semanal WHERE perfil_id=$1',[perfilId]);
+  for(const entry of entries){
+   if(entry.dia_semana<0||entry.dia_semana>6||entry.hora_inicio>=entry.hora_fin||entry.duracion_slot_minutos<15||entry.duracion_slot_minutos>240)throw new Error('Hay un horario semanal no válido.');
+   await client.query('INSERT INTO disponibilidad_semanal(perfil_id,dia_semana,hora_inicio,hora_fin,duracion_slot_minutos,activo,created_at,updated_at) VALUES($1,$2,$3,$4,$5,true,now(),now())',[perfilId,entry.dia_semana,entry.hora_inicio,entry.hora_fin,entry.duracion_slot_minutos]);
+  }
+  return {saved:entries.length,reservationsProtected:future.rows[0]?.total||0};
+ });
+}
+export async function addDayOff(perfilId:string,fecha:string,nota?:string){
+ return withTransaction(async client=>{
+  await client.query('SELECT pg_advisory_xact_lock(hashtext($1::text),hashtext($2::text))',[perfilId,fecha]);
+  const reserved=await client.query("SELECT id FROM disponibilidad WHERE perfil_id=$1 AND fecha=$2 AND estado='RESERVADO' LIMIT 1",[perfilId,fecha]);
+  if(reserved.rows[0])throw new Error('No puedes marcar un día libre que ya tiene reservas. Gestiona primero esas reservas.');
+  await client.query("DELETE FROM disponibilidad WHERE perfil_id=$1 AND fecha=$2 AND estado='DISPONIBLE'",[perfilId,fecha]);
+  const result=await client.query("INSERT INTO excepciones_disponibilidad(perfil_id,fecha,tipo,nota,created_at,updated_at) VALUES($1,$2,'DIA_LIBRE',$3,now(),now()) ON CONFLICT(perfil_id,fecha) DO UPDATE SET tipo='DIA_LIBRE',hora_inicio=NULL,hora_fin=NULL,nota=EXCLUDED.nota,updated_at=now() RETURNING *",[perfilId,fecha,nota||null]);
+  return result.rows[0];
+ });
+}
+export async function removeDayOff(perfilId:string,fecha:string){
+ await query("DELETE FROM excepciones_disponibilidad WHERE perfil_id=$1 AND fecha=$2 AND tipo='DIA_LIBRE'",[perfilId,fecha]);
 }

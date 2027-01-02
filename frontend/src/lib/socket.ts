@@ -1,23 +1,24 @@
-import { io, Socket } from 'socket.io-client';
+import {io,Socket} from 'socket.io-client';
+import {getSocketToken} from '../api';
 
-const SOCKET_URL = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
+let socket:Socket|null=null;
+const SOCKET_URL=import.meta.env.VITE_SOCKET_URL||import.meta.env.VITE_API_BASE||'http://localhost:3000';
 
-let socket: Socket | null = null;
-
-export function initSocket() {
-  if (!socket) {
-    socket = io(SOCKET_URL, { withCredentials: true });
+export function initSocket(){
+ if(socket)return socket;
+ socket=io(SOCKET_URL,{
+  autoConnect:true,
+  withCredentials:false,
+  transports:['websocket','polling'],
+  auth:(callback)=>{
+   getSocketToken().then(token=>callback({token})).catch(()=>callback({}));
   }
-  return socket;
+ });
+ return socket;
 }
-
-export function getSocket() {
-  return socket;
-}
-
-export function disconnectSocket() {
-  if (socket) {
-    socket.disconnect();
-    socket = null;
-  }
+export function disconnectSocket(){
+ if(!socket)return;
+ socket.removeAllListeners();
+ socket.disconnect();
+ socket=null;
 }
