@@ -74,6 +74,7 @@ export async function createReservation(payload: unknown) { return post('/api/v1
 export async function getReservations() { return get('/api/v1/reservations'); }
 export async function getReservationById(id: string) { return get(`/api/v1/reservations/${id}`); }
 export async function cancelReservation(id: string) { return post(`/api/v1/reservations/${id}/cancel`); }
+export async function manageProfessionalReservation(id:string,data:{action:'ACCEPT'|'REJECT'|'RESCHEDULE';reason?:string;availability_id?:string}){return post(`/api/v1/reservations/${id}/manage`,data)}
 
 export async function addFavorite(perfilId: string) { return post('/api/v1/favorites', { perfil_id: perfilId }); }
 export async function removeFavorite(perfilId: string) { return del(`/api/v1/favorites/${perfilId}`); }
