@@ -1169,3 +1169,7 @@ html,body,#root,.bf-page,.bf-app-shell,.bf-main-content,.bf-card,.bf-profile-edi
 button,a,[role="button"],input,select,textarea{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible),[role="button"]:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible,[role="button"]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+
+/* Desktop/tablet layout: keep the three-column shell from wrapping its context rail. */
+@media(min-width:761px) and (max-width:1100px){.desktop-layout{grid-template-columns:220px minmax(0,1fr)!important}.right-panel{display:none!important}.main-panel{min-width:0;width:100%;overflow:visible;padding:28px clamp(18px,3vw,32px)}}
+@media(min-width:1101px){.desktop-layout{grid-template-columns:232px minmax(0,1fr) 320px!important}.right-panel{display:block;min-width:0}.main-panel{min-width:0;overflow:visible}}
