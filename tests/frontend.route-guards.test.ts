@@ -36,7 +36,8 @@ describe('frontend route access policy', () => {
     expect(api).toContain("new Event('beautyflow:session-changed')");
     expect(app).toContain("window.addEventListener('beautyflow:session-changed',loadSession)");
     expect(registerPage).toContain("setAccountType('PROFESIONAL')");
-    expect(registerPage).toContain("'#/professional-request'");
+    expect(registerPage).toContain("'#/onboarding'");
+    expect(registerPage).toContain('register(nombre, email, password, accountType)');
     expect(app).toContain("route.name==='professional-request'");
   });
 
@@ -84,12 +85,15 @@ describe('frontend route access policy', () => {
   it('uses the rebuilt hero, readable brand mark and mobile-only install guidance', () => {
     expect(home).toContain('PublicHero');
     expect(home).toContain('bf-public-hero');
+    expect(home).toContain('bf-hero-composition');
+    expect(home).not.toContain('bf-public-hero-photo');
     expect(home).toContain('bf-professional-empty');
     expect(home).toContain('Aún no hay perfiles publicados');
     expect(home).not.toContain('Tu espacio de belleza');
     expect(home).not.toContain('Descubre talento cerca de ti');
-    expect(home).toContain("icon: 'nail-polish'");
-    expect(home).toContain("icon: 'foot'");
+    expect(home).toContain("icon: 'hand'");
+    expect(home).not.toContain("label: 'Lashistas'");
+    expect(home).not.toContain("label: 'Pedicuristas'");
     expect(home).not.toContain('hero-eyebrow');
     expect(home).not.toContain('bf-public-eyebrow');
     expect(home).toContain('No pudimos cargar los perfiles');
