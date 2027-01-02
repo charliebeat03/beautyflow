@@ -4,6 +4,7 @@ import {runWithDbContext} from '../db/context';
 import {registerSchema,loginSchema} from '../schemas/auth.schema';
 import * as authService from '../services/authService';
 import * as passwordResetService from '../services/passwordResetService';
+import * as emailChangeService from '../services/emailChangeService';
 import {signAccessToken,signRefreshToken,verifyRefreshToken,getTokenExpiryIso} from '../lib/jwt';
 import {getCookieOptions} from '../lib/cookies';
 import {comparePassword,hashPassword} from '../lib/password';
@@ -15,6 +16,23 @@ function clearAuthCookies(res:Response){
  const clearOptions={httpOnly:true,secure:options.secure,sameSite:options.sameSite,path:'/'};
  res.clearCookie('accessToken',clearOptions as any);
  res.clearCookie('refreshToken',clearOptions as any);
+}
+
+
+export async function requestEmailChange(req:Request,res:Response){
+ const user=req.user;
+ if(!user)return res.status(401).json({success:false,message:'Not authenticated'});
+ const email=String(req.body?.email||'').trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return res.status(400).json({success:false,message:'Introduce un correo válido.'});
+ if(email===String(user.email||'').toLowerCase())return res.status(400).json({success:false,message:'Ese ya es tu correo actual.'});
+ try{await emailChangeService.requestEmailChange(user.id,email);return res.json({success:true,message:'Te enviamos un enlace para confirmar el nuevo correo.'})}
+ catch(e:any){return res.status(400).json({success:false,message:e?.message||'No se pudo solicitar el cambio de correo.'})}
+}
+export async function confirmEmailChange(req:Request,res:Response){
+ const token=String(req.body?.token||'');
+ if(token.length<30)return res.status(400).json({success:false,message:'El enlace de verificación no es válido.'});
+ try{const result=await emailChangeService.confirmEmailChange(token);clearAuthCookies(res);return res.json({success:true,data:result,message:'Correo actualizado. Inicia sesión de nuevo.'})}
+ catch(e:any){return res.status(400).json({success:false,message:e?.message||'No se pudo confirmar el correo.'})}
 }
 
 export async function requestPasswordReset(req:Request,res:Response){
