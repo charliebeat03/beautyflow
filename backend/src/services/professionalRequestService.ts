@@ -56,18 +56,28 @@ export async function approveRequest(requestId: string, adminId: string) {
     const professionalRole = await client.query(`SELECT id FROM roles WHERE nombre = 'PROFESIONAL' LIMIT 1`);
     if (!professionalRole.rows[0]) throw new Error('Rol PROFESIONAL no existe');
 
-    const existingProfile = await client.query(`SELECT id FROM perfiles_profesionales WHERE usuario_id = $1 LIMIT 1`, [request.usuario_id]);
-    if (existingProfile.rows[0]) throw new Error('El usuario ya tiene perfil profesional');
-
-    const baseSlug = toSlug(request.nombre_negocio) || `profesional-${String(request.usuario_id).slice(0,8)}`;
-    let slug = baseSlug;
-    for (let i=2;i<100;i++){ const taken=await client.query('SELECT 1 FROM perfiles_profesionales WHERE slug=$1 LIMIT 1',[slug]); if(!taken.rows[0]) break; slug=`${baseSlug}-${i}`; }
-    const profile = await client.query(
-      `INSERT INTO perfiles_profesionales
-       (usuario_id, categoria_id, municipio_id, slug, nombre_negocio, descripcion, whatsapp, estado_publicacion, visible, created_at, updated_at)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,'PUBLICADO',true,now(),now()) RETURNING *`,
-      [request.usuario_id, request.categoria_id, request.municipio_id, slug, request.nombre_negocio, request.descripcion, request.whatsapp]
-    );
+    const existingProfile = await client.query(`SELECT id,slug FROM perfiles_profesionales WHERE usuario_id = $1 LIMIT 1 FOR UPDATE`, [request.usuario_id]);
+    let profile;
+    if (existingProfile.rows[0]) {
+      profile = await client.query(
+        `UPDATE perfiles_profesionales SET
+          categoria_id=COALESCE($1,categoria_id), municipio_id=COALESCE($2,municipio_id),
+          nombre_negocio=$3, descripcion=COALESCE($4,descripcion), whatsapp=COALESCE($5,whatsapp),
+          estado_publicacion='PUBLICADO', visible=true, updated_at=now()
+         WHERE usuario_id=$6 RETURNING *`,
+        [request.categoria_id,request.municipio_id,request.nombre_negocio,request.descripcion,request.whatsapp,request.usuario_id]
+      );
+    } else {
+      const baseSlug = toSlug(request.nombre_negocio) || `profesional-${String(request.usuario_id).slice(0,8)}`;
+      let slug = baseSlug;
+      for (let i=2;i<100;i++){ const taken=await client.query('SELECT 1 FROM perfiles_profesionales WHERE slug=$1 LIMIT 1',[slug]); if(!taken.rows[0]) break; slug=`${baseSlug}-${i}`; }
+      profile = await client.query(
+        `INSERT INTO perfiles_profesionales
+         (usuario_id, categoria_id, municipio_id, slug, nombre_negocio, descripcion, whatsapp, estado_publicacion, visible, created_at, updated_at)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,'PUBLICADO',true,now(),now()) RETURNING *`,
+        [request.usuario_id, request.categoria_id, request.municipio_id, slug, request.nombre_negocio, request.descripcion, request.whatsapp]
+      );
+    }
 
     await client.query(`UPDATE usuarios SET rol_id = $1, updated_at = now() WHERE id = $2`, [professionalRole.rows[0].id, request.usuario_id]);
     const freePlan = await client.query(`SELECT id,duracion_dias FROM planes WHERE nombre='FREE' AND activo=true LIMIT 1`);
