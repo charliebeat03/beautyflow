@@ -44,3 +44,10 @@ CREATE POLICY excepciones_disponibilidad_owner ON public.excepciones_disponibili
  USING (private.is_system() OR private.is_superadmin() OR EXISTS(SELECT 1 FROM public.perfiles_profesionales p WHERE p.id=perfil_id AND p.usuario_id=private.current_user_id()))
  WITH CHECK (private.is_system() OR private.is_superadmin() OR EXISTS(SELECT 1 FROM public.perfiles_profesionales p WHERE p.id=perfil_id AND p.usuario_id=private.current_user_id()));
 GRANT SELECT,INSERT,UPDATE,DELETE ON public.disponibilidad_semanal,public.excepciones_disponibilidad TO beautyflow_runtime;
+
+DROP POLICY IF EXISTS disponibilidad_semanal_public_read ON public.disponibilidad_semanal;
+CREATE POLICY disponibilidad_semanal_public_read ON public.disponibilidad_semanal FOR SELECT TO beautyflow_runtime
+ USING (EXISTS(SELECT 1 FROM public.perfiles_profesionales p WHERE p.id=perfil_id AND p.visible=true AND p.estado_publicacion='PUBLICADO'));
+DROP POLICY IF EXISTS excepciones_disponibilidad_public_read ON public.excepciones_disponibilidad;
+CREATE POLICY excepciones_disponibilidad_public_read ON public.excepciones_disponibilidad FOR SELECT TO beautyflow_runtime
+ USING (EXISTS(SELECT 1 FROM public.perfiles_profesionales p WHERE p.id=perfil_id AND p.visible=true AND p.estado_publicacion='PUBLICADO'));
