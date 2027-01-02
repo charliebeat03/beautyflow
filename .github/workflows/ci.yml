@@ -94,6 +94,9 @@ jobs:
       - name: Unit and static security tests
         run: pnpm test
 
+      - name: Enforce React Hooks rules across frontend
+        run: pnpm dlx --package eslint@8 --package eslint-plugin-react-hooks --package @typescript-eslint/parser eslint frontend/src --no-eslintrc --parser @typescript-eslint/parser --parser-options '{"ecmaVersion":"latest","sourceType":"module","ecmaFeatures":{"jsx":true}}' --plugin react-hooks --rule 'react-hooks/rules-of-hooks:error' --ext .ts,.tsx
+
       - name: Frontend production build
         run: pnpm run build:frontend
 
