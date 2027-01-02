@@ -3,7 +3,7 @@ import {query} from '../db/index';
 export async function listProfessionalClients(professionalId:string,profileId:string){
  const result=await query(
   `SELECT u.id,u.nombre,u.apellido,u.telefono,u.foto_perfil,
-    COUNT(r.id)::int AS total_reservas,
+    COUNT(DISTINCT r.id)::int AS total_reservas,
     MAX(r.created_at) AS ultima_reserva,
     COALESCE(json_agg(json_build_object('id',n.id,'nota',n.nota,'created_at',n.created_at) ORDER BY n.created_at DESC) FILTER(WHERE n.id IS NOT NULL),'[]'::json) AS notas
    FROM reservas r
