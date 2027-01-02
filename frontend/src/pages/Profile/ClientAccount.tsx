@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getMe, logout, updateMyAccount } from '../../api';
+import { getMe, logout, updateMyAccount,requestEmailChange } from '../../api';
 import {FormField} from '../../components/Form';
 import Icon from '../../components/Icon';
 import PageHeader from '../../components/ui/PageHeader';
@@ -26,7 +26,7 @@ export default function ClientAccount({ role }: { role: string | null }) {
   const [error, setError] = useState('');
   const [editing,setEditing]=useState(false);
   const [nombre,setNombre]=useState(''),[apellido,setApellido]=useState(''),[telefono,setTelefono]=useState('');
-  const [currentPassword,setCurrentPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[saving,setSaving]=useState(false);
+  const [currentPassword,setCurrentPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[emailToChange,setEmailToChange]=useState(''),[emailSaving,setEmailSaving]=useState(false),[saving,setSaving]=useState(false);
 
   useEffect(() => {
     let active = true;
@@ -47,6 +47,8 @@ export default function ClientAccount({ role }: { role: string | null }) {
   }, []);
 
   async function saveAccount(e:React.FormEvent){e.preventDefault();setSaving(true);try{const result=await updateMyAccount({nombre,apellido,telefono,...(newPassword?{currentPassword,newPassword}:{})});const updated=result?.data;if(updated)setUser(prev=>prev?{...prev,...updated}:updated);setCurrentPassword('');setNewPassword('');setEditing(false);}catch(err:any){setError(err?.message||'No se pudieron guardar los cambios.')}finally{setSaving(false)}}
+
+  async function sendEmailChange(){setEmailSaving(true);try{await requestEmailChange(emailToChange);setEmailToChange('');show('Te enviamos un enlace para confirmar el nuevo correo.','success')}catch(e:any){setError(e?.message||'No se pudo solicitar el cambio de correo.')}finally{setEmailSaving(false)}}
 
   async function signOut() {
     await logout().catch(() => undefined);
@@ -96,10 +98,13 @@ export default function ClientAccount({ role }: { role: string | null }) {
               <FormField label="Nombre" value={nombre} onChange={setNombre} required disabled={saving}/>
               <FormField label="Apellidos" value={apellido} onChange={setApellido} disabled={saving}/>
               <FormField label="Teléfono" value={telefono} onChange={setTelefono} disabled={saving}/>
+              <label className="bf-account-email-current">Correo actual<input value={user?.email||''} readOnly disabled/></label>
+              <FormField label="Nuevo correo" type="email" value={emailToChange} onChange={setEmailToChange} disabled={emailSaving}/>
+              <button type="button" className="bf-button bf-button-secondary" onClick={sendEmailChange} disabled={emailSaving||!emailToChange.trim()}>{emailSaving?'Enviando…':'Enviar verificación de correo'}</button>
               <FormField label="Contraseña actual (solo si deseas cambiarla)" type="password" value={currentPassword} onChange={setCurrentPassword} disabled={saving}/>
               <FormField label="Nueva contraseña" type="password" value={newPassword} onChange={setNewPassword} disabled={saving}/>
               <button className="bf-button bf-button-primary" type="submit" disabled={saving}>{saving?'Guardando…':'Guardar cambios'}</button>
-            </form>:<p>Puedes actualizar tu nombre, teléfono y contraseña. El correo electrónico se mantiene hasta completar su verificación de cambio.</p>}
+            </form>:<p>Puedes actualizar tu nombre, teléfono y contraseña. El nuevo correo solo se aplicará después de abrir el enlace de verificación.</p>}
           </section>
           <div className="bf-account-section-heading"><div><span className="bf-eyebrow">ACCESO RÁPIDO</span><h2>Tu actividad</h2></div></div>
           <section className="bf-account-shortcuts">
