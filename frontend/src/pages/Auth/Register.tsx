@@ -34,10 +34,10 @@ export default function Register() {
     setLoading(true)
 
     try {
-      const result = await register(nombre, email, password)
+      const result = await register(nombre, email, password, accountType)
       if (result.success) {
-        show(accountType === 'PROFESIONAL' ? 'Cuenta creada. Completa tu solicitud profesional.' : 'Cuenta creada correctamente', 'success')
-        window.location.hash = accountType === 'PROFESIONAL' ? '#/professional-request' : '#/'
+        show(accountType === 'PROFESIONAL' ? 'Cuenta profesional creada. Completa tu espacio de trabajo.' : 'Cuenta creada correctamente', 'success')
+        window.location.hash = accountType === 'PROFESIONAL' ? '#/onboarding' : '#/'
       } else {
         setError(result.message || 'Error al registrarse')
       }
@@ -79,7 +79,7 @@ export default function Register() {
               <input type="radio" name="accountType" value="PROFESIONAL" checked={accountType === 'PROFESIONAL'} onChange={() => setAccountType('PROFESIONAL')} />
               <span><strong>Ofrezco servicios</strong><small>Solicitar un espacio profesional en BeautyFlow.</small></span>
             </label>
-            {accountType === 'PROFESIONAL' && <p>Las cuentas profesionales se habilitan tras revisar la solicitud. Primero crearás una cuenta y después completarás los datos de tu negocio.</p>}
+            {accountType === 'PROFESIONAL' && <p>Podrás completar tu perfil, servicios y agenda desde el primer momento. Tu perfil público aparecerá cuando el equipo lo apruebe.</p>}
           </fieldset>
           <FormField
             label="Nombre"
