@@ -20,7 +20,7 @@ describe('recurring availability',()=>{
   expect(service).toContain("'RECURRENTE'");
  });
  it('protects already booked appointments when marking a day off',()=>{
-  expect(service).toContain("estado='RESERVADO' AND fecha=$2");
+  expect(service).toContain("fecha=$2 AND estado='RESERVADO'");
   expect(service).toContain('No puedes marcar un día libre que ya tiene reservas');
   expect(service).toContain("estado='DISPONIBLE'");
  });
