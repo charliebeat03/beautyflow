@@ -20,12 +20,12 @@ describe('professional onboarding and approval boundaries',()=>{
  });
  it('accepts only the public account types and creates a professional role on professional signup',()=>{
   expect(authSchema).toContain("z.enum(['CLIENTE','PROFESIONAL'])");
-  expect(auth).toContain("accountType === 'PROFESIONAL' ? 'PROFESIONAL' : 'CLIENTE'");
+  expect(auth).toContain("accountType==='PROFESIONAL'?'PROFESIONAL':'CLIENTE'");
   expect(authService).toContain('createProfessionalAccount');
  });
  it('creates a hidden draft and a review request rather than publishing on signup',()=>{
   expect(authService).toContain("'BORRADOR',false");
-  expect(authService).toContain("VALUES ($1,$2,\\'BORRADOR\\'");
+  expect(authService).toContain("VALUES ($1,$2,'BORRADOR'");
   expect(profileService).toContain("data.estado_publicacion||'BORRADOR',data.visible??false");
  });
  it('requires explicit submission before the admin pending queue can approve',()=>{
