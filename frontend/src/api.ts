@@ -129,6 +129,7 @@ export async function sendTestPush() { return post('/api/v1/push/test'); }
 
 export async function createProfessionalRequest(payload: unknown) { return post('/api/v1/professional-requests', payload); }
 export async function getMyProfessionalRequest() { return get('/api/v1/professional-requests/my'); }
+export async function submitMyProfessionalRequest() { return post('/api/v1/professional-requests/submit'); }
 
 export async function getAdminDashboard(){return get('/api/v1/admin/dashboard');}
 export async function getAdminUsers(params=''){return get(`/api/v1/admin/users${params?`?${params}`:''}`);}
