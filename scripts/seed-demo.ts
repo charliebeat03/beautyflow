@@ -33,7 +33,7 @@ async function main(){
   if(!role('SUPERADMIN')||!role('CLIENTE')||!role('PROFESIONAL'))throw new Error('Faltan roles base. Ejecuta las migraciones.');
   const category=await client.query("SELECT id FROM categorias_profesionales WHERE lower(nombre)='manicurista' AND activa=true LIMIT 1");
   let municipality=await client.query("SELECT id FROM municipios ORDER BY nombre LIMIT 1");
-  if(!municipality.rows[0]){const province=await client.query("SELECT id FROM provincias WHERE lower(nombre)='santiago de cuba' LIMIT 1");if(!province.rows[0])throw new Error('No existe la provincia Santiago de Cuba en el catálogo.');municipality=await client.query("INSERT INTO municipios(provincia_id,nombre,created_at,updated_at) VALUES($1,'Santiago de Cuba',now(),now()) RETURNING id",[province.rows[0].id]);}
+  if(!municipality.rows[0]){const province=await client.query("SELECT id FROM provincias WHERE lower(nombre)='santiago de cuba' LIMIT 1");if(!province.rows[0])throw new Error('No existe la provincia Santiago de Cuba en el catálogo.');municipality=await client.query("INSERT INTO municipios(provincia_id,nombre) VALUES($1,'Santiago de Cuba') RETURNING id",[province.rows[0].id]);}
   if(!category.rows[0])throw new Error('Se necesita la categoría Manicurista para crear perfiles demo.');
   const createdUsers:string[]=[];
   const makeUser=async(email:string,password:string,name:string,roleId:string)=>{
