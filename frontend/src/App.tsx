@@ -35,7 +35,7 @@ class AppErrorBoundary extends React.Component<{children:React.ReactNode},{error
   static getDerivedStateFromError(error:unknown){return {error:error instanceof Error?error.message:String(error)};}
   componentDidCatch(error:Error,info:React.ErrorInfo){console.error('[BeautyFlow] Error al renderizar la aplicación:',error,info);}
   render(){
-    if(this.state.error) return <main className="fatal-error"><section><span className="fatal-mark">!</span><h1>BeautyFlow no pudo iniciar</h1><p>Se produjo un error al mostrar esta pantalla.</p><pre>{this.state.error}</pre><button onClick={()=>window.location.reload()}>Volver a cargar</button></section></main>;
+    if(this.state.error) return <main className="fatal-error"><section><span className="fatal-mark">!</span><h1>No pudimos abrir BeautyFlow</h1><p>La pantalla encontró un problema. Puedes volver al inicio o intentarlo otra vez.</p><button onClick={()=>this.setState({error:null})}>Reintentar</button><a href="#/">Ir al inicio</a></section></main>;
     return this.props.children;
   }
 }
