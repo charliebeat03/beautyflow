@@ -14,6 +14,7 @@ const PUBLIC_CATEGORIES = [
 ] as const;
 
 function PublicHero(){
+ const [heroPhotoAvailable,setHeroPhotoAvailable]=useState(true);
  return <section className="bf-public-hero" aria-labelledby="bf-public-hero-title">
   <div className="bf-public-hero-copy">
    <h1 id="bf-public-hero-title">Encuentra a tu próxima profesional de belleza.</h1>
@@ -23,7 +24,7 @@ function PublicHero(){
     <a className="bf-public-secondary" href="#/register">Ofrecer mis servicios</a>
    </div>
   </div>
-  <div className="bf-hero-composition" aria-hidden="true"><span className="bf-hero-orbit bf-hero-orbit-one"/><span className="bf-hero-orbit bf-hero-orbit-two"/><span className="bf-hero-disc"/><span className="bf-hero-line"/><span className="bf-hero-label">BEAUTYFLOW <i/> STUDIO DIRECTORY</span></div>
+  <div className="bf-hero-composition" aria-hidden="true">{heroPhotoAvailable&&<img className="bf-hero-photo" src="/hero.webp" alt="" loading="lazy" onError={()=>setHeroPhotoAvailable(false)}/>}<span className="bf-hero-orbit bf-hero-orbit-one"/><span className="bf-hero-orbit bf-hero-orbit-two"/><span className="bf-hero-disc"/><span className="bf-hero-line"/><span className="bf-hero-label">BEAUTYFLOW <i/> STUDIO DIRECTORY</span></div>
  </section>
 }
 
