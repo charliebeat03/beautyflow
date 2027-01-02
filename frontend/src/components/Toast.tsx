@@ -16,6 +16,6 @@ export function ToastProvider({children}:{children:React.ReactNode}) {
 }
 
 function Icon({name,size}:{name:'check'|'close'|'info';size:number}) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={name==='check'?'m5 12 4 4L19 6':name==='close'?'m6 6 12 12M18 6 6 18':'m12 3 1.2 4.8L18 9l-4.8 1.2L12 15l-1.2-4.8L6 9l4.8-1.2z'}/></svg>
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={name==='check'?'m5 12 4 4L19 6':name==='close'?'m6 6 12 12M18 6 6 18' :'M12 11v6M12 7h.01'}/></svg>
 }
 export const useToast = () => useContext(ToastContext);
