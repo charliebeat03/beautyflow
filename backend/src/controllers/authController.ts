@@ -10,7 +10,7 @@ import {
   getTokenExpiryIso
 } from '../lib/jwt';
 import { getCookieOptions } from '../lib/cookies';
-import { comparePassword } from '../lib/password';
+import { comparePassword, hashPassword } from '../lib/password';
 import { deleteStoredImage } from './mediaController';
 import * as passwordResetService from '../services/passwordResetService';
 
@@ -152,6 +152,150 @@ export async function logout(req: Request, res: Response) {
   if (token) { try { const payload=verifyRefreshToken(String(token)); await runWithDbContext({userId:String(payload.sub),role:String(payload.role||'')},()=>authService.deleteRefreshToken(String(token))); } catch { /* expired or invalid tokens are simply cleared */ } }
   clearAuthCookies(res);
   return res.json({ success: true });
+}
+
+export async function updateMyAccount(req:Request,res:Response){
+ const user=req.user;
+ if(!user)return res.status(401).json({success:false,message:'Not authenticated'});
+ const nombre=typeof req.body?.nombre==='string'?req.body.nombre.trim():undefined;
+ const apellido=typeof req.body?.apellido==='string'?req.body.apellido.trim():undefined;
+ const telefono=typeof req.body?.telefono==='string'?req.body.telefono.trim():undefined;
+ const currentPassword=String(req.body?.currentPassword||'');
+ const newPassword=String(req.body?.newPassword||'');
+ if(nombre!==undefined&&(!nombre||nombre.length>100))return res.status(400).json({success:false,message:'El nombre debe tener entre 1 y 100 caracteres.'});
+ if(apellido!==undefined&&apellido.length>100)return res.status(400).json({success:false,message:'El apellido no puede superar 100 caracteres.'});
+ if(telefono!==undefined&&telefono.length>30)return res.status(400).json({success:false,message:'El teléfono no puede superar 30 caracteres.'});
+ if(newPassword){
+  if(newPassword.length<8)return res.status(400).json({success:false,message:'La nueva contraseña debe tener al menos 8 caracteres.'});
+  const stored=await authService.findUserByEmail(user.email);
+  if(!stored||!await comparePassword(currentPassword,stored.password_hash||''))return res.status(403).json({success:false,message:'La contraseña actual no es correcta.'});
+ }
+ const fields:string[]=[];const values:any[]=[];let n=1;
+ if(nombre!==undefined){fields.push('nombre=(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ message: 'Not authenticated' });
+
+  const url = String(req.body?.url || '');
+  try { new URL(url); } catch { return res.status(400).json({ message: 'URL inválida' }); }
+
+  const previous = user.foto_perfil;
+  const result = await authService.updateUserAvatar(user.id, url);
+  if (previous && previous !== url) {
+    try { await deleteStoredImage(previous, user.id); }
+    catch (error) { console.warn('Could not remove previous avatar image:', error); }
+  }
+  return res.json({ success: true, data: result });
+}
+
+export async function deleteAccount(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  await authService.softDeleteUser(user.id);
+  clearAuthCookies(res);
+  return res.json({ success: true });
+}
+
+export async function me(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  return res.json({ success: true, data: { user } });
+}
++n++);values.push(nombre)}
+ if(apellido!==undefined){fields.push('apellido=(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ message: 'Not authenticated' });
+
+  const url = String(req.body?.url || '');
+  try { new URL(url); } catch { return res.status(400).json({ message: 'URL inválida' }); }
+
+  const previous = user.foto_perfil;
+  const result = await authService.updateUserAvatar(user.id, url);
+  if (previous && previous !== url) {
+    try { await deleteStoredImage(previous, user.id); }
+    catch (error) { console.warn('Could not remove previous avatar image:', error); }
+  }
+  return res.json({ success: true, data: result });
+}
+
+export async function deleteAccount(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  await authService.softDeleteUser(user.id);
+  clearAuthCookies(res);
+  return res.json({ success: true });
+}
+
+export async function me(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  return res.json({ success: true, data: { user } });
+}
++n++);values.push(apellido||null)}
+ if(telefono!==undefined){fields.push('telefono=(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ message: 'Not authenticated' });
+
+  const url = String(req.body?.url || '');
+  try { new URL(url); } catch { return res.status(400).json({ message: 'URL inválida' }); }
+
+  const previous = user.foto_perfil;
+  const result = await authService.updateUserAvatar(user.id, url);
+  if (previous && previous !== url) {
+    try { await deleteStoredImage(previous, user.id); }
+    catch (error) { console.warn('Could not remove previous avatar image:', error); }
+  }
+  return res.json({ success: true, data: result });
+}
+
+export async function deleteAccount(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  await authService.softDeleteUser(user.id);
+  clearAuthCookies(res);
+  return res.json({ success: true });
+}
+
+export async function me(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  return res.json({ success: true, data: { user } });
+}
++n++);values.push(telefono||null)}
+ if(newPassword){fields.push('password_hash=(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ message: 'Not authenticated' });
+
+  const url = String(req.body?.url || '');
+  try { new URL(url); } catch { return res.status(400).json({ message: 'URL inválida' }); }
+
+  const previous = user.foto_perfil;
+  const result = await authService.updateUserAvatar(user.id, url);
+  if (previous && previous !== url) {
+    try { await deleteStoredImage(previous, user.id); }
+    catch (error) { console.warn('Could not remove previous avatar image:', error); }
+  }
+  return res.json({ success: true, data: result });
+}
+
+export async function deleteAccount(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  await authService.softDeleteUser(user.id);
+  clearAuthCookies(res);
+  return res.json({ success: true });
+}
+
+export async function me(req: Request, res: Response) {
+  const user = req.user;
+  if (!user) return res.status(401).json({ success: false, message: 'Not authenticated' });
+  return res.json({ success: true, data: { user } });
+}
++n++);values.push(await hashPassword(newPassword))}
+ if(!fields.length)return res.status(400).json({success:false,message:'No hay cambios para guardar.'});
+ fields.push('updated_at=now()');values.push(user.id);
+ const result=await runWithDbContext({userId:user.id,role:user.rol_nombre||''},()=>authService.updateAccountFields(user.id,fields,values));
+ if(newPassword)await runWithDbContext({userId:user.id,role:user.rol_nombre||''},()=>authService.deleteAllRefreshTokens(user.id));
+ return res.json({success:true,data:result});
 }
 
 export async function updateMyAvatar(req: Request, res: Response) {
