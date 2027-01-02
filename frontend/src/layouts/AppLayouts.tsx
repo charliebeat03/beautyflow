@@ -25,7 +25,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
   } else if (role === 'TESTER') {
     links = [
       { key: 'home', label: 'Inicio', href: '#/', icon: 'home' },
-      { key: 'beta', label: 'Beta', href: '#/beta', icon: 'sparkles' },
+      { key: 'beta', label: 'Beta', href: '#/beta', icon: 'shield' },
       { key: 'directory', label: 'Explorar', href: '#/directory', icon: 'search' },
       { key: 'profile', label: 'Perfil', href: '#/profile', icon: 'user' }
     ];
@@ -44,7 +44,7 @@ function MobileRouteNav({ route, role, isTester }: { route: AppRoute; role: stri
     ];
   }
   if (isTester && role !== 'SUPERADMIN' && role !== 'TESTER') {
-    links.splice(1, 0, { key: 'beta', label: 'Beta', href: '#/beta', icon: 'sparkles' });
+    links.splice(1, 0, { key: 'beta', label: 'Beta', href: '#/beta', icon: 'shield' });
     if (links.length > 4) links.splice(3, 1);
   }
   const isActive = (key: string) => {
