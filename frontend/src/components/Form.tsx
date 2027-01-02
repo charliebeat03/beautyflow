@@ -81,7 +81,6 @@ export function FormField({ label, type = 'text', placeholder, value, onChange, 
   );
 }
 
-export { FormField };
 
 export default function Form({ fields, onSubmit, submitLabel = 'Enviar', isLoading }: FormProps) {
   const { theme } = useTheme();
