@@ -1,4 +1,5 @@
 import { query, withTransaction } from '../db/index';
+import {runWithDbContext} from '../db/context';
 
 export async function createAvailability(data: any) {
   return withTransaction(async (client) => {
@@ -87,7 +88,7 @@ async function materializeRecurringSlots(perfilId:string,fromDate:string,toDate:
  const exceptions=await query('SELECT fecha::text,tipo,hora_inicio,hora_fin FROM excepciones_disponibilidad WHERE perfil_id=$1 AND fecha BETWEEN $2 AND $3',[perfilId,fromDate,toDate]);
  const exceptionMap=new Map(exceptions.rows.map((x:any)=>[String(x.fecha),x]));
  const start=new Date(fromDate+'T12:00:00Z'),end=new Date(toDate+'T12:00:00Z');
- await withTransaction(async client=>{
+ await runWithDbContext({system:true,role:'SYSTEM'},()=>withTransaction(async client=>{
   for(let cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
    const date=cursor.toISOString().slice(0,10),weekday=cursor.getUTCDay(),exception:any=exceptionMap.get(date);
    if(exception?.tipo==='DIA_LIBRE')continue;
@@ -108,7 +109,7 @@ async function materializeRecurringSlots(perfilId:string,fromDate:string,toDate:
     }
    }
   }
- });
+ }));
 }
 
 export async function getAvailabilityByProfile(perfil_id:string,fecha?:string){
