@@ -14,7 +14,7 @@ async function main(){
  io.close();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Correo inválido.');
  if(password.length<12)throw new Error('La contraseña debe tener al menos 12 caracteres.');
- const pool=new Pool({connectionString:process.env.APP_DATABASE_URL||db,max:1});
+ const pool=new Pool({connectionString:db,max:1});
  const client=await pool.connect();
  try{
   await client.query('BEGIN');
