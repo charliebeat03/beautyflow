@@ -1,4 +1,8 @@
 -- 034: recurring weekly availability and dated days-off exceptions.
+ALTER TABLE public.disponibilidad ADD COLUMN IF NOT EXISTS origen TEXT NOT NULL DEFAULT 'MANUAL';
+ALTER TABLE public.disponibilidad DROP CONSTRAINT IF EXISTS disponibilidad_origen_check;
+ALTER TABLE public.disponibilidad ADD CONSTRAINT disponibilidad_origen_check CHECK(origen IN ('MANUAL','RECURRENTE'));
+CREATE INDEX IF NOT EXISTS idx_disponibilidad_recurring_cleanup ON public.disponibilidad(perfil_id,fecha) WHERE origen='RECURRENTE' AND estado='DISPONIBLE';
 CREATE TABLE IF NOT EXISTS public.disponibilidad_semanal (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
  perfil_id UUID NOT NULL REFERENCES public.perfiles_profesionales(id) ON DELETE CASCADE,
