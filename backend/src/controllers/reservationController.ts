@@ -22,7 +22,7 @@ export async function createReservationHandler(req: Request, res: Response) {
 export async function manageProfessionalReservationHandler(req:Request,res:Response){
  const user=req.user;
  if(!user)return res.status(401).json({success:false,message:'Not authenticated'});
- if(user.rol_nombre!=='PROFESIONAL'&&user.rol_nombre!=='SUPERADMIN')return res.status(403).json({success:false,message:'Solo el profesional puede gestionar esta reserva.'});
+ if(user.rol_nombre!=='PROFESIONAL')return res.status(403).json({success:false,message:'Solo el profesional puede gestionar esta reserva.'});
  const parsed=z.object({action:z.enum(['ACCEPT','REJECT','RESCHEDULE']),reason:z.string().trim().max(500).optional(),availability_id:z.string().uuid().optional()}).safeParse(req.body);
  if(!parsed.success)return res.status(400).json({success:false,message:'Datos de gestión no válidos.'});
  if(parsed.data.action==='REJECT'&&!parsed.data.reason)return res.status(400).json({success:false,message:'Indica el motivo del rechazo.'});
