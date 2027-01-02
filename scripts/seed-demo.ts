@@ -23,7 +23,7 @@ async function main(){
   await client.query('BEGIN');
   await client.query("SELECT pg_advisory_xact_lock(hashtext('beautyflow-demo-seed'))");
   if(isClear){await clearDemo(client);await client.query('COMMIT');return}
-  const required=['DEMO_CLIENT_EMAIL','DEMO_CLIENT_PASSWORD','DEMO_PROFESSIONAL_1_EMAIL','DEMO_PROFESSIONAL_1_PASSWORD','DEMO_PROFESSIONAL_2_EMAIL','DEMO_PROFESSIONAL_2_PASSWORD','DEMO_PROFESSIONAL_3_EMAIL','DEMO_PROFESSIONAL_3_PASSWORD'];
+  const required=['DEMO_SUPERADMIN_EMAIL','DEMO_SUPERADMIN_PASSWORD','DEMO_CLIENT_EMAIL','DEMO_CLIENT_PASSWORD','DEMO_PROFESSIONAL_1_EMAIL','DEMO_PROFESSIONAL_1_PASSWORD','DEMO_PROFESSIONAL_2_EMAIL','DEMO_PROFESSIONAL_2_PASSWORD','DEMO_PROFESSIONAL_3_EMAIL','DEMO_PROFESSIONAL_3_PASSWORD'];
   const missing=required.filter(k=>!process.env[k]);
   if(missing.length)throw new Error('Faltan variables de seed: '+missing.join(', '));
   const duplicate=await client.query("SELECT 1 FROM demo_seed_registry WHERE run_key='beautyflow-demo-v1'");
@@ -32,8 +32,9 @@ async function main(){
   const role=(name:string)=>roles.rows.find(r=>r.nombre===name)?.id;
   if(!role('SUPERADMIN')||!role('CLIENTE')||!role('PROFESIONAL'))throw new Error('Faltan roles base. Ejecuta las migraciones.');
   const category=await client.query("SELECT id FROM categorias_profesionales WHERE lower(nombre)='manicurista' AND activa=true LIMIT 1");
-  const municipality=await client.query("SELECT id FROM municipios ORDER BY nombre LIMIT 1");
-  if(!category.rows[0]||!municipality.rows[0])throw new Error('Se necesita la categoría Manicurista y al menos un municipio para crear perfiles demo.');
+  let municipality=await client.query("SELECT id FROM municipios ORDER BY nombre LIMIT 1");
+  if(!municipality.rows[0]){const province=await client.query("SELECT id FROM provincias WHERE lower(nombre)='santiago de cuba' LIMIT 1");if(!province.rows[0])throw new Error('No existe la provincia Santiago de Cuba en el catálogo.');municipality=await client.query("INSERT INTO municipios(provincia_id,nombre,created_at,updated_at) VALUES($1,'Santiago de Cuba',now(),now()) RETURNING id",[province.rows[0].id]);}
+  if(!category.rows[0])throw new Error('Se necesita la categoría Manicurista para crear perfiles demo.');
   const createdUsers:string[]=[];
   const makeUser=async(email:string,password:string,name:string,roleId:string)=>{
    const exists=await client.query('SELECT id FROM usuarios WHERE lower(email)=lower($1) AND deleted_at IS NULL',[email]);
