@@ -8,6 +8,7 @@ import StatePanel from '../../components/ui/StatePanel';
 import ThemeToggle from '../../components/ThemeToggle';
 import hero from '../../assets/defaults/default-cover.png.jpg';
 import defaultUser from '../../assets/defaults/default-user.jpg';
+import {compressImage} from '../../utils/compressImage';
 
 const API_BASE=(import.meta.env.VITE_API_BASE??(import.meta.env.DEV?'http://localhost:3000':'')).replace(/\/$/,'');
 function imageUrl(value:string){return value?(value.startsWith('http')?value:`${API_BASE}${value.startsWith('/')?'':'/'}${value}`):''}
@@ -43,7 +44,7 @@ export default function ProfileEdit(){
   if(!valid.includes(file.type)){show('Usa una imagen JPG, PNG o WebP.','error');return}
   if(file.size>5*1024*1024){show('La imagen no puede superar 5 MB.','error');return}
   const setBusy=kind==='cover'?setCoverBusy:setAvatarBusy;setBusy(true);
-  try{const result=await uploadImage(file);const url=imageUrl(result?.url||'');if(!url)throw new Error('El servidor no devolvió la dirección de la imagen');if(kind==='cover')setCover(url);else setAvatar(url);show(kind==='cover'?'Portada actualizada':'Foto de perfil actualizada','success')}
+  try{const optimized=await compressImage(file);const result=await uploadImage(optimized);const url=imageUrl(result?.url||'');if(!url)throw new Error('El servidor no devolvió la dirección de la imagen');if(kind==='cover')setCover(url);else setAvatar(url);show(kind==='cover'?'Portada actualizada':'Foto de perfil actualizada','success')}
   catch(e:any){show(e?.message||'No se pudo subir la imagen','error')}
   finally{setBusy(false)}
  }
