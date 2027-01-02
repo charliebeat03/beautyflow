@@ -192,3 +192,6 @@ export async function uploadImage(file:File){
 export async function getProfessionalClients(){return get('/api/v1/professional-clients')}
 export async function addProfessionalClientNote(cliente_id:string,nota:string){return post('/api/v1/professional-clients/notes',{cliente_id,nota})}
 export async function deleteProfessionalClientNote(noteId:string){return del('/api/v1/professional-clients/notes/'+noteId)}
+
+export async function requestEmailChange(email:string){return post('/api/v1/auth/email/change-request',{email})}
+export async function confirmEmailChange(token:string){return post('/api/v1/auth/email/confirm',{token})}
